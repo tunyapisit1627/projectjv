@@ -1,0 +1,37 @@
+﻿@model IEnumerable<teacher>
+@{
+    IList<studentsfall> studentsfalls = ViewBag.studentsfall;
+    int i = 1;
+}
+<table class="table table-bordered table-striped" id="example2">
+    <tr>
+        <th>ลำดับ</th>
+        <th>คำนำ</th>
+        <th>ชื่อ</th>
+        <th>นามสกุล</th>
+        <th>จำนวนที่ติด</th>
+        <th>จำนวนที่แก้แล้ว</th>
+        <th>จำนวนที่ยังไม่ได้แก้</th>
+    </tr>
+    @foreach (var item in Model)
+        {
+            var ct = studentsfalls.Count(x => x.u_code == item.t_Code);
+            var c1= studentsfalls.Count(x => x.u_code == item.t_Code&&x.status=="1");
+            var c3 = studentsfalls.Count(x => x.u_code == item.t_Code && x.status == "4");
+            if (ct > 0)
+            {
+            <tr>
+                <td>@i</td>
+                <td>@Html.DisplayFor(modelItem => item.title.titleName)</td>
+                <td>@Html.DisplayFor(modelItem => item.fname)</td>
+                <td>@Html.DisplayFor(modelItem => item.lname)</td>
+                <td align="center">@ct</td>
+                <td align="center">@c3</td>
+                <td align="center">@c1</td>
+            </tr>
+            i += 1;
+        }
+
+    }
+
+</table>

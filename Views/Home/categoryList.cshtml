@@ -1,0 +1,73 @@
+﻿@model PaginatedList<category>
+@{
+    ViewData["Title"] = "Index";
+}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">ข้อมูลหมวด/ฝ่าย</h2>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>
+                        #
+                    </th>
+                    <th>
+                        หมวด/ฝ่าย
+                    </th>
+                    <th>
+                        <a asp-action="categoryAddOrEdit" asp-controller="Home" class="btn btn-outline-success"><i class="fa fa-plus-square"></i>Create New</a>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.categoryId)
+                        </td>
+                        <td>
+                            @Html.DisplayFor(modelItem => item.categoryName)
+                        </td>
+                        <td>
+                            <a asp-action="categoryAddOrEdit" asp-route-id="@item.categoryId"><i class="fa fa-edit fa-lg"></i></a> |
+                            <a asp-action="Details" asp-route-id="@item.categoryId"><i class="fa fa-info-circle fa-lg"></i></a> |
+                            <a asp-action="Deletecategory" asp-route-id="@item.categoryId" class="text-danger ml-1" onclick="return confirm('Are you sure to delete this record?')"><i class="fa fa-trash fa-lg"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <!-- /.card-body -->
+    <div class="card-footer clearfix">
+        <ul class="pagination pagination-sm m-0 float-right">
+            @{
+                var prevDisabled = !Model.HasPreviousPage ? "disabled" : "";
+                var nextDisabled = !Model.HasNextPage ? "disabled" : "";
+            }
+            <li class="page-item">
+                <a asp-action="categoryList"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-pageNumber="@(Model.PageIndex - 1)"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   class="btn btn-default @prevDisabled">
+                    Previous
+                </a>
+            </li>
+            <li class="page-item">
+                <a asp-action="categoryList"
+                   asp-route-sortOrder="@ViewData["CurrentSort"]"
+                   asp-route-pageNumber="@(Model.PageIndex + 1)"
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   class="btn btn-default @nextDisabled">
+                    Next
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+<!-- /.card -->

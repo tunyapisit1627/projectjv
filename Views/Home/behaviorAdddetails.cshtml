@@ -1,0 +1,87 @@
+﻿@model projectjv.Models.behavioradd
+@{
+    ViewData["Title"] = "รายละเอียดการเพิ่มข้อมูลพฤติกรรมนักเรียน";
+    IList<behavioradd> behavioraddItems = ViewBag.behavioradd;
+    var data =  behavioraddItems.FirstOrDefault();
+    string [] Protourl = data.photourl.Split(',');
+    string url = "~/Uploads/student/" + data.ss_code + "/behavior/" + Protourl[0];
+}
+<section class="content">
+    <div class="card card-solid">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 col-sm-6">
+                    <h3 class="d-inline-block d-sm-none">@data.titlebehavior</h3>
+                    @if (Protourl.Count() > 0)
+                    {
+                        <div class="col-12">
+                            <img src="@("~/Uploads/student/" + data.ss_code + "/behavior/" + Protourl[0])" asp-append-version="true" class="product-image" alt="Product Image">
+                        </div>
+                        <div class="col-12 product-image-thumbs">
+                            @for (int i = 0; i < Protourl.Count(); i++)
+                            {
+                                <div class="product-image-thumb active"><img src="@("~/Uploads/student/" + data.ss_code + "/behavior/" + Protourl[i])" asp-append-version="true" alt="Product Image"></div>
+                            }
+
+              
+                        </div>
+                    }
+
+                </div>
+                <div class="col-12 col-sm-6">
+                    <h3 class="my-3">@data.titlebehavior</h3>
+                    <p>@data.textbehavior</p>
+
+                    <hr>
+
+                    <div class="bg-gray py-2 px-3 mt-4">
+                        <h2 class="mb-0">
+                            @data.score
+                        </h2>
+                        <h4 class="mt-0">
+                            <small>คะแนนที่เพิ่ม: @data.score </small>
+                        </h4>
+                    </div>
+                    @if (Context.Session.GetInt32("g_code") == 2)
+                    {
+                        if (Context.Session.GetInt32("u_code") == data.u_id)
+                        {
+                            <div class="mt-4">
+                                <div class="btn btn-primary btn-lg btn-flat">
+                                    <a asp-action="DeletebehaviorAdddetails" asp-route-id="@data.id" class="text-danger ml-1" onclick="return confirm('คุณต้องการลบข้อมูลพฤติกรรมนักเรียนใช่หรือไม่?')">
+                                        <i class="fas fa-cart-plus fa-lg mr-2"></i>
+                                        ลบข้อมูล
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else if (Context.Session.GetInt32("g_code") == 4)
+                    {
+                        <div class="mt-4">
+                            <div class="btn btn-primary btn-lg btn-flat">
+                                <a asp-action="DeletebehaviorAdddetails" asp-route-id="@data.id" class="text-danger ml-1" onclick="return confirm('คุณต้องการลบข้อมูลพฤติกรรมนักเรียนใช่หรือไม่?')">
+                                    <i class="fas fa-cart-plus fa-lg mr-2"></i>
+                                    ลบข้อมูล
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");
+
+        <script>$(document).ready(function () {
+                $('.product-image-thumb').on('click', function () {
+                    var $image_element = $(this).find('img')
+                    $('.product-image').prop('src', $image_element.attr('src'))
+                    $('.product-image-thumb.active').removeClass('active')
+                    $(this).addClass('active')
+                })
+            })</script>
+    }}

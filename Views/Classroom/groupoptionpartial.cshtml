@@ -1,0 +1,12 @@
+﻿<option value="">--เลือกสายชั้น--</option>
+@if (ViewBag.level != null)
+{
+
+    foreach (var item in ViewBag.level)
+    {
+
+        <option value="@item.Value">@item.Text </option>
+
+    }
+
+}

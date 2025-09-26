@@ -1,0 +1,62 @@
+﻿
+@model projectssetting
+<h4>แก้ไขข้อมูลการตั้งค่าระบบโครงการและแผนงาน</h4>
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="SaveProject">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="form-group">
+                <label>ปีงบประมาณ</label>
+                <input asp-for="FiscalYear" class="form-control" type="number" />
+                <input asp-for="Id"  class="form-control" hidden />
+                <input asp-for="SchoolCode" value="@Context.Session.GetString("s_code")" class="form-control" hidden />
+                <span asp-validation-for="FiscalYear" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>วันที่เริ่มต้น</label>
+                <input asp-for="StartDate" class="form-control" type="date" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>วันที่สิ้นสุด</label>
+                <input asp-for="EndDate" class="form-control" type="date" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>หัวหน้างานแผนงาน/เจ้าหน้าที่</label>
+                <input asp-for="PlanningOfficer" class="form-control" />
+                <span asp-validation-for="PlanningOfficer" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>หัวหน้าการเงิน</label>
+                <input asp-for="FinanceHead" class="form-control" />
+                <span asp-validation-for="FinanceHead" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>หัวหน้างานพัสดุโรงเรียน</label>
+                <input asp-for="ProcurementHead" class="form-control" />
+                <span asp-validation-for="ProcurementHead" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>รองผู้อำนวยการโรงเรียน</label>
+                <input asp-for="ViceDirector" class="form-control" />
+                <span asp-validation-for="ViceDirector" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>ผู้อำนวยการโรงเรียน</label>
+                <input asp-for="Director" class="form-control" />
+                <span asp-validation-for="Director" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">บันทึก</button>
+        </form>
+    </div>
+</div>

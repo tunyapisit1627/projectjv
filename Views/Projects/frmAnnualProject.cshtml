@@ -1,0 +1,65 @@
+﻿@model IEnumerable<AnnualProject>
+
+@{
+    ViewData["Title"] = "โครงการประจำปีงบประมาณ";
+    int i = 1;
+}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">ข้อมูลโครงการประจำปีงบประมาณ (หลัก)</h2>
+    </div>
+    <table id="example1" class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>
+                    #
+                </th>
+                <th>
+                    โครงการที่
+                </th>
+                <th>
+                    ชื่อโครงการ
+                </th>
+                <th>
+                    ปีงบประมาณ
+                </th>
+                <th>
+                    <a asp-action="frmAnnualProjectAdd" asp-controller="Projects" class="btn btn-outline-success"><i class="fa fa-plus-square"></i>Create New</a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@i</td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Code)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Name)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.FiscalYear)
+                    </td>
+                    <td>
+                        <a asp-action="frmAnnualProjectEdit" asp-route-id="@item.Id"><i class="fa fa-edit fa-lg"></i></a> |
+                        <a asp-action="accountDetails" asp-route-id="@item.Id"><i class="fa fa-info-circle fa-lg"></i></a> |
+                        <a asp-action="frmAnnualProjectDelete" asp-route-id="@item.Id" class="text-danger ml-1" onclick="return confirm('Are you sure to delete this record?')"><i class="fa fa-trash fa-lg"></i></a>
+                    </td>
+                </tr>
+                    i += 1;
+                }
+        </tbody>
+    </table>
+</div>
+@section Scripts
+{
+    <script>$(function () {
+            $('.select2').select2()
+            $("#example1").DataTable({
+                "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        });</script>
+}

@@ -1,0 +1,249 @@
+﻿@model IEnumerable<viewcountcouse>
+@{
+    ViewData["Title"] = "ข้อมูลการเข้าเรียนของนักเรียน";
+    int a = 0;
+    IList<viewcountcouse> viewcountcouses = ViewBag.data;
+    ViewBag.datacouse = viewcountcouses.ToList();
+    var txttotal = ViewBag.txttotal;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <div>
+            <form asp-controller="Classroom" asp-action="frmScoreexceeded">
+                <input type="hidden" id="txtsum" name="txtsum" value="@ViewBag.txttotal" />
+                
+                <!-- Horizontal Form -->
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">ข้อมูลการเข้าเรียนของนักเรียน</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <!-- Main content -->
+                        <section class="content">
+                            <div class="container-fluid">
+                                <!-- SELECT2 EXAMPLE -->
+                                <div class="card card-default">
+                                    <div class="card-header">
+                                        <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- /.card-header -->
+
+                                    <div class="card-body">
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">ห้อง</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("room", (IEnumerable<SelectListItem>)ViewBag.roomData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTyperoom })
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">จำนวนคะแนนที่ขาดเกิน </label>
+                                            <div class="col-sm-10">
+                                                <input type="number" id="txttotal" name="txttotal" value="@ViewBag.txttotal" class="form-control">%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.container-fluid -->
+                        </section>
+                        <!-- /.content -->
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-info">ค้นหา</button>
+                            @if (Model.Count()>0)
+                            {
+                                <button type="reset" class="btn btn-info" onclick="location.href='@Url.Action("getPrintcountcouse", "Pdf", new { level=ViewBag.currentTypelevel,room=ViewBag.currentTyperoom, txttotal = ViewBag.txttotal })'">โหลดข้อมูลเป็น PDF</button>
+                            }
+                        </div>
+                                
+                        <!-- /.card-footer -->
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-body">
+            <table id="example1" class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>รูป</th>
+                        <th>
+                            รหัสนักเรียน
+                        </th>
+                        <th>
+                            คำนำหน้า
+                        </th>
+                        <th>
+                            ชื่อ
+                        </th>
+                        <th>
+                            นามสกุล
+                        </th>
+                        <th>
+                            ระดับ
+                        </th>
+                        <th>
+                            ห้อง
+                        </th>
+                        <th>รหัสวิชา</th>
+                        <th>
+                            ชื่อวิชา
+                        </th>
+                        <th>
+                            ครู
+                        </th>
+                        <th>
+                            เวลาเรียน(%)
+                        </th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+
+                                    @item.no.ToString()
+                                </td>
+                                <td>
+                                    <ul class="list-inline">
+                                        <li class="list-inline-item">
+                                            <img alt="Avatar" class="table-avatar" src="~/Uploads/student/@Context.Session.GetString("s_code")/pic/@item.pic" width="100">
+                                        </li>
+                                    </ul>
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.s_code)</td>
+                                <td>@Html.DisplayFor(modelItem => item.title)</td>
+                                <td>@Html.DisplayFor(modelItem => item.fname)</td>
+                                <td>@Html.DisplayFor(modelItem => item.lname)</td>
+                                <td>@Html.DisplayFor(modelItem => item.s_frool)</td>
+                                <td>@Html.DisplayFor(modelItem => item.room_id)</td>
+                                <td>@Html.DisplayFor(modelItem => item.c_code)</td>
+                                <td>@Html.DisplayFor(modelItem => item.c_name)</td>
+                                <td>@Html.DisplayFor(modelItem => item.name)</td>
+                                <td>
+                                    <a data-toggle="modal" data-target="#myModal" href="javascript:;" class="details"><span class="badge bg-warning"> @item.score.ToString()</span></a>
+                                </td>
+
+                            </tr>
+
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <form>
+        <!-- Modal -->
+        <div class="modal fade" id="myModal" role="dialog">
+            <div class="modal-dialog   modal-lg">
+
+                <!-- Modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">ข้อมูลรายละเอียดการ ขาด ลา กิจกรรม โควิด หนี</h4>
+                    </div>
+                    <div class="modal-body ">
+                        <div id="popup">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+</body>
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+    $('#example2').DataTable({
+        "paging": true,
+        "lengthChange": false,
+        "searching": false,
+        "ordering": true,
+        "info": true,
+        "autoWidth": false,
+        "responsive": true,
+    });
+
+     $("#example1 .details").click(function () {
+         var Id = $(this).closest("tr").find("td").eq(2).html();
+         var c_code = $(this).closest("tr").find("td").eq(8).html();
+
+         var sum = $('#txtsum').val();
+            var url = '@Url.Action("GetPartialViewScoreexceeded", "Classroom")';
+            $.ajax({
+                url: url,
+                type: 'post',
+                data: { "s_code": Id,"c_code":c_code,"sum":sum },
+                success: function (data) {
+                    $('#popup').html(data);
+                }
+            });
+        });
+    $('#myModal').on('shown.bs.modal', function () {
+
+    })
+    $(function () {
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+    });
+    });</script>
+

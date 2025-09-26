@@ -1,0 +1,305 @@
+﻿@model IEnumerable<systemsetting>
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "Home Page";
+    IList<checkname> checknameItems = ViewBag.CheckName1;
+    int a = 0;
+    var x1 = checknameItems.Count(x => x.c1 == "1");
+    var x2 = checknameItems.Count(x => x.c1 == "2");
+    var x3 = checknameItems.Count(x => x.c1 == "3");
+    var x4 = checknameItems.Count(x => x.c1 == "4");
+    var x5 = checknameItems.Count(x => x.c1 == "5");
+    var x6 = checknameItems.Count(x => x.c1 == "6");
+    int sum = (x1+x2+x3+x4+x5+x6);
+}
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+        <section class="content">
+            <div class="container-fluid">
+                <!-- Small boxes (Stat box) -->
+                <div class="row">
+                    @if (Context.Session.GetInt32("g_code") == 2)
+                    {
+                    <div class="col-md-6">
+                        <div class="small-box bg-warning">
+                            <div class="inner">
+                                <h3></h3>
+
+                                <p>@Context.Session.GetString("s_floor") ห้อง @Context.Session.GetInt32("room_id")</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-person-add"></i>
+                            </div>
+                            <a asp-action="checkname" asp-controller="Home" asp-route-id="0" class="small-box-footer"> เช็คชื่อนักเรียนเข้าแถว<i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                        <div class="small-box bg-danger">
+                            <div class="inner">
+                                <h3>สรุปรายชื่อ</h3>
+
+                                <p>นักเรียนเข้าแถว</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-pie-graph"></i>
+                            </div>
+                            <a asp-action="checknamesublist" asp-controller="Home" asp-route-s_floor="@Context.Session.GetString("s_floor")" asp-route-room_id="@Context.Session.GetInt32("room_id")" class="small-box-footer">ข้อมูลการเช็คชื่อเข้าแถว <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body p-0">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 10px">#</th>
+                                                <th>ทั้งหมด</th>
+                                                <th>มา</th>
+                                                <th>ขาด</th>
+                                                <th>ลา</th>
+                                                <th>มาสาย</th>
+                                                <th>หนี</th>
+                                                <th>กิจกรรม</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td></td>
+                                                <td>@sum.ToString()</td>
+                                                <td>@x1.ToString()</td>
+                                                <td>@x2.ToString()</td>
+                                                <td>@x3.ToString()</td>
+                                                <td>@x4.ToString()</td>
+                                                <td>@x5.ToString()</td>
+                                                <td>@x6.ToString()</td>
+
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (Context.Session.GetInt32("g_code") == 3)
+                    {
+                        <div class="col-md-6">
+                            <div class="small-box bg-warning">
+                                <div class="inner">
+                                    <h3></h3>
+
+                                    <p>@Context.Session.GetString("s_floor") ห้อง @Context.Session.GetInt32("room_id")</p>
+                                </div>
+                                <div class="icon">
+                                    <i class="ion ion-person-add"></i>
+                                </div>
+                                <a asp-action="studentscheck" asp-controller="Home" class="small-box-footer"> เช็คชื่อรายคาบ<i class="fas fa-arrow-circle-right"></i></a>
+                            </div>
+
+                        </div>
+                    }
+                    
+                </div>
+                    </div><!-- /.container-fluid -->
+
+</section>
+
+    </div>
+</body>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        /* ChartJS
+         * -------
+         * Here we will create a few charts using ChartJS
+         */
+
+        //--------------
+        //- AREA CHART -
+        //--------------
+
+        // Get context with jQuery - using jQuery's .get() method.
+        var areaChartCanvas = $('#areaChart').get(0).getContext('2d')
+
+        var areaChartData = {
+            labels: ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'],
+            datasets: [
+                {
+                    label: 'มา',
+                    backgroundColor: 'rgba(60,141,188,0.9)',
+                    borderColor: 'rgba(60,141,188,0.8)',
+                    pointRadius: false,
+                    pointColor: '#3b8bba',
+                    pointStrokeColor: 'rgba(60,141,188,1)',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(60,141,188,1)',
+                    data: [28, 48, 40, 19, 86, 27]
+                },
+                {
+                    label: 'ขาด',
+                    backgroundColor: 'rgba(210, 214, 222, 1)',
+                    borderColor: 'rgba(210, 214, 222, 1)',
+                    pointRadius: false,
+                    pointColor: 'rgba(210, 214, 222, 1)',
+                    pointStrokeColor: '#c1c7d1',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(220,220,220,1)',
+                    data: [65, 59, 80, 81, 56, 55]
+                },
+                {
+                    label: 'ลา',
+                    backgroundColor: 'rgba(10, 81, 222, 1)',
+                    borderColor: 'rgba(10, 81, 222, 1)',
+                    pointRadius: false,
+                    pointColor: 'rgba(10, 81, 222, 1)',
+                    pointStrokeColor: '#c1c7d1',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(0, 74, 222, 1)',
+                    data: [65, 59, 80, 81, 56, 55]
+                },
+            ]
+        }
+
+        var areaChartOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            legend: {
+                display: false
+            },
+            scales: {
+                xAxes: [{
+                    gridLines: {
+                        display: false,
+                    }
+                }],
+                yAxes: [{
+                    gridLines: {
+                        display: false,
+                    }
+                }]
+            }
+        }
+
+        // This will get the first returned node in the jQuery collection.
+        new Chart(areaChartCanvas, {
+            type: 'line',
+            data: areaChartData,
+            options: areaChartOptions
+        })
+
+        //-------------
+        //- LINE CHART -
+        //--------------
+        var lineChartCanvas = $('#lineChart').get(0).getContext('2d')
+        var lineChartOptions = $.extend(true, {}, areaChartOptions)
+        var lineChartData = $.extend(true, {}, areaChartData)
+        lineChartData.datasets[0].fill = false;
+        lineChartData.datasets[1].fill = false;
+        lineChartOptions.datasetFill = false
+
+        var lineChart = new Chart(lineChartCanvas, {
+            type: 'line',
+            data: lineChartData,
+            options: lineChartOptions
+        })
+
+        //-------------
+        //- DONUT CHART -
+        //-------------
+        // Get context with jQuery - using jQuery's .get() method.
+        var donutChartCanvas = $('#donutChart').get(0).getContext('2d')
+        var donutData = {
+            labels: [
+                'Chrome',
+                'IE',
+                'FireFox',
+                'Safari',
+                'Opera',
+                'Navigator',
+            ],
+            datasets: [
+                {
+                    data: [700, 500, 400, 600, 300, 100],
+                    backgroundColor: ['#f56954', '#00a65a', '#f39c12', '#00c0ef', '#3c8dbc', '#d2d6de'],
+                }
+            ]
+        }
+        var donutOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+        }
+        //Create pie or douhnut chart
+        // You can switch between pie and douhnut using the method below.
+        new Chart(donutChartCanvas, {
+            type: 'doughnut',
+            data: donutData,
+            options: donutOptions
+        })
+
+        //-------------
+        //- PIE CHART -
+        //-------------
+        // Get context with jQuery - using jQuery's .get() method.
+        var pieChartCanvas = $('#pieChart').get(0).getContext('2d')
+        var pieData = donutData;
+        var pieOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+        }
+        //Create pie or douhnut chart
+        // You can switch between pie and douhnut using the method below.
+        new Chart(pieChartCanvas, {
+            type: 'pie',
+            data: pieData,
+            options: pieOptions
+        })
+
+        //-------------
+        //- BAR CHART -
+        //-------------
+        var barChartCanvas = $('#barChart').get(0).getContext('2d')
+        var barChartData = $.extend(true, {}, areaChartData)
+        var temp0 = areaChartData.datasets[0]
+        var temp1 = areaChartData.datasets[1]
+
+        barChartData.datasets[0] = temp1
+        barChartData.datasets[1] = temp0
+
+
+        var barChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            datasetFill: false
+        }
+
+        new Chart(barChartCanvas, {
+            type: 'bar',
+            data: barChartData,
+            options: barChartOptions
+        })
+
+        //---------------------
+        //- STACKED BAR CHART -
+        //---------------------
+        var stackedBarChartCanvas = $('#stackedBarChart').get(0).getContext('2d')
+        var stackedBarChartData = $.extend(true, {}, barChartData)
+
+        var stackedBarChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                xAxes: [{
+                    stacked: true,
+                }],
+                yAxes: [{
+                    stacked: true
+                }]
+            }
+        }
+
+        new Chart(stackedBarChartCanvas, {
+            type: 'bar',
+            data: stackedBarChartData,
+            options: stackedBarChartOptions
+        })
+    })</script>
+
+

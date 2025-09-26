@@ -1,0 +1,268 @@
+﻿@model IEnumerable<Parentschool>
+
+@{
+    ViewData["Title"] = "ข้อมูลรายชื่อเครือข่ายผู้ปกครองนักเรียน";
+    //  int i = 1;
+    IList<Parentschool> data = ViewBag.networkgroup;
+}
+<head>
+    <style>
+        .tree {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px;
+        }
+
+            .tree div {
+                text-align: center;
+                margin: 10px;
+            }
+
+            .tree img {
+                width: 96px; /* ขนาดของรูปประมาณ 1 นิ้ว */
+                height: 96px; /* ขนาดของรูปประมาณ 1 นิ้ว */
+                border-radius: 50%; /* ทำให้รูปเป็นวงกลม */
+            }
+
+        .position {
+            font-weight: bold;
+        }
+
+        .branch {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="text-center">ผังผู้ปกครอง</h2>
+        <div class="tree">
+            <!-- แถวที่ 1: ประธาน -->
+            <div>
+                @{
+                    var dr1 = data.Where(x => x.no == 1).FirstOrDefault();
+                    if (dr1 != null)
+                    {
+                        <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr1.Network.PhotoUrl" alt="@dr1.position">
+                        <div class="position">@dr1.Network.titleId@dr1.Network.s_fname @dr1.Network.s_lname</div>
+                        <div class="position">@dr1.position</div>
+                    }
+                    else
+                    {
+                        <img src="path_to_your_president_image.jpg" alt="ประธาน">
+                        <div class="position">ประธาน</div>
+                    }
+                }
+
+                <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="1" class="btn btn-sm btn-warning">แก้ไข</a>
+            </div>
+
+            <!-- แถวที่ 2: รองประธาน -->
+            <div class="branch">
+                <div>
+                    @{
+                        var dr2 = data.Where(x => x.no == 2).FirstOrDefault();
+                        if (dr2 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr2.Network.PhotoUrl" alt="@dr2.position">
+                            <div class="position">@dr2.Network.titleId@dr2.Network.s_fname @dr2.Network.s_lname</div>
+                            <div class="position">@dr2.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_vicepresident_image_1.jpg" alt="รองประธาน 1">
+                            <div class="position">รองประธาน 1</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="2" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr3 = data.Where(x => x.no == 3).FirstOrDefault();
+                        if (dr3 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr3.Network.PhotoUrl" alt="@dr3.position">
+                            <div class="position">@dr3.Network.titleId@dr3.Network.s_fname @dr3.Network.s_lname</div>
+                            <div class="position">@dr3.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_vicepresident_image_1.jpg" alt="รองประธาน 2">
+                            <div class="position">รองประธาน 2</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="3" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+            </div>
+
+            <!-- แถวที่ 3: เลขานุการ, นายทะเบียน, ปฏิคม -->
+            <div class="branch">
+                <div>
+                    @{
+                        var dr4 = data.Where(x => x.no == 4).FirstOrDefault();
+                        if (dr4 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr4.Network.PhotoUrl" alt="@dr4.position">
+                            <div class="position">@dr4.Network.titleId@dr4.Network.s_fname @dr4.Network.s_lname</div>
+                            <div class="position">@dr4.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_secretary_image.jpg" alt="เลขานุการ">
+                            <div class="position">เลขานุการ</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="4" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr5 = data.Where(x => x.no == 5).FirstOrDefault();
+                        if (dr4 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr5.Network.PhotoUrl" alt="@dr5.position">
+                            <div class="position">@dr5.Network.titleId@dr5.Network.s_fname @dr5.Network.s_lname</div>
+                            <div class="position">@dr5.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_registrar_image.jpg" alt="นายทะเบียน">
+                            <div class="position">นายทะเบียน</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="5" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr6 = data.Where(x => x.no == 6).FirstOrDefault();
+                        if (dr6 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr6.Network.PhotoUrl" alt="@dr6.position">
+                            <div class="position">@dr6.Network.titleId@dr6.Network.s_fname @dr6.Network.s_lname</div>
+                            <div class="position">@dr6.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_protocol_image.jpg" alt="ปฏิคม">
+                            <div class="position">ปฏิคม</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="6" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+            </div>
+
+            <!-- แถวที่ 4: ประชาสัมพันธ์และผู้ช่วยประชาสัมพันธ์ -->
+            <div class="branch">
+                <div>
+                    @{
+                        var dr7 = data.Where(x => x.no == 7).FirstOrDefault();
+                        if (dr6 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr7.Network.PhotoUrl" alt="@dr7.position">
+                            <div class="position">@dr7.Network.titleId@dr7.Network.s_fname @dr7.Network.s_lname</div>
+                            <div class="position">@dr7.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_public_relations_image.jpg" alt="ประชาสัมพันธ์">
+                            <div class="position">ประชาสัมพันธ์</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="7" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr8 = data.Where(x => x.no == 8).FirstOrDefault();
+                        if (dr8 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr8.Network.PhotoUrl" alt="@dr8.position">
+                            <div class="position">@dr8.Network.titleId@dr8.Network.s_fname @dr8.Network.s_lname</div>
+                            <div class="position">@dr8.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_assistant_public_relations_image.jpg" alt="ผู้ช่วยประชาสัมพันธ์">
+                            <div class="position">ผู้ช่วยประชาสัมพันธ์</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="8" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+            </div>
+
+            <!-- แถวที่ 5: กรรมการ 4 คน -->
+            <div class="branch">
+                <div>
+                    @{
+                        var dr9 = data.Where(x => x.no == 9).FirstOrDefault();
+                        if (dr9 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr9.Network.PhotoUrl" alt="@dr9.position">
+                            <div class="position">@dr9.Network.titleId@dr9.Network.s_fname @dr9.Network.s_lname</div>
+                            <div class="position">@dr9.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_member_image_1.jpg" alt="กรรมการ 1">
+                            <div class="position">กรรมการ 1</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="9" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr10 = data.Where(x => x.no == 10).FirstOrDefault();
+                        if (dr10 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr10.Network.PhotoUrl" alt="@dr10.position">
+                            <div class="position">@dr10.Network.titleId@dr10.Network.s_fname @dr10.Network.s_lname</div>
+                            <div class="position">@dr10.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_member_image_2.jpg" alt="กรรมการ 2">
+                            <div class="position">กรรมการ 2</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="10" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr11 = data.Where(x => x.no == 11).FirstOrDefault();
+                        if (dr11 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr11.Network.PhotoUrl" alt="@dr11.position">
+                            <div class="position">@dr11.Network.titleId@dr11.Network.s_fname @dr11.Network.s_lname</div>
+                            <div class="position">@dr11.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_member_image_3.jpg" alt="กรรมการ 3">
+                            <div class="position">กรรมการ 3</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="11" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+                <div>
+                    @{
+                        var dr12 = data.Where(x => x.no == 12).FirstOrDefault();
+                        if (dr12 != null)
+                        {
+                            <img src="~/Uploads/network/@Context.Session.GetString("s_code")/@dr12.Network.PhotoUrl" alt="@dr12.position">
+                            <div class="position">@dr12.Network.titleId@dr12.Network.s_fname @dr12.Network.s_lname</div>
+                            <div class="position">@dr12.position</div>
+                        }
+                        else
+                        {
+                            <img src="path_to_your_member_image_4.jpg" alt="กรรมการ 4">
+                            <div class="position">กรรมการ 4</div>
+                        }
+                    }
+                    <a asp-action="frmParentmanager" asp-controller="Visit" asp-route-no="12" class="btn btn-sm btn-warning">แก้ไข</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>

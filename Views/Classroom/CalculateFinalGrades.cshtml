@@ -1,0 +1,55 @@
+@model IEnumerable<StudentFinalGradeViewModel>
+<section class="content">
+    <div class="card">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">สรุปการเช็คชื่อ รหัสวิชา: @ViewBag.subject_id ชื่อวิชา:
+                            @ViewBag.subject_name สายชั้น: @ViewBag.s_floor/@ViewBag.room_id วันที่เรียน: @ViewBag.day
+                        </h3>
+
+                        <div class="card-tools">
+                            <a asp-action="EnterScores" asp-controller="Classroom" asp-route-groupId="@ViewBag.room_id"
+                                class="btn btn-primary">
+                                <i class="fa fa-edit"></i> ไปยังหน้ากรอกคะแนน
+                            </a>
+                            <a asp-action="EvaluateAttributes" asp-controller="Classroom"
+                                asp-route-groupId="@ViewBag.room_id" class="btn btn-success">
+                                <i class="fa fa-edit"></i> ประเมินคุณลักษณะ (8 ข้อ)
+                            </a>
+                            <a asp-action="printsummarizecalculate" asp-controller="Pdf"
+                                asp-route-subject_id="@ViewBag.subject_id"
+                                asp-route-subject_name="@ViewBag.subject_name" asp-route-s_floor="@ViewBag.s_floor"
+                                asp-route-room_id="@ViewBag.room_id" asp-route-t_code="@ViewBag.t_code"
+                                class="btn btn-secondary">
+                                <i class="fa fa-print"></i> พิมพ์รายงาน
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <table id="example1" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>รหัสนักเรียน</th>
+                                    <th>ชื่อนักเรียน</th>
+                                    <th>เกรด</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.StudentID</td>
+                                        <td>@item.StudentName</td>
+                                        <td>@item.FinalGrade</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

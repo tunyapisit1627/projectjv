@@ -1,0 +1,403 @@
+﻿@model IEnumerable<LowAttendanceStudent>
+@{
+    ViewData["Title"] = "ข้อมูลนักเรียนที่มีเวลาเรียนไม่ถึง 80%";
+    int a = 1;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <div>
+            <form asp-controller="Classroom" asp-action="frmLowAttendanceStudent">
+                <!-- Horizontal Form -->
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">ข้อมูลนักเรียนที่มีเวลาเรียนไม่ถึง 80%</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <!-- Main content -->
+                        <section class="content">
+                            <div class="container-fluid">
+                                <!-- SELECT2 EXAMPLE -->
+                                <div class="card card-default">
+                                    <div class="card-header">
+                                        <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- /.card-header -->
+
+                                    <div class="card-body">
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">ห้อง</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("room", (IEnumerable<SelectListItem>)ViewBag.roomData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTyperoom })
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">สถานะ </label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("status", (IEnumerable<SelectListItem>)ViewBag.statusData, "ทั้งหมด", new
+        {
+            @class = "form-control select2",
+            @style = "width: 100%;",
+            @selected = ViewBag.currentTypestatus.ToString() // ใช้ค่าเริ่มต้นที่ส่งมาจาก Controller
+        })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.container-fluid -->
+                        </section>
+                        <!-- /.content -->
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-info">ค้นหา</button>
+                            <button type="button" class="btn btn-warning" onclick="fetchLowAttendanceStudents()">ดึงข้อมูลนักเรียนที่มีเวลาเรียนไม่ถึง 80%</button>
+                            <button type="button" class="btn btn-danger" onclick="printLowAttendanceStudents()">ปริ้นรายชื่อนักเรียนที่มีเวลาเรียนไม่ถึง 80% ทั้งหมด</button>
+                            <button type="button" class="btn btn-success" onclick="printHighAttendanceStudents()">ปริ้นรายชื่อนักเรียนที่มีเวลาเรียนเกินหน่วยกิตที่กำหนด</button>
+                            <button type="button" class="btn btn-primary" onclick="printActualLowAttendanceStudents()">ปริ้นรายชื่อนักเรียนที่มีเวลาเรียนไม่ถึง 80% ตามจริง</button>
+                        </div>
+                        <!-- /.card-footer -->
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-body">
+            <table id="example1" class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>
+                            รหัสนักเรียน
+                        </th>
+                        <th>
+                            คำนำหน้า
+                        </th>
+                        <th>
+                            ชื่อ
+                        </th>
+                        <th>
+                            นามสกุล
+                        </th>
+                        <th>
+                            ระดับ
+                        </th>
+                        <th>
+                            ห้อง
+                        </th>
+                        <th>รหัสวิชา</th>
+                        <th>
+                            ชื่อวิชา
+                        </th>
+                        <th>
+                            ครู
+                        </th>
+                        <th>จำนวนเช็ค</th>
+                        <th>เวลาเรียน</th>
+                        <th>
+                            เวลาเรียน(%)
+                        </th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr id="row-@item.Id">
+                                <td>
+
+                                    @a
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.StudentCode)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                                <td>@Html.DisplayFor(modelItem => item.FirstName)</td>
+                                <td>@Html.DisplayFor(modelItem => item.LastName)</td>
+                                <td>@Html.DisplayFor(modelItem => item.s_floor)</td>
+                                <td>@Html.DisplayFor(modelItem => item.room_id)</td>
+                                <td>@Html.DisplayFor(modelItem => item.SubjectCode)</td>
+                                <td>@Html.DisplayFor(modelItem => item.SubjectName)</td>
+                                <td>@Html.DisplayFor(modelItem => item.TeacherName)</td>
+                                <td>@Html.DisplayFor(modelItem => item.TotalCheckTime)</td>
+                                <td>@Html.DisplayFor(modelItem => item.TotalAttended)</td>
+                                <td>@Html.DisplayFor(modelItem => item.AttendancePercent)</td>
+                                <td>
+                                    <a data-toggle="modal" data-target="#myModal" href="javascript:;" class="details">
+                                        <span class="badge status-badge @(item.Status == "1" ? "bg-warning" : "bg-success")">
+                                            @(item.Status == "1" ? "รอดำเนินการ" : "ดำเนินการแล้ว")
+                                        </span>
+                                    </a>
+                                    @if (item.Status == "1")
+                                    {
+                                        <button class="btn btn-sm btn-primary action-btn"
+                                                data-id="@item.Id"
+                                                data-subject="@item.SubjectName"
+                                                data-toggle="modal"
+                                                data-target="#processModal">
+                                            ดำเนินการ
+                                        </button>
+                                    }
+                                </td>
+
+                            </tr>
+                            a += 1;
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+   
+        <!-- Modal -->
+        <div class="modal fade" id="myModal" role="dialog">
+            <div class="modal-dialog   modal-lg">
+
+                <!-- Modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">ข้อมูลรายละเอียดการ ขาด ลา กิจกรรม โควิด หนี</h4>
+                    </div>
+                    <div class="modal-body ">
+                        <div id="popup">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="modal fade" id="processModal" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">ดำเนินการ</h5>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="processForm">
+                            <input type="hidden" id="recordId">
+                            <div class="form-group">
+                                <label>รายวิชา:</label>
+                                <input type="text" id="subjectName" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>รายละเอียดการดำเนินการ:</label>
+                                <textarea id="processDetails" class="form-control" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success">บันทึก</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal โหลดข้อมูล -->
+        <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <h5>กำลังโหลดข้อมูล...</h5>
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+
+</body>
+@section Scripts
+{
+    <script>
+        $(function () {
+            $('.select2').select2()
+            $("#example1").DataTable({
+                "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+            $(function () {
+                $("#level").change(function () {
+                    $.ajax({
+                        type: "Post",
+                        url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                        contentType: "html",
+                        success: function (response) {
+                            debugger
+                            $("#room").empty();
+                            $("#room").append(response);
+                        },
+                        error: function (response) {
+                            console.log(response.responseText);
+                        }
+                    });
+                });
+            });
+        });
+        function printLowAttendanceStudents() {
+            // แสดง Modal โหลดข้อมูล
+            var loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            loadingModal.show();
+            // เปลี่ยน URL ตามที่เหมาะสมในระบบของคุณ
+           // window.open('/Pdf/PrintLowAttendanceStudents');
+            // เปิดหน้าต่างใหม่
+            var printWindow = window.open('/Pdf/PrintLowAttendanceStudents');
+
+            // ตรวจสอบว่าหน้าโหลดเสร็จหรือไม่
+            var checkLoad = setInterval(function () {
+                if (printWindow && printWindow.closed) {
+                    clearInterval(checkLoad);
+                    loadingModal.hide(); // ซ่อน Modal เมื่อหน้าต่างปิด
+                }
+            }, 500); // ตรวจสอบทุก 500ms
+        }
+        function printHighAttendanceStudents() {
+            // แสดง Modal โหลดข้อมูล
+            var loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            loadingModal.show();
+            // เปลี่ยน URL ตามที่เหมาะสมในระบบของคุณ
+            // window.open('/Pdf/PrintLowAttendanceStudents');
+            // เปิดหน้าต่างใหม่
+            var printWindow = window.open('/Pdf/printHighAttendanceStudents');
+
+            // ตรวจสอบว่าหน้าโหลดเสร็จหรือไม่
+            var checkLoad = setInterval(function () {
+                if (printWindow && printWindow.closed) {
+                    clearInterval(checkLoad);
+                    loadingModal.hide(); // ซ่อน Modal เมื่อหน้าต่างปิด
+                }
+            }, 500); // ตรวจสอบทุก 500ms
+        }
+        function printActualLowAttendanceStudents() {
+            // แสดง Modal โหลดข้อมูล
+            var loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            loadingModal.show();
+            // เปลี่ยน URL ตามที่เหมาะสมในระบบของคุณ
+            // window.open('/Pdf/PrintLowAttendanceStudents');
+            // เปิดหน้าต่างใหม่
+            var printWindow = window.open('/Pdf/ExportActualLowAttendanceStudentsExcel');
+
+            // ตรวจสอบว่าหน้าโหลดเสร็จหรือไม่
+            var checkLoad = setInterval(function () {
+                if (printWindow && printWindow.closed) {
+                    clearInterval(checkLoad);
+                    loadingModal.hide(); // ซ่อน Modal เมื่อหน้าต่างปิด
+                }
+            }, 500); // ตรวจสอบทุก 500ms
+        }
+
+        function fetchLowAttendanceStudents() {
+            // แสดง Modal ขณะโหลดข้อมูล
+            $("#loadingModal").modal("show");
+
+            fetch('/Classroom/GetLowAttendanceStudents')
+                .then(response => response.json())
+                .then(data => {
+                    console.log("รายชื่อนักเรียนที่มีเวลาเรียนไม่ถึง 80%:", data);
+                    alert("ดึงข้อมูลสำเร็จ! จำนวน "+data+" คน");
+
+                    // โหลดหน้านี้ใหม่หลังดึงข้อมูลเสร็จ
+                    location.reload();
+                })
+                .catch(error => {
+                    console.error("เกิดข้อผิดพลาด:", error);
+                    alert("เกิดข้อผิดพลาดในการดึงข้อมูล!");
+                })
+                .finally(() => {
+                    // ปิด Modal หลังจากโหลดเสร็จ
+                    $("#loadingModal").modal("hide");
+                });
+        }
+
+
+
+        $(document).ready(function () {
+            $(document).on("click", ".action-btn", function () {
+                var id = $(this).attr("data-id");
+                var subject = $(this).attr("data-subject");
+
+                console.log("ID ที่ดึงมา: ", id);
+                console.log("Subject ที่ดึงมา: ", subject);
+
+                $("#recordId").val(id);
+                $("#subjectName").val(subject);
+                $("#processDetails").val(""); // ล้างค่าเดิม
+            });
+           
+            $("#processForm").submit(function (e) {
+                e.preventDefault();
+
+                var id = $("#recordId").val();
+                var details = $("#processDetails").val();
+
+              
+
+                console.log("ID:", id);
+                console.log("Details:", details);
+
+                if (!id || !details) {
+                    alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+                    return;
+                }
+
+                $.ajax({
+                    url: "/Classroom/UpdateStatus",
+                    type: "POST",
+                    data: { id: id, details: details },
+                    success: function (response) {
+                        alert("บันทึกสำเร็จ!");
+                        //location.reload();
+                        // ค้นหาแถวของข้อมูลที่ถูกแก้ไข
+                        var row = $("#row-" + id);
+                        var statusBadge = row.find(".status-badge");
+                        if (row.length === 0) {
+                            console.error("ไม่พบแถวที่ต้องแก้ไข (#row-" + id + ")");
+                            return;
+                        }
+
+                        setTimeout(function () {
+                            row.find(".status-badge")
+                                .removeClass("bg-warning")
+                                .addClass("bg-success")
+                                .text("ดำเนินการแล้ว");
+
+                            row.find(".action-btn").remove();
+
+                            // ปิด Modal
+                            $("#processModal").modal("hide");
+                            $(".modal-backdrop").remove(); // ลบพื้นหลัง Modal เผื่อค้าง
+                            $("body").removeClass("modal-open"); // ป้องกัน Body ค้าง
+                        }, 500);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                        alert("เกิดข้อผิดพลาด: " + error);
+                    }
+                });
+            });
+
+        });
+    </script>
+}

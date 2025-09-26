@@ -1,0 +1,335 @@
+﻿@model projectjv.Models.systemsetting
+
+@{
+    ViewData["Title"] = "แก้ไขข้อมูลการตั้งค่าระบบ";
+    IList<level> levels = ViewBag.level;
+    IList<levelDb> levelDbs= ViewBag.levelDb;
+    int a = 1;
+}
+<h4>แก้ไขข้อมูลการตั้งค่าระบบ</h4>
+<hr />
+<div class="row">
+    <div class="col-sm-2">
+        <img id="pvpt" src="@("~/Uploads/logo/"+Model.PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+             height="130" style="border:1px;margin-top:20px;" />
+    </div>
+    <div class="col-md-6">
+        <form asp-action="systemsetting" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="ProfilePhoto" value="" />
+            <input type="hidden" asp-for="PhotoUrl" />
+            <input type="hidden" asp-for="status" />
+
+            @if (@ViewBag.tt == "0")
+            {
+                <div class="form-group">
+                    <label asp-for="s_code" class="control-label"></label>
+                    <input asp-for="s_code" class="form-control" onchange="show1(this);" name="s_code" />
+                    <span asp-validation-for="s_code" class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="s_code" />
+            }
+            <div class="form-group">
+                <label asp-for="ProfilePhoto" class="control-label"></label>
+                <div class="custom-file">
+                    <input name="postedFiles" asp-for="ProfilePhoto" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt').src = window.URL.createObjectURL(this.files[0])" />
+                    <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                </div>
+                <span asp-validation-for="ProfilePhoto" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_name" class="control-label"></label>
+                <input asp-for="s_name" class="form-control" />
+                <span asp-validation-for="s_name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_address" class="control-label"></label>
+                <textarea asp-for="s_address" class="form-control" text-wrap:normal" type="text" placeholder="กรุณาใส่ที่อยู่"></textarea>
+                <span asp-validation-for="s_address" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_provinces" class="control-label"></label>
+                @if (ViewBag.Provinces != null)
+                {
+                    @Html.DropDownListFor(m => m.s_provinces, ViewBag.Provinces as SelectList, "เลือกจังหวัด", new { @class = "form-control" })
+                }
+            </div>
+            <div class="form-group">
+                <label asp-for="s_districts" class="control-label"></label>
+                @if (ViewBag.Provinces != null)
+                {
+                    @Html.DropDownListFor(m => m.s_districts, ViewBag.Districts as SelectList, "เลือกอำเภอ", new { @class = "form-control" })
+                }
+            </div>
+            <div class="form-group">
+                <label asp-for="s_subdistricts" class="control-label"></label>
+                @if (ViewBag.Provinces != null)
+                {
+                    @Html.DropDownListFor(m => m.s_subdistricts, ViewBag.subDistricts as SelectList, "เลือกตำบล", new { @class = "form-control" })
+                }
+            </div>
+            <div class="form-group">
+                <label asp-for="s_zipcode" class="control-label"></label>
+                <input asp-for="s_zipcode" type="text" id="s_zipcode" name="s_zipcode" readonly class="form-control" />
+                <span asp-validation-for="s_zipcode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_tel" class="control-label"></label>
+                <input asp-for="s_tel" class="form-control" />
+                <span asp-validation-for="s_tel" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_email" class="control-label"></label>
+                <input asp-for="s_email" class="form-control" />
+                <span asp-validation-for="s_email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="s_year" class="control-label"></label>
+                <input asp-for="s_year" class="form-control" />
+                <span asp-validation-for="s_year" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="term" class="control-label"></label>
+                <select asp-for="term" class="form-control custom-select">
+                    <option value="1">เทอม 1</option>
+                    <option value="2">เทอม 2</option>
+                </select>
+                <span asp-validation-for="term" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="titlename1" class="control-label"></label>
+                <input asp-for="titlename1" type="text" class="form-control" />
+                <span asp-validation-for="titlename1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label">@Model.titlename1</label>
+                <input asp-for="name1" type="text" class="form-control" />
+                <span asp-validation-for="name1" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="titlename2" class="control-label"></label>
+                <input asp-for="titlename2" type="text" class="form-control" />
+                <span asp-validation-for="titlename2" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label">@Model.titlename2</label>
+                <input asp-for="name2" type="text" class="form-control" />
+                <span asp-validation-for="name2" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="titlename3" class="control-label"></label>
+                <input asp-for="titlename3" type="text" class="form-control" />
+                <span asp-validation-for="titlename3" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label">@Model.titlename3</label>
+                <input asp-for="name3" type="text" class="form-control" />
+                <span asp-validation-for="name3" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="nameboss" class="control-label"></label>
+                <input asp-for="nameboss" type="text" class="form-control" />
+                <span asp-validation-for="nameboss" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Token" class="control-label"></label>
+                <input asp-for="Token" type="text" class="form-control" />
+                <span asp-validation-for="Token" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="botToken" class="control-label"></label>
+                <input asp-for="botToken" type="text" class="form-control" />
+                <span asp-validation-for="botToken" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="chatId" class="control-label"></label>
+                <input asp-for="chatId" type="text" class="form-control" />
+                <span asp-validation-for="chatId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="orderByNo" class="control-label"></label>
+                <select id="sortSelect" asp-for="orderByNo" class="form-control select2">
+                    <option value="0">เรียงตามเลขที่</option>
+                    <option value="2">เรียงตามรหัสนักเรียน</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Affiliation" class="control-label"></label>
+                <input asp-for="Affiliation" type="text" class="form-control" />
+                <span asp-validation-for="Affiliation" class="text-danger"></span>
+            </div>
+
+            <h5>แจ้งเตือนการหนีเรียนทาง Line</h5>
+            <div class="form-group clearfix">
+
+                <div class="icheck-success d-inline">
+                    <input type="radio" name="alertline" asp-for="alertline" id="radioSuccess1" value="1">
+                    <label for="radioSuccess1">
+                        แจ้ง
+                    </label>
+                </div>
+                <div class="icheck-success d-inline">
+                    <input type="radio" name="alertline" asp-for="alertline" id="radioSuccess2" value="0">
+                    <label for="radioSuccess2">
+                        ไม่แจ้ง
+                    </label>
+                </div>
+            </div>
+            <h5>สถานะครูแก้ไขข้อมูลห้อง</h5>
+            <div class="form-group clearfix">
+
+                <div class="icheck-success d-inline">
+                    <input type="radio" name="statusupdatefloor" asp-for="statusupdatefloor" id="rd1_1" value="1">
+                    <label for="rd1_1">
+                        เปิด
+                    </label>
+                </div>
+                <div class="icheck-success d-inline">
+                    <input type="radio" name="statusupdatefloor" asp-for="statusupdatefloor" id="rd1_2" value="0">
+                    <label for="rd1_2">
+                        ปิด
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxBehaviorScorePerDay" class="control-label"></label>
+                <input asp-for="MaxBehaviorScorePerDay" type="number" class="form-control" min="0" />
+                <span asp-validation-for="MaxBehaviorScorePerDay" class="text-danger"></span>
+            </div>
+            <div class="card card-success">
+                <div class="card-header">
+                    <h3 class="card-title">สายชั้น - ที่เปิดสอน &amp;ของโรงเรียน</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Minimal style -->
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <!-- checkbox -->
+
+                            @foreach (var i in levelDbs)
+                            {
+                                var namecb = "cb" + a;
+                                var checklevel = levels.Where(x => x.level_id == i.level_id).FirstOrDefault();
+                                var ck = false;
+                                if (checklevel != null)
+                                {
+                                    ck = true;
+
+                                }
+                                a += 1;
+                                <div class="form-group clearfix">
+                                    <div class="icheck-primary d-inline">
+                                        <input type="checkbox" id="@namecb" name="cb" value="@i.level_id" checked="@ck">
+                                        <label for="@namecb">
+                                            @i.fullname
+                                        </label>
+                                    </div>
+                                </div>
+
+                            }
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /.card-body -->
+                <div class="card-footer">
+                    Many more skins available. <a href="https://bantikyan.github.io/icheck-bootstrap/">Documentation</a>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <input type="submit" value="Submit" class="btn btn-primary btn-block" />
+                </div>
+                <div class="form-group col-md-6">
+                    <a asp-action="Index" class="btn btn-secondary btn-block"><i class="fa fa-table"></i> Back to List</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>//อำเภอ
+        $(function () {
+            $("#s_provinces").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetDistricts?proId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_districts").empty();
+                        $("#s_districts").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+});
+        //ตำบล
+        $(function () {
+            $("#s_districts").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetSubdistricts?disId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_subdistricts").empty();
+                        $("#s_subdistricts").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        //รหัสไปรษณีย์
+        $(function () {
+            $("#s_subdistricts").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/selectSBU",  //remember change the controller to your owns.
+                    data: "id=" + $(this).val(),
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $('#s_zipcode').val(data[0].zip_code);
+                        }
+                        else {
+                            $('#s_zipcode').val('');
+                        }
+                    }
+                });
+            });
+        });
+
+        function show1(input) {
+            //  alert("test");
+            //Send the JSON array to Controller using AJAX.
+            $.ajax({
+                type: "POST",
+                url: "/Home/sendatasystemsetting?s_code=" + $("#s_code").val(),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.success) {
+                        $("#s_code").val("").focus();
+                        alert(response.responseText);
+                    }
+                }
+            });
+        } 
+
+    </script>
+
+}
+<script type="text/javascript">$(".custom-file-input").on("change", function () {
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+    });</script>

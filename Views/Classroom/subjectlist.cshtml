@@ -1,0 +1,95 @@
+﻿@model IEnumerable<period>
+@{
+    ViewData["Title"] = "ข้อมูลรายวิชาที่สอน";
+    int a = 0;
+    // var selectedIndex = (int)ViewBag.pageSize; //add this lin
+   // IList<checkname> checknameItems = ViewBag.CheckName;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+
+        <div class="card-body">
+            <table id="example1" class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>
+                            ชั้น
+                        </th>
+                        <th>
+                            ห้อง
+                        </th>
+                        <th>
+                            รหัสวิชา
+                        </th>
+                        <th>
+                            ชื่อวิชา
+                        </th>
+                        <th>
+                            วัน
+                        </th>
+                        <th>
+                            คาบ
+                        </th>
+                        <th>
+                            เวลาเรียน
+                        </th>
+                        <th>
+                            เช็คชื่อ
+                        </th>
+                        <th>สรุป</th>
+                        <th>กำหนดสัดส่วนคะแนน</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            //  var checkname = checknameItems.SingleOrDefault(w => w.s_code == item.s_code);
+                            a += 1;
+                            <tr>
+                                <td>
+
+                                    @a.ToString()
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.s_floor)</td>
+                                <td>@Html.DisplayFor(modelItem => item.room_id)</td>
+                                <td>@Html.DisplayFor(modelItem => item.subject_id)</td>
+                                <td>@Html.DisplayFor(modelItem => item.subject_name)</td>
+                                <td>@Html.DisplayFor(modelItem => item.period_day)</td>
+                                <td>@Html.DisplayFor(modelItem => item.period_id)</td>
+                                <td><a asp-action="subjecttimeDetails" asp-route-id="@item.period_id" asp-route-day="@item.period_day" asp-route-name="@item.subject_name" asp-route-s_floor="@item.s_floor" asp-route-room_id="@item.room_id" asp-route-type="@item.type"><i class="fa fa-info-circle fa-lg"></i></a></td>
+                                @if (item.period_day == ViewBag.today)
+                                {
+                                    <td><a asp-action="checkname" asp-controller="Home" asp-route-id="@item.period_id" asp-route-type="@item.type" asp-route-level1="@item.s_floor" asp-route-room1="@item.room_id"  asp-route-c_code="@item.subject_id" class="btn btn-outline-success"><i class="fa fa-plus-square"></i>เช็คชื่อ</a></td>
+                                }
+                                else
+                                {
+                            <td><a asp-action="checkname" asp-controller="Home" asp-route-id="@item.period_id" asp-route-type="@item.type" asp-route-level1="@item.s_floor" asp-route-room1="@item.room_id" asp-route-c_code="@item.subject_id" class="btn btn-outline-danger"><i class="fa fa-plus-square"></i>เช็คชื่อย้อนหลัง</a></td>
+                                }
+                                <td><a asp-action="sumsubjectall" asp-controller="Classroom" asp-route-s_floor="@item.s_floor" asp-route-room_id="@item.room_id" asp-route-subject_id="@item.subject_id" asp-route-subject_name="@item.subject_name" asp-route-day="@item.period_day" asp-route-id="@item.period_id" asp-route-u_code="@item.teacher_code"  asp-route-type="@item.type"><button type="button" class="btn btn-block btn-primary">สรุปการเช็คชื่อ</button></a></td>
+                               <td>
+                                @if(item.s_floor == "กิจกรรม")
+                                {
+                                 <a asp-action="CalculateFinalGrades" asp-controller="Classroom" 
+                                 asp-route-groupId="@item.room_id">
+                                <button type="button" class="btn btn-block btn-info">สรุปผลกิจกรรม</button>
+                                 </a>
+                                }
+                                else
+                                {
+                                <a asp-action="sumcousetotol" asp-controller="Classroom" asp-route-s_floor="@item.s_floor" asp-route-room_id="@item.room_id" asp-route-subject_id="@item.subject_id" asp-route-subject_name="@item.subject_name" asp-route-day="@item.period_day" asp-route-id="@item.period_id" asp-route-type="@item.type"><button type="button" class="btn btn-block btn-primary">สรุปคะแนน</button></a>
+                                }
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>

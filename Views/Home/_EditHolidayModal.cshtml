@@ -1,0 +1,29 @@
+﻿@model Holidays
+
+<form id="editHolidayForm" onsubmit="submitEditForm(event, this)">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.HolidayId)
+    @Html.HiddenFor(m => m.SchoolCode)
+    @Html.HiddenFor(m => m.CreatedAt)
+    @Html.HiddenFor(m => m.year)
+    @Html.HiddenFor(m => m.checkname)
+    @Html.HiddenFor(m => m.term)
+    @Html.HiddenFor(m => m.CreatedAt)
+    @Html.HiddenFor(m => m.UpdatedAt)
+    <div class="form-group">
+        <label for="HolidayDate">วันที่หยุด</label>
+        @Html.TextBoxFor(m => m.HolidayDate, new { @class = "form-control", @type = "date" })
+    </div>
+
+    <div class="form-group">
+        <label for="HolidayName">ชื่อวันหยุด</label>
+        @Html.TextBoxFor(m => m.HolidayName, new { @class = "form-control", @placeholder = "ชื่อวันหยุด" })
+    </div>
+
+    <div class="form-group">
+        <label for="Description">รายละเอียด</label>
+        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", @rows = 3, @placeholder = "รายละเอียดเพิ่มเติม" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+</form>

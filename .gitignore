@@ -1,0 +1,18 @@
+# Binary and Build Artifacts (ไฟล์ที่ถูกสร้างจากการคอมไพล์)
+[Bb]in/
+[Oo]bj/
+*.exe
+*.dll
+*.pdb
+*.suo
+
+# IDE/Editor Specific files (ไฟล์ของ VS Code หรือ Visual Studio)
+.vs/
+.vscode/
+
+# Package folder
+/Packages
+ 
+# Configuration Secrets (สำคัญมาก: ห้าม Commit รหัสลับฐานข้อมูล!)
+appsettings.Development.json
+appsettings.Production.json

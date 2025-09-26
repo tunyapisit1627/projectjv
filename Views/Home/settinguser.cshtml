@@ -1,0 +1,520 @@
+﻿@{
+    ViewData["Title"] = "ข้อมูลตั้งค่ากลุ่มผู้ใช้งานระบบ";
+    IList<menumainregister> menumainregisters = ViewBag.menuuser;
+    int c=0 ;
+    string str = "";
+}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">ข้อมูลตั้งค่ากลุ่มผู้ใช้งานระบบ</h2>
+    </div>
+    <div>
+        <form asp-controller="Home" asp-action="settinguser">
+            <div class="card-body">
+                <!-- Main content -->
+                <section class="content">
+                    <div class="container-fluid">
+                        <!-- SELECT2 EXAMPLE -->
+                        <div class="card card-default">
+                            <div class="card-header">
+                                <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <!-- checkbox -->
+                                        <div class="form-group clearfix">
+                                            <div class="icheck-primary d-inline">
+                                                <input type="radio" id="radioPrimary1" name="r1" checked>
+                                                <label for="radioPrimary1">
+                                                    กำหนดแบบกลุ่ม
+                                                </label>
+                                            </div>
+                                            <div class="icheck-primary d-inline">
+                                                <input type="radio" id="radioPrimary2" name="r1">
+                                                <label for="radioPrimary2">
+                                                    กำหนดรายบุคคล
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="form-group row" id="showgroup">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">กลุ่มใช้งานระบบ</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("g_Code", (IEnumerable<SelectListItem>)ViewBag.datagroupData, "", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTypelevel })
+                                    </div>
+                                </div>
+                                <div class="form-group row" id="showacc" style="display: none;">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">ครูผู้สอน</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("teacher_code", (IEnumerable<SelectListItem>)ViewBag.teacherData, "", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentType })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.container-fluid -->
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-info">ค้นหา</button>
+                    <button type="submit" class="btn btn-default float-right">Cancel</button>
+                </div>
+                <!-- /.card-footer -->
+            </div>
+            <div class="card card-primary card-outline" style="display: none;" id="showmenu">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-edit"></i>
+                        กำหนดเมนู
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <h4><input type="text" id="txtname" /></h4>
+                    <div class="row">
+                        @foreach (var i in menumainregisters)
+                            {
+
+                                c += 1;
+                                if (c == menumainregisters.Count)
+                                {
+                                    str += "" + i.m_id + "";
+                                }
+                                else {
+                                    str += "" + i.m_id + " ";
+                                }
+
+                                int d = i.m_id;
+                                var id = "tbl" + d;
+                            <div class="col-5 col-sm-3">
+                                <div>
+                                    <table id="@id" class="tblProducts">
+                                        <thead>
+                                            <tr>
+                                                <th align="left" class="productth">รหัส</th>
+                                                <th align="left" class="productth">@i.Menumain.name</th>
+                                                <th align="left" class="productth"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                        <input type="hidden" id="countalay" value="@str" />
+                        <input type="hidden" id="countmenu" value="@c" />
+                    </div>
+                </div>
+                <!-- /.card -->
+            </div>
+            <div class="form-group">
+
+            </div>
+        </form>
+    </div>
+</div>
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>
+<script>$(function () {
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });</script>
+
+<script>//ห้อง
+    $(function () {
+        $("#teacher_code").change(function () {
+            $('#showmenu').show();
+            var str = "";
+            var ii = 0;
+            let count = $('#countmenu').val();
+            $("select option:selected").each(function () {
+                ii += 1;
+                str += $(this).text() + " ";
+
+
+                
+                
+               
+              //  $("#tbl2 tr>td").remove();
+                //$("#tbl3 tr>td").remove();
+               // alert(c);
+                if (ii == 1) {
+                    for (let i = 1; i <= count; i++) {
+                      //  let nametb = "#tbl'"+ i +"' tr>td"
+                        $("#tbl" + i +" tr>td").remove();
+                       // alert("" + i);
+                    }
+                    $('#txtname').val(str);
+
+                    var u_id = $('#teacher_code').val();
+                  //  alert(ii);
+                    $.ajax({
+                        type: "POST",
+                        async: true,
+                        url: "/Home/settinguserlist?u_id=" + u_id,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (r,n) {
+                            
+                            $.each(r, function (i, item) {
+                                var a = "checked='checked'";
+                                if (item.ck == false) {
+                                    a = "";
+                                }
+                                let text = $('#countalay').val();
+                                const myArray = text.split(" ");
+                                for (let i = 1; i <= count; i++)
+                                {
+                                    let y = myArray[i-1];
+                                    if (item.m_id == y) {
+                                        var tbl = "#tbl"+ y +" tbody";
+                                        var rows = "<tr id='" + item.id + "'>"
+                                            + "<td class='prtoducttd'>" + item.id + "</td>"
+                                            + "<td class='prtoducttd'>" + item.name_m + "</td>"
+                                            + "<td class='prtoducttd'><label class='container'><input type='checkbox' " + a + " onclick='ckBox(this)' value='" + u_id + "'></label>"
+                                            + "</td>"
+                                            + "</tr>";
+
+                                        $(tbl).append(rows);
+                                    }
+                                }
+                                
+
+                            });
+                        },
+                        complete: function () {
+                            //back to normal!
+
+                            // modal.dialog('close');
+                        }
+                    });
+                }
+
+            });
+            $('#txtname').val(str);
+        });
+    });
+
+
+    $(document).ready(function () {
+        $('#radioPrimary1').click(function () {
+            $('#showgroup').show();
+            $('#showacc').hide();
+            $('#showmenu').hide();
+            $('#teacher_code').val('');
+
+        })
+        $('#radioPrimary2').click(function () {
+            $('#showgroup').hide();
+            $('#showmenu').hide();
+            $('#showacc').show();
+            $('#g_Code').val('');
+        })
+    });
+
+
+</script>
+<script type="text/javascript">
+    function ckBox(e) {
+        var id = $(e).closest('tr').attr('id');
+        var m_id = $(e).val();
+        var type = true;
+        if (e.checked) {
+            type = true;
+            //  alert(m_id);
+        } else {
+            //do your stuff...
+            type = false;
+            //  alert(m_id);
+        }
+    //alert(type+' '+ m_id +' '+ id);
+  //  var data = 'u_id=' + m_id + '&m_id=' + id '&t=' + type;
+    //Send the JSON array to Controller using AJAX.
+    $.ajax({
+        type: "POST",
+        async: true,
+        url: "/Home/getinsertmenusetting?m_id=" + id + "&t=" + type + "&u_id=" + m_id,
+        contentType: "application/json; charset=utf-8",
+        dataType: "json",
+        success: function (r) {
+
+            Swal.fire(
+                'Good job!',
+                'บันทึกข้อมูลเรียบร้อยแล้ว',
+                'success'
+            )
+            
+        }
+    });
+    }
+    function ckBox1(e) {
+        var id = $(e).closest('tr').attr('id');
+        var m_id = $(e).val();
+        var type = true;
+        if (e.checked) {
+            type = true;
+            //  alert(m_id);
+        } else {
+            //do your stuff...
+            type = false;
+            //  alert(m_id);
+        }
+        //alert(type+' '+ m_id +' '+ id);
+        //  var data = 'u_id=' + m_id + '&m_id=' + id '&t=' + type;
+        //Send the JSON array to Controller using AJAX.
+        $.ajax({
+            type: "POST",
+            async: true,
+            url: "/Home/getinsertmenusettingGroup?m_id=" + id + "&t=" + type + "&g_id=" + m_id,
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (r) {
+
+                Swal.fire(
+                    'Good job!',
+                    'บันทึกข้อมูลเรียบร้อยแล้ว',
+                    'success'
+                )
+
+            }
+        });
+    }
+</script>
+<script>
+    $(function () {
+        $("#g_Code").change(function () {
+            var CustomerName = $("#g_Code").val();
+            var str = "";
+            var ii = 0;
+            let count = $('#countmenu').val();
+            $("select option:selected").each(function () {
+                ii += 1;
+                if (ii == 1) {
+
+                    for (let i = 1; i <= count; i++) {
+                        //  let nametb = "#tbl'"+ i +"' tr>td"
+                        $("#tbl" + i + " tr>td").remove();
+                        // alert("" + i);
+                    }
+                    str += $(this).text() + " ";
+                    $('#txtname').val(str);
+                }             
+            });    
+            $('#showmenu').show();
+          //  $("#tblProducts tr>td").remove();
+           
+            $.ajax({
+                type: "POST",
+                async: true,
+                url: "/Home/settinguserlistGroup?g_id=" + CustomerName,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (r) {
+                  //  alert("test");
+                    $.each(r, function (i, item) {
+                        var a = "checked='checked'";
+                        if (item.ck == false) {
+                            a = "";
+                        }
+                        let text = $('#countalay').val();
+                        const myArray = text.split(" ");
+                      //  alert(myArray);
+                       
+                            
+                            for (let i = 1; i <= count; i++) {
+                                let y = myArray[i-1];
+                                const result = myArray.filter(word => word == item.m_id);
+                                if (item.m_id == y) {
+                                    var tbl = "#tbl" + y + " tbody";
+                                    var rows = "<tr id='" + item.id + "'>"
+                                        + "<td class='prtoducttd'>" + item.id + "</td>"
+                                        + "<td class='prtoducttd'>" + item.name_m + "</td>"
+                                        + "<td class='prtoducttd'><label class='container'><input type='checkbox' " + a + " onclick='ckBox1(this)' value='" + CustomerName + "'></label>"
+                                        + "</td>"
+                                        + "</tr>";
+
+                                    $(tbl).append(rows);
+
+                                }
+                            
+                        }
+                                         
+                    });
+                },
+                complete: function () {
+                    //back to normal!
+                   
+                    // modal.dialog('close');
+                }
+            });
+           
+        });
+    });
+</script>

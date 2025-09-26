@@ -1,0 +1,55 @@
+﻿@model IEnumerable<student>
+@{
+    ViewData["Title"] = "ข้อมูลรายละเอียดการเชิญผู้ปกครอง";
+    int a = 0;
+   // IList<behavior> behaviorItems = ViewBag.behavior;
+   // IList<behavioradd> behavioraddItems = ViewBag.behavioradd;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+      
+        <div class="card-body">
+            <table id="example1" class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>ครั้งที่</th>
+                        <th>
+                            รายละเอียด
+                        </th>
+                        <th>
+                            จำนวนนักเรียน
+                        </th>
+                        <th>
+                            รายชื่อนักเรียนทั้งหมด
+                        </th>
+                        <th>
+                            สถานะ
+                        </th>
+                        <th>
+                            <a asp-action="behaviorprint" asp-controller="Pdf" class="btn btn-outline-success"><i class="fa fa-plus-square"></i>เพิ่มข้อมูลเชิญผู้ปกครอง</a>
+
+                        </th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+                           
+
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+</body>

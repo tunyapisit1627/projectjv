@@ -1,0 +1,58 @@
+﻿@model student
+<div class="card-body">
+    <div class="form-group row">
+        <label for="inputEmail3" class="col-sm-2 col-form-label">รูปปัจจุบัน</label>
+        <ul class="list-inline">
+            <li class="list-inline-item">
+                <img alt="Avatar" id="img" class="table-avatar" src="~/Uploads/student/@Context.Session.GetString("s_code")/pic/@Model.PhotoUrl" width="100" height="120">
+            </li>
+        </ul>
+    </div>
+    <div class="form-group row">
+        <label for="inputEmail3" class="col-sm-2 col-form-label">รูปใหม่</label>
+        <ul class="list-inline">
+            <li class="list-inline-item">
+                <img alt="Avatar" id="image" class="table-avatar"  width="100" height="120">
+            </li>
+        </ul>
+    </div>
+    <div class="form-group row">
+        <label for="inputEmail3" class="col-sm-2 col-form-label">รหัสนักเรียน</label>
+        <div class="col-sm-10">
+            <input readonly class="form-control" id="s_code" value="@Model.s_code" />
+        </div>
+    </div>
+    <div class="form-group row">
+        <label for="inputEmail3" class="col-sm-2 col-form-label">ชื่อ-สกุล</label>
+        <div class="col-sm-10">
+            <input readonly class="form-control" id="s_code" value="@Model.titleId@Model.s_fname @Model.s_lname" />
+        </div>
+    </div>
+    <div class="form-group row">
+        <video id="vd" width="578" height="200" autoplay> </video>
+        <button id="cp"> ถ่ายภาพ</button>
+    </div>
+</div>
+    <script>var video = document.getElementById('vd');
+        var canvas = document.createElement('canvas');
+        var context = canvas.getContext('2d');
+        var image = document.getElementById('image');
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function (stream) {
+                video.srcObject = stream;
+                video.play();
+            })
+            .catch(function (err) {
+                console.log(err);
+            });
+        document.getElementById('cp').addEventListener('click', function () {
+            var x = 10;
+            var y = 0;
+            var width = 380;
+            var height = 140;
+            context.drawImage(video, x, y,width, height);
+            var imageData = canvas.toDataURL();
+            image.src = imageData;
+            image.style.display = 'block';
+           
+        });</script>

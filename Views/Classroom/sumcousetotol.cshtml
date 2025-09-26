@@ -1,0 +1,687 @@
+﻿@model IEnumerable<student>
+@{
+    ViewData["Title"] = "ปพ.5";
+    int a = 1;
+    int a1 = 1;
+    int b = 0;
+    int aa_1 = 1;
+    int ab1 = 1;
+    IList<Dcourse> d_Courses = ViewBag.Dcouse;
+    course course = ViewBag.couse;
+    IList<Dcouseregister> Dcr = ViewBag.Dcouseregister;
+    IList<Hcouseregister> Hcr = ViewBag.Hcouseregister;
+    IList<CharacterAssessment> ICharacterAssessment = ViewBag.CharacterAssessment;
+
+
+    int aa = 1;
+    // IQueryable<checkname> checknames = ViewBag.dataCheck;
+    IList<checkname> checknameItems = ViewBag.dataCheck;
+    Dayof _Dayof = new Dayof();
+    IList<checkname> checknameItems1 = ViewBag.dataCheck;
+
+    var datasql = checknameItems1.GroupBy(n => new { n.checkdate, n.period }).Select(x => new { checkdate = x.Key.checkdate, period = x.Key.period, Count = x.Count() > 1 }).ToList();
+
+}
+<div class="col-md-12">
+    <div class="card">
+        <div class="card-header p-2">
+            <ul class="nav nav-pills">
+                <li class="nav-item"><a class="nav-link active" href="#activity" data-toggle="tab">คำอธิบายรายวิชา</a></li>
+                <li class="nav-item"><a class="nav-link" href="#timeline" data-toggle="tab">เวลาเรียน</a></li>
+                <li class="nav-item"><a class="nav-link" href="#settings" data-toggle="tab">คะแนน</a></li>
+                <li class="nav-item"><a class="nav-link" href="#CharacterAssessment" data-toggle="tab">คุณลักษณะอันพึงประสงค์ของผู้เรียน</a></li>
+            </ul>
+        </div><!-- /.card-header -->
+        <div class="card-body">
+            <div class="tab-content">
+                <div class="active tab-pane" id="activity">
+                    <!-- Post -->
+                    <div class="post">
+                        <div class="user-block">
+                            <img class="img-circle img-bordered-sm" src="../../dist/img/user1-128x128.jpg" alt="user image">
+                            <span class="username">
+                                <a href="#">@course.account.Fullname</a>
+                                <a href="#" class="float-right btn-tool"><i class="fas fa-times"></i></a>
+                            </span>
+                            <span class="description">@course.lastupdate</span>
+                        </div>
+                        <!-- /.user-block -->
+                        <section class="content">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="card card-outline card-info">
+                                        <div class="card-header">
+                                            <h3 class="card-title">
+                                                รายละเอียด
+                                            </h3>
+                                        </div>
+                                        <!-- /.card-header -->
+                                        <div class="card-body">
+                                            <input type="hidden" id="id" value="@course.id" />
+                                            <textarea id="summernote">
+                                                @course.explain
+                                            </textarea>
+                                            <button type="button" id="bt_explain" class="btn btn-block btn-primary btn-lg">บันทึกข้อมูล</button>
+                                        </div>
+                                        <div class="card-footer">
+                                            Visit <a href="https://www.korwill.com/">www.korwill.com</a> documentation for more examples and information about the plugin.
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.col-->
+                            </div>
+                            <!-- ./row -->
+                            <!-- ./row -->
+                        </section>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+                <div class="tab-pane" id="timeline">
+                    <!-- The timeline -->
+                    <div class="timeline timeline-inverse">
+
+                        <section class="content">
+                            <div class="card">
+                                <!-- /.row -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h3 class="card-title">สรุปการเช็คชื่อ รหัสวิชา: @ViewBag.subject_id ชื่อวิชา: @ViewBag.subject_name สายชั้น: @ViewBag.s_floor/@ViewBag.room_id วันที่เรียน: @ViewBag.day</h3>
+
+                                                <div class="card-tools">
+                                                    <div class="input-group input-group-sm" style="width: 150px;">
+                                                        <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                                        <div class="input-group-append">
+                                                            <button type="submit" class="btn btn-default">
+                                                                <i class="fas fa-search"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- /.card-header -->
+                                            <div class="card-body table-responsive p-0" style="height: 800px;">
+                                                <table class="table table-head-fixed text-nowrap">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>No</th>
+                                                            <th>รหัส</th>
+                                                            <th>ชื่อ</th>
+                                                            <th>สกุล</th>
+
+
+                                                            @foreach (var item in datasql)
+                                                            {
+                                                                if (item.checkdate != null)
+                                                                {
+                                                                    var p = checknameItems1.Where(x => x.checkdate == item.checkdate && x.period == item.period).ToList();
+                                                                    <th height="100" valign="bottom"><span class="textAlignVer">@item.checkdate (@item.period)</span></th>
+                                                                }
+                                                            }
+                                                            <th>จำนวนคาบ</th>
+                                                            <th>มา</th>
+                                                            <th>ขาด</th>
+                                                            <th>รวมเวลาเรียน</th>
+                                                            <th>Progress</th>
+                                                            <th>%</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in Model)
+                                                        {
+                                                            var bb = 0; var c = 0; var d = 0; var total = 0; decimal sum = 0;
+                                                            <tr>
+                                                                <td>@a</td>
+                                                                <td>@item.s_code</td>
+                                                                <td>@item.s_fname</td>
+                                                                <td>@item.s_lname</td>
+                                                                @foreach (var item1 in datasql)
+                                                                {
+                                                                    if (item1.checkdate != null)
+                                                                    {
+
+                                                                        var sqlcheck = checknameItems.Where(x => x.checkdate == item1.checkdate && x.s_code == item.s_code && x.period == item1.period).SingleOrDefault();
+                                                                        if (sqlcheck != null)
+                                                                        {
+                                                                            if (sqlcheck.c1 == "1")
+                                                                            {
+                                                                                b += 1;
+                                                                                <td>มา</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "2")
+                                                                            {
+                                                                                c += 1;
+                                                                                <td>ขาด</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "3")
+                                                                            {
+                                                                                c += 1;
+                                                                                <td>ลา</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "4")
+                                                                            {
+                                                                                bb += 1;
+                                                                                <td>มาสาย</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "5")
+                                                                            {
+                                                                                c += 1;
+                                                                                <td>หนี</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "6")
+                                                                            {
+                                                                                bb += 1;
+                                                                                <td>กิจกรรม</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "8")
+                                                                            {
+                                                                                bb += 1;
+                                                                                <td>วันหยุด</td>
+                                                                            }
+                                                                            else if (sqlcheck.c1 == "7")
+                                                                            {
+                                                                                c += 1;
+                                                                                <td>ติดโควิด</td>
+                                                                            }
+                                                                            total += 1;
+                                                                            d = total - c;
+                                                                            sum = (Convert.ToDecimal(bb) * 100) / total;
+                                                                        }
+                                                                    }
+                                                                }
+
+
+                                                                <td align="center">@total</td>
+                                                                <td align="center">@bb</td>
+                                                                <td align="center">@c</td>
+                                                                <td align="center">@d</td>
+
+
+                                                                @if (sum < 80)
+                                                                {
+                                                                    <td>
+                                                                        <div class="progress progress-xs">
+                                                                            <div class="progress-bar progress-bar-danger" style="width: @sum%"></div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td><span class="badge bg-danger">@sum.ToString("#0.00")%</span></td>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <td>
+                                                                        <div class="progress progress-xs progress-striped active">
+                                                                            <div class="progress-bar bg-success" style="width: @sum%"></div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td><span class="badge bg-success">@sum.ToString("#0.00")%</span></td>
+                                                                }
+
+                                                            </tr>
+                                                            a += 1;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <!-- /.card-body -->
+                                        </div>
+                                        <!-- /.card -->
+                                    </div>
+                                </div>
+                                <!-- /.row -->
+                            </div>
+                        </section>
+
+                        <div>
+                            <i class="far fa-clock bg-gray"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+
+                <div class="tab-pane" id="settings">
+                    <div class="card">
+
+                        <div class="card-body table-responsive p-0" style="height: 800px;">
+                            <table id="example1" class="table table-head-fixed text-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            #
+                                        </th>
+                                        <th>
+                                            รหัส
+                                        </th>
+                                        <th>
+                                            คำนำหน้า
+                                        </th>
+                                        <th>
+                                            ชื่อ
+                                        </th>
+                                        <th>
+                                            สกุล
+                                        </th>
+                                        <th>
+                                            ชั้น
+                                        </th>
+                                        <th>
+                                            ห้อง
+                                        </th>
+
+                                        @for (var i = 0; i < d_Courses.Count; i++)
+                                        {
+                                            <th>
+                                                @d_Courses[i].name<br /> (@d_Courses[i].score)
+                                            </th>
+                                        }
+                                        <th>รวม</th>
+                                        <th>ผลการประเมิน</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in Model)
+                                    {
+                                        b = 1;
+                                        var sqlHcr = Hcr.Where(x => x.s_code == data.s_code).FirstOrDefault();
+                                        <tr>
+                                            <td>@a1.ToString()</td>
+                                            <td>@data.s_code</td>
+                                            <td>@data.titleId</td>
+                                            <td>@data.s_fname</td>
+                                            <td>@data.s_lname</td>
+                                            <td>@data.s_floor</td>
+                                            <td>@data.room_id</td>
+                                            @for (var i = 0; i < d_Courses.Count; i++)
+                                            {
+                                                var maxScore = d_Courses[i].score; // ดึงคะแนนสูงสุดในลูปนี้
+                                                var sqlDcr = Dcr.Where(x => x.h_id == sqlHcr.id && x.no == d_Courses[i].no).FirstOrDefault();
+                                                var initialScore = sqlDcr?.score ?? 0;
+                                                if (sqlDcr != null)
+                                                {
+                                                    <td>
+                                                        <div class="editor-field">
+                                                            @{
+                                                                var idrfid = initialScore;
+                                                                var idRfid = idrfid != null ? idrfid.ToString("0.##") : "";
+                                                            }
+                                                            <input type="text"
+                                                                   style="text-align:center"
+                                                                   data-row="@a"
+                                                                   data-col="@i"
+                                                                   data-hid="@sqlHcr.id"
+                                                                   data-Full="@maxScore"
+                                                                   data-sum="16"
+                                                                   data-no="@b"
+                                                                   data-no1="@a1"
+                                                                   id="@data.s_code"
+                                                                   name="@data.s_code"
+                                                                   value="@idRfid"
+                                                                   tabindex="@b"
+                                                                   class="form-control"
+                                                                   onclick="this.select()"
+                                                                   onfocus="this.select()"
+                                                                   oninput="validateScore(this, @maxScore)">
+                                                        </div>
+                                                    </td>
+                                                }
+                                                b += 1;
+                                            }
+
+                                            <td align="center">@sqlHcr.score</td>
+                                            <td align="center">@sqlHcr.grade</td>
+                                        </tr>
+                                        a1 += 1;
+                                        a += 1;
+                                        aa_1 += 1;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row no-print">
+                        <button id="exportBtn" type="button" class="btn btn-primary float-right" style="margin-right: 5px;">
+                            <i class="fas fa-download"></i> Export to Excel
+                        </button>
+                    </div>
+                </div>
+                <div class="tab-pane" id="CharacterAssessment">
+                    <div class="card">
+
+                        <div class="card-body table-responsive p-0" style="height: 800px;">
+                            <table id="example2" class="table table-head-fixed text-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            #
+                                        </th>
+                                        <th>
+                                            รหัส
+                                        </th>
+                                        <th>
+                                            คำนำหน้า
+                                        </th>
+                                        <th>
+                                            ชื่อ
+                                        </th>
+                                        <th>
+                                            สกุล
+                                        </th>
+                                        <th>
+                                            ชั้น
+                                        </th>
+                                        <th>
+                                            ห้อง
+                                        </th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">รักชาติ ศาสน์ กษัตริย์</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">ซื่อสัตย์สุจริต</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">มีวินัย</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">ใฝ่เรียนรู้</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">อยู่อย่างพอเพียง</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">มุ่งมั่นในการทำงาน</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">รักความเป็นไทย</span></th>
+                                        <th valign="bottom" align="center" height="120"><span class="textAlignVer">มีจิตสาธารณะ </span></th>
+                                        <th>ผลการประเมิน</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var data in Model)
+                                    {
+                                        
+                                        var sqlICharacterAssessment = ICharacterAssessment.Where(x => x.StudentID == data.s_code).FirstOrDefault();
+                                        <tr data-student-id="@sqlICharacterAssessment.AssessmentID">
+                                            <td>@ab1.ToString()</td>
+                                            <td>@data.s_code</td>
+                                            <td>@data.titleId</td>
+                                            <td>@data.s_fname</td>
+                                            <td>@data.s_lname</td>
+                                            <td>@data.s_floor</td>
+                                            <td>@data.room_id</td>
+                                            <td align="center">
+                                                <input type="number" class="criterion1" style="text-align:center" name="LoveCountry_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.LoveCountry" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion2" style="text-align:center" name="Honesty_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.Honesty" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion3" style="text-align:center" name="Discipline_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.Discipline" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion4" style="text-align:center" name="Eagerness_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.Eagerness" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion5" style="text-align:center" name="Sufficiency_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.Sufficiency" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion6" style="text-align:center" name="Commitment_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.Commitment" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion7" style="text-align:center" name="LoveThai_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.LoveThai" />
+                                            </td>
+                                            <td align="center">
+                                                <input type="number" class="criterion8" style="text-align:center" name="PublicSpirit_@data.s_code" min="0" max="3" class="score" value="@sqlICharacterAssessment.PublicSpirit" />
+                                            </td>
+                                            <td align="center">
+                                                @sqlICharacterAssessment.AssessmentResult
+                                            </td>
+                                        </tr>
+                                            ab1 += 1;
+                                        }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row no-print">
+                        <!-- Dropdown สำหรับเลือกข้อ -->
+                        <select id="selectCriterion" class="form-control select2" style="width: 200px; display: inline-block;">
+                            <option value="" disabled selected>เลือกข้อ</option>
+                            <option value="1">ข้อ 1: รักชาติ ศาสน์ กษัตริย์</option>
+                            <option value="2">ข้อ 2: ซื่อสัตย์สุจริต</option>
+                            <option value="3">ข้อ 3: มีวินัย</option>
+                            <option value="4">ข้อ 4: ใฝ่เรียนรู้</option>
+                            <option value="5">ข้อ 5: อยู่อย่างพอเพียง</option>
+                            <option value="6">ข้อ 6: มุ่งมั่นในการทำงาน</option>
+                            <option value="7">ข้อ 7: รักความเป็นไทย</option>
+                            <option value="8">ข้อ 8: มีจิตสาธารณะ</option>
+                        </select>
+
+                        <!-- Dropdown สำหรับเลือกค่า -->
+                        <select id="selectValue" class="form-control select2" style="width: 100px; display: inline-block; margin-left: 10px;">
+                            <option value="" disabled selected>เลือกค่า</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+
+                        <!-- ปุ่มอัปเดต -->
+                        <button id="updateBtn" type="button" class="btn btn-success" style="margin-left: 10px;">
+                            อัปเดตข้อมูล
+                        </button>
+
+                        <button id="exportBtn" type="button" class="btn btn-primary float-right" style="margin-right: 5px;">
+                            <i class="fas fa-download"></i> Export to Excel
+                        </button>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+        </div><!-- /.card-body -->
+    </div>
+</div>
+
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+    $('.form-control').keyup(function () {
+        var val = $(this).val();
+        if (isNaN(val)) {
+            val = val.replace(/[^0-9\.]/g, '');
+            if (val.split('.').length > 2)
+                val = val.replace(/\.+$/, "");
+        }
+        $(this).val(val);
+    });
+    $('.select2').select2()
+   
+    $('#summernote').summernote()
+    document.getElementById('example1').addEventListener('keyup', function (event) {
+        var target = event.target;
+        var column = target.getAttribute('data-col');
+        var h_id = target.getAttribute('data-hid');
+        var no = target.getAttribute('data-no');
+        var no1 = target.getAttribute('data-no1');
+        var txtsum = target.getAttribute('data-sum');
+        var txtgrad = target.getAttribute('data-grad');
+        var txtFull = Math.floor(target.getAttribute('data-Full'));
+        var value = Math.floor(target.value);
+
+
+        if (value > txtFull) {
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: "คะแนนเต็ม "+txtFull+" คะแนน ไม่สามารถใส่คะแนนเกินได้",
+                footer: '<a href="#">www.korwill.com?</a>'
+            })
+            return;
+        }
+
+
+        if (value != '')
+        {
+           // alert("ค่า =" + value);
+            $.ajax({
+                type: "POST",
+                async: true,
+                url: "/Classroom/insertsumcouse?s_code=" + value + "&h_id=" + h_id +"&no=" + no,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (r) {
+                    $("#example1 tr:eq(" + no1 + ") td:eq(" + r.unit + ")").text(r.sum);
+                    $("#example1 tr:eq(" + no1 + ") td:eq(" + r.unitgrade + ")").text(r.grade);
+                }
+            });
+        }
+    });
+
+////บันทึกคำอธิบายรายวิชา
+    $("#bt_explain").click(function () {
+        var id = $('#id').val();
+        var explain = $('#summernote').val();
+        $.ajax({
+            type: "POST",
+            async: true,
+            url: "/Classroom/insertexplain?id=" + id + "&explain=" + explain,
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (r) {
+                Swal.fire({
+                    title: "แก้ไขข้อมูลคำอธิบายรายวิชา!",
+                    text: r,
+                    icon: "success"
+                })
+            }
+        });
+    });
+   
+    });</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // จับเหตุการณ์เมื่อกด Enter
+        document.querySelectorAll(".form-control").forEach(input => {
+            input.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+
+                    // หาค่า row และ col ปัจจุบัน
+                    let currentRow = this.dataset.row;
+                    let currentCol = this.dataset.col;
+
+                    // หาช่องถัดไปในแถวถัดไปและคอลัมน์เดียวกัน
+                    let nextRow = this.closest("table").querySelector(`[data-row="${parseInt(currentRow) + 1}"][data-col="${currentCol}"]`);
+
+                    // ถ้าพบช่องถัดไป ให้เลื่อนไป
+                    if (nextRow) {
+                        nextRow.focus();
+                    }
+
+                }
+                if (e.key === "Tab") {
+                    e.preventDefault();
+
+                    // หาช่องถัดไปในแถวเดียวกัน
+                    let currentCol = this.dataset.col;
+                    let nextInput = this.closest("tr").querySelector(`[data-col="${parseInt(currentCol) + 1}"]`);
+
+                    // ถ้าพบช่องถัดไปในแถวเดียวกัน ให้เลื่อนไป
+                    if (nextInput) {
+                        nextInput.focus();
+                    } else
+                    {
+                        let nextRow = this.closest("tr").nextElementSibling;
+                        if (nextRow) {
+                            nextInput = nextRow.querySelector(`[data-col="0"]`);
+                            if (nextInput) {
+                                nextInput.focus();
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    });
+    document.getElementById('exportBtn').addEventListener('click', function () {
+        let table = document.getElementById('example1');
+        let cloneTable = table.cloneNode(true);
+
+        // ดึงค่าจาก input และแทนที่ใน cloneTable
+        let inputs = cloneTable.querySelectorAll('input');
+        inputs.forEach(input => {
+            let td = input.parentElement;
+            td.innerText = input.value; // แทนที่ input ด้วยค่าที่กรอก
+        });
+
+        // สร้าง HTML ของตาราง
+        let html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>${cloneTable.outerHTML}</body>
+        </html>
+    `;
+
+        // สร้าง Blob
+        let blob = new Blob([html], { type: "application/vnd.ms-excel" });
+        let url = URL.createObjectURL(blob);
+
+        // สร้างลิงก์ดาวน์โหลด
+        let a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.xls'; // ชื่อไฟล์ Excel ที่ต้องการ
+        a.click();
+
+        // ปิด URL เพื่อประหยัดหน่วยความจำ
+        URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("updateBtn").addEventListener("click", function () {
+        // รับค่าจาก Dropdown
+        var criterion = document.getElementById("selectCriterion").value;
+        var value = document.getElementById("selectValue").value;
+
+        if (!criterion || !value) {
+            alert("กรุณาเลือกข้อและค่าให้ครบถ้วน");
+            return;
+        }
+
+        // อัปเดตค่าทั้งหมดในตาราง
+        var inputs = document.querySelectorAll(".criterion" + criterion);
+        var updates = []; // เก็บข้อมูลที่จะส่งไปอัปเดต
+
+        inputs.forEach(function (input) {
+            input.value = value;
+
+            // เก็บข้อมูลสำหรับอัปเดตฐานข้อมูล
+            var row = input.closest("tr");
+            var studentId = row.getAttribute("data-student-id");
+            updates.push({
+                studentId: studentId,
+                criterion: criterion,
+                value: value
+            });
+        });
+
+        // ส่งข้อมูลไปยังเซิร์ฟเวอร์ผ่าน AJAX
+        fetch("/Classroom/UpdateCriterion", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updates)
+        })
+            .then(response => response.json())
+            .then(() => {
+                location.reload(); // รีโหลดหน้าเพื่อดึงข้อมูลอัปเดต
+            })
+            .catch(error => console.error('Error:', error));
+    });
+    </script>
+<style type="text/css">
+    .textAlignVer {
+        display: block;
+        filter: flipv fliph;
+        -webkit-transform: rotate(-90deg);
+        -moz-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+        position: relative;
+        width: 20px;
+        white-space: nowrap;
+        font-size: 8px;
+        margin-bottom: 10px;
+    }
+</style>

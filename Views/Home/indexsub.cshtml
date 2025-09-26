@@ -1,0 +1,512 @@
+﻿@{
+
+    ViewData["Title"] = "Home Page";
+    IList<checkname> checknameItems = ViewBag.CheckName;
+
+    var a = checknameItems.Count(x => x.c1 == "1");
+    var b = checknameItems.Count(x => x.c1 == "6");
+    var c = checknameItems.Count(x => x.c1 == "3");
+    var d = checknameItems.Count(x => x.c1 == "2");
+    var e = checknameItems.Count(x => x.c1 == "4");
+    IList<student> studentItems = ViewBag.studentsName;
+    IList<level> levelsItem = ViewBag.levelName;
+    IList<room> roomItem = ViewBag.RoomName;
+
+    int sum = 0,sum_1=0,sum_2=0,sum_3=0,sum_4=0,sum_5=0,sum_6=0;
+
+}
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+        <section class="content">
+            <div class="container-fluid">
+                <!-- Small boxes (Stat box) -->
+                <div class="row">
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box bg-info">
+                            <div class="inner">
+                                <h3>@a</h3>
+
+                                <p>มาโรงเรียน</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-bag"></i>
+                            </div>
+                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <!-- ./col -->
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box bg-success">
+                            <div class="inner">
+                                <h3>@b<sup style="font-size: 20px"></sup></h3>
+
+                                <p>กิจกรรม</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-stats-bars"></i>
+                            </div>
+                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <!-- ./col -->
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box bg-warning">
+                            <div class="inner">
+                                <h3>@c</h3>
+
+                                <p>ลา</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-person-add"></i>
+                            </div>
+                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <!-- ./col -->
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box bg-danger">
+                            <div class="inner">
+                                <h3>@d</h3>
+
+                                <p>ขาด</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-pie-graph"></i>
+                            </div>
+                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-6">
+                        <!-- small box -->
+                        <div class="small-box bg-danger">
+                            <div class="inner">
+                                <h3>@e</h3>
+
+                                <p>มาสาย</p>
+                            </div>
+                            <div class="icon">
+                                <i class="ion ion-pie-graph"></i>
+                            </div>
+                            <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+                        </div>
+                    </div>
+                    <!-- ./col -->
+                </div>
+            </div><!-- /.container-fluid -->
+
+        </section>
+        <!-- Main content -->
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- /.col (LEFT) -->
+                    @foreach (var item in levelsItem)
+                    {
+                        int z1 = 0; int z2 = 0; int z3 = 0; int z4 = 0; int z5 = 0; int z6 = 0; int z7 = 0; int z8 = 0;
+                        double zsum = 0;
+                        var room1 = roomItem.Where(x => x.level_id == item.level_id).ToList();
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">@item.name</h3>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body p-0">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 15px">#</th>
+                                                <th>ทั้งหมด</th>
+                                                <th>มา</th>
+                                                <th>ขาด</th>
+                                                <th>ลา</th>
+                                                <th>ก</th>
+                                                <th>สาย</th>
+                                                <th style="width: 10px">%</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var i in room1)
+                                                {
+                                                    int totoe = 0;
+                                                    int x1 = 0;
+                                                    int x2 = 0;
+                                                    int x3 = 0;
+                                                    int x4 = 0;
+                                                    // var x5 = checknameItems.Count(x => x.c1 == "5" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                    int x6 = 0;
+                                                    try
+                                                    {
+                                                         totoe = studentItems.Count(x => x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x1 = checknameItems.Count(x => x.c1 == "1" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x2 = checknameItems.Count(x => x.c1 == "2" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x3 = checknameItems.Count(x => x.c1 == "3" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x4 = checknameItems.Count(x => x.c1 == "4" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                        // var x5 = checknameItems.Count(x => x.c1 == "5" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x6 = checknameItems.Count(x => x.c1 == "6" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                    }
+                                                    catch
+                                                    {
+                                                         totoe = 0;
+                                                         x1 = 0;
+                                                         x2 = 0;
+                                                         x3 = 0;
+                                                         x4 = 0;
+                                                        // var x5 = checknameItems.Count(x => x.c1 == "5" && x.s_floor == item.level_id && x.room_id == Convert.ToInt32(i.name));
+                                                         x6 = 0;
+                                                    }
+
+                                                    double g = (Convert.ToDouble(x1 + x6) * 100) / Convert.ToDouble(totoe);
+                                                    int sumx2 = x1 + x4 + x6;
+                                                    z1 += totoe;
+                                                    z2 += x1+x4+x6;
+                                                    z3 += x2;
+                                                    z4 += x3;
+                                                    z5 += x4;
+                                                    //  z6 += x5;
+                                                    z7 += x6;
+
+                                                    sum += totoe;
+
+                                                <tr>
+                                                    <td>@item.level_id/@i.name</td>
+                                                    <td>@totoe.ToString()</td>
+                                                    <td>@sumx2.ToString()</td>
+                                                    <td>@x2.ToString()</td>
+                                                    <td>@x3.ToString()</td>
+                                                    <td>@x6.ToString()</td>
+                                                    <td>
+                                                        @x4.ToString()
+                                                    </td>
+                                                    @if (g < 50)
+                                                    {
+                                                        <td><span class="badge bg-danger">@g.ToString("#,###.00")%</span></td>
+                                                    }
+                                                    else if (g < 80)
+                                                    {
+                                                        <td><span class="badge bg-warning">@g.ToString("#,###.00")%</span></td>
+                                                    }
+                                                    else if (g > 80)
+                                                    {
+                                                        <td><span class="badge bg-success">@g.ToString("#,###.00")%</span></td>
+                                                    }
+
+                                                </tr>
+
+                                            }
+                                            @if (z1 > 0)
+                                            {
+                                                zsum = Convert.ToDouble(z2 * 100) / Convert.ToDouble(z1);
+                                                <tr>
+                                                    <td>รวม</td>
+                                                    <td><span class="badge bg-success">@z1.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@z2.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@z3.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@z4.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@z5.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@z7.ToString()</span></td>
+                                                    <td><span class="badge bg-success">@zsum.ToString("#,###.00")</span></td>
+                                                </tr>
+                                            }
+
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+
+                        </div>
+                    }
+                    <!-- /.col (RIGHT) -->
+                </div>
+                <!-- /.row -->
+            </div><!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">สรุปข้อมูลทุกสายชั้นประจำวันที่ @ViewBag.datetime</h3>
+
+                                <div class="card-tools">
+                                    <div class="input-group input-group-sm" style="width: 150px;">
+                                        <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                        <div class="input-group-append">
+                                            <button type="submit" class="btn btn-default">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body table-responsive p-0">
+                                <table class="table table-hover text-nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>สายชั้น</th>
+                                            <th>ทั้งหมด</th>
+                                            <th>มา</th>
+                                            <th>ขาด</th>
+                                            <th>ลา</th>
+                                            <th>มาสาย</th>
+                                            <th>กิจกรรม</th>
+                                            
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var level in levelsItem)
+                                            {
+                                                var totoe = studentItems.Count(x => x.s_floor == level.level_id );
+                                                var totoe1 = checknameItems.Count(x => x.s_floor == level.level_id && x.c1=="1");
+                                                var totoe2 = checknameItems.Count(x => x.s_floor == level.level_id && x.c1 == "2");
+                                                var totoe3 = checknameItems.Count(x => x.s_floor == level.level_id && x.c1 == "3");
+                                                var totoe4 = checknameItems.Count(x => x.s_floor == level.level_id && x.c1 == "4");
+                                                var totoe5 = checknameItems.Count(x => x.s_floor == level.level_id && x.c1 == "6");
+                                                var totoe1_1 = totoe1 + totoe4 + totoe5;
+                                                sum_1 += totoe1_1;
+                                                sum_2 += totoe2;
+                                                sum_3 += totoe3;
+                                                sum_4 += totoe4;
+                                                sum_5 += totoe5;
+                                            <tr>
+                                                <td>@level.level_id</td>
+                                                <td>@totoe.ToString()</td>
+                                                <td>@totoe1_1.ToString()</td>
+                                                <td><span class="tag tag-success">@totoe2.ToString()</span></td>
+                                                <td>@totoe3.ToString()</td>
+                                                <td>@totoe4.ToString()</td>
+                                                <td>@totoe5.ToString()</td>
+                                            </tr>
+                                        }
+                                    <tr>
+                                        <td>รวม</td>
+                                        <td>@sum.ToString()</td>
+                                        <td>@sum_1.ToString()</td>
+                                        <td>@sum_2.ToString()</td>
+                                        <td>@sum_3.ToString()</td>
+                                        <td>@sum_4.ToString()</td>
+                                        <td>@sum_5.ToString()</td>
+                                    </tr>
+
+
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- /.card-body -->
+                        </div>
+                        <!-- /.card -->
+                    </div>
+                </div>
+            </div>
+        </section>
+       
+    </div>
+</body>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        /* ChartJS
+         * -------
+         * Here we will create a few charts using ChartJS
+         */
+
+        //--------------
+        //- AREA CHART -
+        //--------------
+
+        // Get context with jQuery - using jQuery's .get() method.
+        var areaChartCanvas = $('#areaChart').get(0).getContext('2d')
+
+        var areaChartData = {
+            labels: ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'],
+            datasets: [
+                {
+                    label: 'มา',
+                    backgroundColor: 'rgba(60,141,188,0.9)',
+                    borderColor: 'rgba(60,141,188,0.8)',
+                    pointRadius: false,
+                    pointColor: '#3b8bba',
+                    pointStrokeColor: 'rgba(60,141,188,1)',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(60,141,188,1)',
+                    data: [28, 48, 40, 19, 86, 27]
+                },
+                {
+                    label: 'ขาด',
+                    backgroundColor: 'rgba(210, 214, 222, 1)',
+                    borderColor: 'rgba(210, 214, 222, 1)',
+                    pointRadius: false,
+                    pointColor: 'rgba(210, 214, 222, 1)',
+                    pointStrokeColor: '#c1c7d1',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(220,220,220,1)',
+                    data: [65, 59, 80, 81, 56, 55]
+                },
+                {
+                    label: 'ลา',
+                    backgroundColor: 'rgba(10, 81, 222, 1)',
+                    borderColor: 'rgba(10, 81, 222, 1)',
+                    pointRadius: false,
+                    pointColor: 'rgba(10, 81, 222, 1)',
+                    pointStrokeColor: '#c1c7d1',
+                    pointHighlightFill: '#fff',
+                    pointHighlightStroke: 'rgba(0, 74, 222, 1)',
+                    data: [65, 59, 80, 81, 56, 55]
+                },
+            ]
+        }
+
+        var areaChartOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+            legend: {
+                display: false
+            },
+            scales: {
+                xAxes: [{
+                    gridLines: {
+                        display: false,
+                    }
+                }],
+                yAxes: [{
+                    gridLines: {
+                        display: false,
+                    }
+                }]
+            }
+        }
+
+        // This will get the first returned node in the jQuery collection.
+        new Chart(areaChartCanvas, {
+            type: 'line',
+            data: areaChartData,
+            options: areaChartOptions
+        })
+
+        //-------------
+        //- LINE CHART -
+        //--------------
+        var lineChartCanvas = $('#lineChart').get(0).getContext('2d')
+        var lineChartOptions = $.extend(true, {}, areaChartOptions)
+        var lineChartData = $.extend(true, {}, areaChartData)
+        lineChartData.datasets[0].fill = false;
+        lineChartData.datasets[1].fill = false;
+        lineChartOptions.datasetFill = false
+
+        var lineChart = new Chart(lineChartCanvas, {
+            type: 'line',
+            data: lineChartData,
+            options: lineChartOptions
+        })
+
+        //-------------
+        //- DONUT CHART -
+        //-------------
+        // Get context with jQuery - using jQuery's .get() method.
+        var donutChartCanvas = $('#donutChart').get(0).getContext('2d')
+        var donutData = {
+            labels: [
+                'Chrome',
+                'IE',
+                'FireFox',
+                'Safari',
+                'Opera',
+                'Navigator',
+            ],
+            datasets: [
+                {
+                    data: [700, 500, 400, 600, 300, 100],
+                    backgroundColor: ['#f56954', '#00a65a', '#f39c12', '#00c0ef', '#3c8dbc', '#d2d6de'],
+                }
+            ]
+        }
+        var donutOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+        }
+        //Create pie or douhnut chart
+        // You can switch between pie and douhnut using the method below.
+        new Chart(donutChartCanvas, {
+            type: 'doughnut',
+            data: donutData,
+            options: donutOptions
+        })
+
+        //-------------
+        //- PIE CHART -
+        //-------------
+        // Get context with jQuery - using jQuery's .get() method.
+        var pieChartCanvas = $('#pieChart').get(0).getContext('2d')
+        var pieData = donutData;
+        var pieOptions = {
+            maintainAspectRatio: false,
+            responsive: true,
+        }
+        //Create pie or douhnut chart
+        // You can switch between pie and douhnut using the method below.
+        new Chart(pieChartCanvas, {
+            type: 'pie',
+            data: pieData,
+            options: pieOptions
+        })
+
+        //-------------
+        //- BAR CHART -
+        //-------------
+        var barChartCanvas = $('#barChart').get(0).getContext('2d')
+        var barChartData = $.extend(true, {}, areaChartData)
+        var temp0 = areaChartData.datasets[0]
+        var temp1 = areaChartData.datasets[1]
+
+        barChartData.datasets[0] = temp1
+        barChartData.datasets[1] = temp0
+
+
+        var barChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            datasetFill: false
+        }
+
+        new Chart(barChartCanvas, {
+            type: 'bar',
+            data: barChartData,
+            options: barChartOptions
+        })
+
+        //---------------------
+        //- STACKED BAR CHART -
+        //---------------------
+        var stackedBarChartCanvas = $('#stackedBarChart').get(0).getContext('2d')
+        var stackedBarChartData = $.extend(true, {}, barChartData)
+
+        var stackedBarChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                xAxes: [{
+                    stacked: true,
+                }],
+                yAxes: [{
+                    stacked: true
+                }]
+            }
+        }
+
+        new Chart(stackedBarChartCanvas, {
+            type: 'bar',
+            data: stackedBarChartData,
+            options: stackedBarChartOptions
+        })
+    })</script>
+
+

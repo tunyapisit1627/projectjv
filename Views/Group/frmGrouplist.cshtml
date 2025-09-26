@@ -1,0 +1,235 @@
+﻿
+@model IEnumerable<Group>
+@{
+    ViewData["Title"] = "จัดการกลุ่มนักเรียน";
+    int i = 1;
+
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+
+        <div class="card card-info">
+            <div class="card-header">
+                <h2 class="card-title">ข้อมูลกลุ่มนักเรียน</h2>
+            </div>
+            <div class="card-body">
+                <!-- Main content -->
+                <section class="content">
+                    <table id="example1" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    #
+                                </th>
+                                <th>ชื่อกลุ่ม</th>
+                                <th>รหัส</th>
+                                <th>คำอธิบาย</th>
+                                <th>
+                                    <button type="button" class="btn btn-outline-success" data-toggle="modal" data-target="#createGroupModal">
+                                        <i class="fa fa-plus-square"></i> Create New
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@item.GroupName</td>
+                                    <td>@item.subject_id</td>
+                                    <td>@item.Description</td>
+                                    <td>
+                                        <!-- ปุ่มแก้ไข -->
+                                        <button class="btn btn-warning btn-sm" onclick="editGroup(@item.GroupID)">แก้ไข</button>
+
+                                        <!-- ปุ่มลบ -->
+                                        <button class="btn btn-danger btn-sm" onclick="deleteGroup(@item.GroupID)">ลบ</button>
+                                    </td>
+                                </tr>
+                                i += 1;
+                            }
+                        </tbody>
+                    </table>
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+
+            </div>
+        </div>
+    </div>
+</body>
+<div class="modal fade" id="createGroupModal" tabindex="-1" role="dialog" aria-labelledby="createGroupModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createGroupModalLabel">สร้างกลุ่มใหม่</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="createGroupForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="GroupName">ชื่อกลุ่ม</label>
+                        <input id="Grade" name="Grade" hidden value="1" />
+                        <input type="text" class="form-control" id="GroupName" name="GroupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject_id">รหัสวิชา</label>
+                        <input type="text" class="form-control" id="subject_id" name="subject_id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="Description">คำอธิบาย</label>
+                        <textarea class="form-control" id="Description" name="Description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">ปิด</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editGroupModal" tabindex="-1" role="dialog" aria-labelledby="editGroupModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="editGroupForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editGroupModalLabel">แก้ไขข้อมูลกลุ่ม</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editGroupID" name="GroupID">
+                    <input type="hidden" id="editGrade" name="Grade">
+                    <div class="form-group">
+                        <label for="editGroupName">ชื่อกลุ่ม</label>
+                        <input type="text" class="form-control" id="editGroupName" name="GroupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSubjectId">รหัสวิชา</label>
+                        <input type="text" class="form-control" id="editSubjectId" name="subject_id" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDescription">คำอธิบาย</label>
+                        <textarea class="form-control" id="editDescription" name="Description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">ปิด</button>
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+    $('#example2').DataTable({
+        "paging": true,
+        "lengthChange": false,
+        "searching": false,
+        "ordering": true,
+        "info": true,
+        "autoWidth": false,
+        "responsive": true,
+    });
+    $(document).ready(function () {
+        $('#createGroupForm').submit(function (event) {
+            event.preventDefault(); // ป้องกันการโหลดหน้าใหม่
+
+            const formData = $(this).serialize(); // ดึงข้อมูลจากฟอร์ม
+
+            $.ajax({
+                url: '/Group/CreateGroup',
+                type: 'POST',
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload(); // รีเฟรชหน้าเมื่อบันทึกสำเร็จ
+                    } else {
+                        alert(response.message); // แสดงข้อความเมื่อเกิดข้อผิดพลาด
+                    }
+                },
+                error: function () {
+                    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+                }
+            });
+        });
+
+    });
+    
+});</script>
+<script>
+    function editGroup(id) {
+        $.ajax({
+            url: `/Group/EditGroup/${id}`,
+            type: 'GET',
+            success: function (data) {
+                // เติมข้อมูลในฟอร์มแก้ไข
+                console.log(data); // ตรวจสอบว่ามีข้อมูลหรือไม่
+                $('#editGroupID').val(data.GroupID);
+                $('#editGroupName').val(data.GroupName);
+                $('#editDescription').val(data.Description);
+                $('#editGrade').val(data.Grade);
+                $('#editSubjectId').val(data.subject_id);
+
+                // แสดง Modal
+                $('#editGroupModal').modal('show');
+            },
+            error: function () {
+                alert('เกิดข้อผิดพลาดในการดึงข้อมูล');
+            }
+        });
+    }
+    $('#editGroupForm').submit(function (event) {
+        event.preventDefault();
+
+        const formData = $(this).serialize();
+        $.ajax({
+            url: '/Group/EditGroup',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function () {
+                alert('เกิดข้อผิดพลาดในการแก้ไขข้อมูล');
+            }
+        });
+    });
+
+    function deleteGroup(id) {
+        if (confirm('คุณต้องการลบข้อมูลนี้หรือไม่?')) {
+            $.ajax({
+                url: '/Group/DeleteGroup',
+                type: 'POST',
+                data: { id: id },
+                success: function (response) {
+                    if (response.success) {
+                        alert(response.message);
+                        location.reload();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+                }
+            });
+        }
+    }
+</script>

@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "หน้าแรก";
+}
+
+<h1>ตรวจจับใบหน้า</h1>
+
+<form enctype="multipart/form-data" asp-action="CompareFace" method="post">
+    <div class="form-group">
+        <label for="file">เลือกไฟล์ภาพ</label>
+        <input type="file" class="form-control" id="file" name="file" />
+    </div>
+    <button type="submit" class="btn btn-primary">อัพโหลด</button>
+</form>
+
+@if (ViewBag.Message != null)
+{
+    <p>@ViewBag.Message</p>
+}

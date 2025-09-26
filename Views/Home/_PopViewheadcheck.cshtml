@@ -1,0 +1,20 @@
+﻿@model IEnumerable<period>
+<table class="table table-bordered table-striped" id="example2">
+    <tr>
+        <th>วัน</th>
+        <th>คาบ</th>
+        <th>รหัสวิชา</th>
+        <th>ชื่อวิชา</th>
+        <th>ครูผู้สอน</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.period_day</td>
+            <td>@item.period_id</td>
+            <td>@item.subject_id</td>
+            <td>@item.subject_name</td>
+            <td>@item.teacher_name</td>
+        </tr>
+    }
+</table>

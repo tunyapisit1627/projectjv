@@ -1,0 +1,562 @@
+﻿@{
+    ViewData["Title"] = "ตารางสอน";
+    int a = 1;
+    int countperiod = 11;
+    string[] day = { "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์" };
+    IList<period> periodItems = ViewBag.dataperiod;
+    var d1 = periodItems.Where(x => x.period_day == "จันทร์").FirstOrDefault();
+    var d2 = periodItems.Where(x => x.period_day == "อังคาร").FirstOrDefault();
+    var d3 = periodItems.Where(x => x.period_day == "พุธ").FirstOrDefault();
+    var d4 = periodItems.Where(x => x.period_day == "พฤหัสบดี").FirstOrDefault();
+    var d5 = periodItems.Where(x => x.period_day == "ศุกร์").FirstOrDefault();
+    var s_code = Context.Session.GetString("t_code");
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"]</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/css/dataTables.bootstrap4.min.css">
+
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.18/sweetalert2.min.css">
+
+    <!-- Select2 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css">
+
+    <style>
+        :root {
+            --primary-color: #3c8dbc;
+            --accent-color: #46a7e0;
+            --light-accent: #edf5fa;
+            --dark-accent: #2c6a8e;
+            --empty-cell: #f8f9fa;
+            --filled-cell: #e8f4fd;
+        }
+
+        body {
+            font-family: 'Kanit', 'Sarabun', sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .content-header {
+            padding: 15px 15px 0;
+        }
+
+        .content {
+            padding: 15px;
+        }
+
+        .card {
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px 8px 0 0 !important;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        table.timetable {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .timetable th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .timetable td {
+            padding: 0;
+            border: 1px solid #ddd;
+            position: relative;
+            height: 70px;
+            vertical-align: middle;
+        }
+
+        .timetable td:first-child {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+            text-align: center;
+            width: 100px;
+        }
+
+        .cell-content {
+            padding: 10px;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px;
+            margin: 3px;
+        }
+
+        .cell-empty {
+            background-color: var(--empty-cell);
+        }
+
+        .cell-filled {
+            background-color: var(--filled-cell);
+        }
+
+        .cell-content:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .subject-code {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .room-info {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-accent);
+            border-color: var(--dark-accent);
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .modal-title {
+            font-weight: 600;
+        }
+
+        .form-group label {
+            font-weight: 500;
+        }
+
+        .select2-container--bootstrap .select2-selection {
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            height: calc(2.25rem + 2px);
+        }
+
+        /* ปรับขนาดตามอุปกรณ์ */
+        @@media (max-width: 992px) {
+            .timetable {
+                font-size: 0.9rem;
+            }
+
+            .cell-content {
+                padding: 5px;
+            }
+
+            .subject-code {
+                font-size: 0.85rem;
+            }
+
+            .room-info {
+                font-size: 0.75rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .timetable {
+                font-size: 0.8rem;
+            }
+
+            .timetable th:not(:first-child) {
+                min-width: 60px;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="content-header">
+        <div class="container-fluid">
+            <h1 class="m-0 text-dark">จัดการตารางเรียนตารางสอน</h1>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-calendar-alt mr-2"></i> ตารางสอนประจำภาคเรียน
+                            </h3>
+                            <div class="card-tools">
+                                <button type="button" class="btn btn-sm btn-outline-light" id="print-btn">
+                                    <i class="fas fa-print mr-1"></i> พิมพ์ตาราง
+                                </button>
+                            </div>
+                            <input type="hidden" id="s_code" value="@s_code" />
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered timetable">
+                                    <thead>
+                                        <tr>
+                                            <th>วัน / คาบที่</th>
+                                            @for (int y = 1; y <= countperiod; y++)
+                                            {
+                                                <th>@y</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var itemday in day)
+                                        {
+                                            <tr>
+                                                <td>@itemday</td>
+                                                @for (int y = 1; y <= countperiod; y++)
+                                                {
+                                                    var sqldataday = periodItems.Where(x => x.period_day == itemday && x.period_id == y).FirstOrDefault();
+                                                    if (sqldataday != null)
+                                                    {
+                                                        <td>
+                                                            <div class="cell-content cell-filled details"
+                                                                 data-toggle="modal"
+                                                                 data-target="#myModal"
+                                                                 data-day-id="@sqldataday.period_day"
+                                                                 data-emp-id="@y"
+                                                                 data-pid-id="@sqldataday.id">
+                                                                <div class="subject-code">@sqldataday.subject_id</div>
+                                                                <div class="room-info">@sqldataday.s_floor/@sqldataday.room_id</div>
+                                                            </div>
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            <div class="cell-content cell-empty details"
+                                                                 data-toggle="modal"
+                                                                 data-target="#myModal"
+                                                                 data-day-id="@itemday"
+                                                                 data-emp-id="@y">
+                                                                <div>ว่าง</div>
+                                                            </div>
+                                                        </td>
+                                                    }
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">ข้อมูลรายละเอียดระดับชั้นและรายวิชา</h4>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="popup">
+                        <!-- ข้อมูลจะถูกโหลดผ่าน AJAX -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="save">
+                        <i class="fas fa-save mr-1"></i> บันทึกข้อมูล
+                    </button>
+                    <button type="button" class="btn btn-danger" id="del">
+                        <i class="fas fa-trash mr-1"></i> ลบข้อมูล
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times mr-1"></i> ปิด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.1/umd/popper.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.18/sweetalert2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    <script>
+        $(function () {
+            var d = new Date();
+            var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+
+            // Initialize Select2 Elements
+            $('.select2').select2();
+
+            $('.select2bs4').select2({
+                theme: 'bootstrap4'
+            });
+
+            // คลิกเซลล์ในตาราง
+            $(".timetable .details").click(function () {
+                var Id = $(this).data("emp-id");
+                var day = $(this).data("day-id");
+                var pid = $(this).data("pid-id");
+
+                // แสดงรูปโหลดก่อนที่จะแสดงข้อมูล
+                $('#popup').html('<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2">กำลังโหลดข้อมูล...</p></div>');
+
+                var url = '@Url.Action("GetPartialViewCouse", "Classroom")';
+                $.ajax({
+                    url: url,
+                    type: 'post',
+                    data: { "s_code": Id, "day": day, "pid": pid },
+                    success: function (data) {
+                        $('#popup').html(data);
+
+                        // หลังจากโหลดข้อมูลแล้ว ให้ initialize select2 ใหม่
+                        $('#popup select').select2({
+                            theme: 'bootstrap4',
+                            width: '100%'
+                        });
+                    },
+                    error: function() {
+                        $('#popup').html('<div class="alert alert-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล กรุณาลองใหม่อีกครั้ง</div>');
+                    }
+                });
+            });
+
+            // บันทึกข้อมูล
+            $("body").on("click", "#save", function () {
+                let courseType = $('#courseType').val();
+                let level = $('#level').val();
+                let room = $('#room').val();
+                let couse = $('#couse').val();
+                let day = $('#d').val();
+                let p = $('#p').val();
+                let g_id = $('#g_id').val();
+
+                if (courseType == "subject") {
+                    if (level == null || level == "") {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'ข้อมูลไม่ครบถ้วน',
+                            text: 'กรุณาเลือกข้อมูลสายชั้นก่อน!'
+                        });
+                        $('#level').focus();
+                        return false;
+                    }
+                    if (room == null || room == "") {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'ข้อมูลไม่ครบถ้วน',
+                            text: 'กรุณาเลือกข้อมูลห้องเรียนก่อน!'
+                        });
+                        $('#room').focus();
+                        return false;
+                    }
+                    if (couse == null || couse == "") {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'ข้อมูลไม่ครบถ้วน',
+                            text: 'กรุณาเลือกข้อมูลวิชาก่อน!'
+                        });
+                        $('#couse').focus();
+                        return false;
+                    }
+                } else {
+                    if (g_id == null || g_id == "") {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'ข้อมูลไม่ครบถ้วน',
+                            text: 'กรุณาเลือกข้อมูลกลุ่มลูกเสือ/กิจกรรมชุมนุมก่อน!'
+                        });
+                        $('#g_id').focus();
+                        return false;
+                    }
+                    level = "กิจกรรม";
+                    room = g_id;
+                    couse = "-";
+                }
+
+                // แสดง loading
+                Swal.fire({
+                    title: 'กำลังบันทึกข้อมูล',
+                    html: 'โปรดรอสักครู่...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                var url = '@Url.Action("CreateCourse", "Classroom")';
+                $.ajax({
+                    type: "get",
+                    url: url,
+                    data: { "level": level, "room": room, "couse": couse, "day": day, "p": p, "courseType": courseType, "g_id": g_id },
+                    success: function (data) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'สำเร็จ',
+                            text: 'บันทึกข้อมูลเรียบร้อยแล้ว',
+                            confirmButtonText: 'ตกลง'
+                        }).then((result) => {
+                            location.href = "/Classroom/tableroomlist?id=" + $('#s_code').val().trim();
+                        });
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง'
+                        });
+                    }
+                });
+            });
+
+           // ลบข้อมูล
+$("body").on("click", "#del", function () {
+    let id = $('#iid').val();
+    let level = $('#level').val();
+    let room = $('#room').val();
+    let couse = $('#couse').val();
+    let day = $('#d').val();
+    let p = $('#p').val();
+    let type = $('#courseType').val();
+    // alert(type); // ถ้าต้องการ debug
+
+    Swal.fire({
+        title: 'ยืนยันการลบข้อมูล',
+        text: 'คุณต้องการลบข้อมูลรายวิชานี้ใช่หรือไม่?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ใช่, ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // ถ้าเป็นประเภท activity ข้ามการเช็คค่าว่าง
+            if (type === "activity") {
+                deleteCourseById(id);
+            } else {
+                if (couse == null || couse == "" || level == null || level == "" || room == null || room == "") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'ไม่พบข้อมูล',
+                        text: 'ข้อมูลที่ต้องการลบไม่มีข้อมูล!'
+                    });
+                } else {
+                    deleteCourseById(id);
+                }
+            }
+        }
+    });
+
+    function deleteCourseById(id) {
+        // แสดง loading
+        Swal.fire({
+            title: 'กำลังลบข้อมูล',
+            html: 'โปรดรอสักครู่...',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        var url = '@Url.Action("deleteCourse", "Classroom")';
+        $.ajax({
+            type: "get",
+            url: url,
+            data: { "id": id },
+            success: function (data) {
+                if (data == "1") {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'สำเร็จ',
+                        text: 'ลบข้อมูลเรียบร้อยแล้ว',
+                        confirmButtonText: 'ตกลง'
+                    }).then((result) => {
+                        location.href = "/Classroom/tableroomlist?id=" + $('#s_code').val().trim();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'ไม่พบข้อมูล',
+                        text: 'ข้อมูลที่ต้องการลบไม่มีข้อมูล!'
+                    });
+                }
+            },
+            error: function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง'
+                });
+            }
+        });
+    }
+});
+
+
+            // ปุ่มพิมพ์
+            $("#print-btn").click(function() {
+                window.print();
+            });
+        });
+
+    </script>
+</body>
+</html>

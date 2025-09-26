@@ -1,0 +1,431 @@
+﻿
+@model projectjv.Models.HBuy
+
+@{
+    ViewData["Title"] = "แก้ไขข้อมูรายการอาหารกลางวัน";
+    IList<DBuy> dBuys = ViewBag.dBuys;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <section class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="callout callout-info">
+                            <input type="hidden" asp-for="datebuy" />
+                            <input type="hidden" asp-for="cook" />
+                            <input type="hidden" asp-for="status" />
+                            <input id="b_id" type="hidden" asp-for="b_id" />
+                            <h5><i class="fas fa-info"></i> Note:</h5>
+                            แก้ไขรายการอาการกลางวัน.
+                        </div>
+                        <!-- Table row -->
+                        <div class="row">
+                            <div class="card-body">
+                                <input type="text" hidden id="countNo" value="0" />
+                              
+                                <div class="form-group">
+                                    <label>วันที่:</label>
+                                    <div class="input-group date" id="reservationdate" data-target-input="nearest">
+                                        <input id="datepickerstart" asp-for="date_buy" name="datepickerstart" type="text" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inputDescription">รายละเอียด:</label>
+                                    <textarea id="inputDescription" asp-for="name" class="form-control" rows="4"></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="inputClientCompany">ผู้รับผิดชอบ:</label>
+                                    <input type="text" asp-for="u_name" id="inputClientCompany" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-lg">
+                                เพิ่มรายการสินค้า
+                            </button>
+                            <div class="col-12 table-responsive">
+                                <table class="table table-striped" id="tb1">
+                                    <thead>
+                                        <tr>
+                                            <th>ลำดับ</th>
+                                            <th>ชื่อสินค้า</th>
+                                            <th>ราคา/หน่วย</th>
+                                            <th>จำนวน</th>
+                                            <th>ราคารวม</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbtbody">
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!-- /.row -->
+                        <div class="row">
+                            <!-- accepted payments column -->
+                            <div class="col-6">
+                                <p class="lead">Payment Methods:</p>
+                                <img src="../../dist/img/credit/visa.png" alt="Visa">
+                                <img src="../../dist/img/credit/mastercard.png" alt="Mastercard">
+                                <img src="../../dist/img/credit/american-express.png" alt="American Express">
+                                <img src="../../dist/img/credit/paypal2.png" alt="Paypal">
+
+                                <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
+                                    Etsy doostang zoodles disqus groupon greplin oooj voxy zoodles, weebly ning heekya handango imeem
+                                    plugg
+                                    dopplr jibjab, movity jajah plickers sifteo edmodo ifttt zimbra.
+                                </p>
+                            </div>
+                            <!-- /.col -->
+                            <div class="col-6">
+                                <div class="table-responsive">
+                                    <input id="settotol" type="text" hidden>
+                                    <input id="setsumtax" type="text" hidden>
+                                    <input id="setsumtotol" type="text" hidden>
+                                    <table class="table">
+                                        <tr>
+                                            <th style="width:50%">Subtotal:</th>
+                                            <td><label id="totol" /></td>
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                Tax
+                                                <select id="tax">
+                                                    <option value="0">0%</option>
+                                                    <option value="7">7%</option>
+                                                </select>
+                                            </th>
+                                            <td><label id="sumtax" /></td>
+                                        </tr>
+
+                                        <tr>
+                                            <th>Total:</th>
+                                            <td><label id="sumtotol" /></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <a href="#" class="btn btn-secondary">ยกเลิก</a>
+            <input type="submit" id="btsave" value="บันทึกข้อมูล" class="btn btn-success float-right">
+        </div>
+    </div>
+
+    
+    <div class="modal fade" id="modal-lg">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">รายการสินค้า</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="inputName">ชื่อสินค้า</label>
+                            <input type="text" id="inputName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEstimatedBudget">ราคา/หน่วย</label>
+                            <input type="number" id="inputprice"  class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEstimatedBudget">จำนวน</label>
+                            <input type="number" id="inputunit" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" id="savedata" class="btn btn-primary">Save changes</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+
+</body>
+
+@section Scripts{
+    <link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+    <script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+    
+    <script type="text/javascript">
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+
+
+        // กรณีต้องการใส่ปฏิทินลงไปมากกว่า 1 อันต่อหน้า ก็ให้มาเพิ่ม Code ที่บรรทัดด้านล่างด้วยครับ (1 ชุด = 1 ปฏิทิน)
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })</script>
+    <script>//ห้อง
+
+        $(function () {
+            var data = [];
+            var table = document.getElementById('tb1');
+
+            $(document).ready(function () {
+         
+            @foreach(var d in dBuys)
+                {
+                   @:data.push({ name: "@d.name", price: "@d.price", unit: "@d.unit", totol: "@d.total", id: "@d.no" });
+           // @:data.push({ name: "name", price: @d.price, unit: 2, totol: 10, id: @d.no });
+                }
+
+                 gendatatotable();
+
+        });
+            $("#savedata").click(function () {
+
+
+
+                var name = $('#inputName').val();
+                var price = $('#inputprice').val();
+                var unit = $('#inputunit').val();
+                if (name == null || name == "")
+                {
+                    Swal.fire(
+                        'การเช็คชื่อสินค้า?',
+                        'กรุณาใส่ข้อมูลชื่อสินค้าก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputName").focus({ focusVisible: true });
+                    return;
+                }
+                if (price == null || price == "") {
+                    Swal.fire(
+                        'การเช็คข้อมูล?',
+                        'กรุณาใส่ข้อมูลราคาต่อหน่วยก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputprice").focus({ focusVisible: true });
+                    return;
+                }
+                if (unit == null || unit == "") {
+                    Swal.fire(
+                        'การเช็คข้อมูล?',
+                        'กรุณาใส่ข้อมูลจำนวนก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputunit").focus({ focusVisible: true });
+                    return;
+                }
+                var totol = (price * unit);
+                let id = data.length+1;
+                var sum = 0;
+                data.push({ name: name, price: price, unit: unit, totol: totol, id: id });
+
+                gendatatotable();
+                $('#inputName').val('');
+                $('#inputprice').val('');
+                $('#inputunit').val('');
+
+            });
+            $("#btsave").click(function () {
+                var data = {};
+                var data1 = {};
+                var tableData = [];
+                var tableData1 = [];
+                var datenow = $('#datepickerstart').val();
+               // alert(datenow);
+                var name = $('#inputDescription').val();
+                var u_name = $('#inputClientCompany').val();
+                if (datenow == null || data == "") {
+                    Swal.fire(
+                        'เช็คการกรอกข้อมูล?',
+                        'กรุณาวันที่ทำรายการก่อน',
+                        'question'
+                    )
+                    document.getElementById("reservationdate").focus();
+                    return;
+                }
+                if (name == null || name == "") {
+                    Swal.fire(
+                        'เช็คการกรอกข้อมูล?',
+                        'กรุณาใส่ข้อมูลรายละเอียดก่อน',
+                        'question'
+                    )
+                    document.getElementById("inputDescription").focus();
+                    return;
+                }
+                if (u_name == null || u_name == "") {
+                    Swal.fire(
+                        'เช็คการกรอกข้อมูล?',
+                        'กรุณาใส่ข้อมูลผู้รับผิดชอบก่อน',
+                        'question'
+                    )
+                    document.getElementById("inputClientCompany").focus();
+                    return;
+                }
+                var tax1 = $('#setsumtax').val();
+               // alert(tax1);
+
+                var rowData1 = {};
+                rowData1.b_id = $('#b_id').val();
+                rowData1.date_buy = datenow;
+                rowData1.name = name;
+                rowData1.h_tax = tax1;
+                rowData1.h_Subtotal = $('#settotol').val();
+                rowData1.h_Total = $('#setsumtotol').val();
+                rowData1.u_name = u_name;
+                rowData1.cook = u_name;
+                rowData1.status = "1";
+
+
+                tableData1.push(rowData1);
+                $('#tb1 tbody tr').each(function () {
+                    var rowData = {};
+                    var row = $(this);
+
+                   // alert(row.find("TD").eq(1).html());
+                    rowData.no = Number(row.find("TD").eq(0).html());
+                    rowData.name = row.find("TD").eq(1).html();
+                    rowData.price = row.find("TD").eq(2).html();
+                    rowData.unit = row.find("TD").eq(3).html();
+                    rowData.total = row.find("TD").eq(4).html();
+                    rowData.status = "1";
+                    //rowData.lastupdate = Date.now();
+
+                    tableData.push(rowData);
+                });
+
+                // alert(tableData);
+                if (tableData == null || tableData == "") {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "กรุณาเพิ่มข้อมูลรายการสินค้าก่อน!",
+                        footer: '<a href="#">Why do I have this issue?</a>'
+                    });
+                    return;
+                }
+                data = tableData;
+                data1 = tableData1;
+                var model = { "HBuys": data1, "DBuys": data };
+                $.ajax({
+                    url: '/Buy/Create_Buy',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(model),
+                    success: function (r) {
+                        if (r == "1") {
+                            Swal.fire({
+                                title: "ข้อมูลกิจกรรม!",
+                                text: "บันทึกข้อมูลเรียบร้อย!",
+                                icon: "success"
+                            })
+                            location.href = "/Buy/Buy_List";
+                        }
+                        else
+                        {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Oops...",
+                                text: "เกิดข้อผิดพลาด"+r,
+                                footer: '<a href="#">Why do I have this issue?</a>'
+                            });
+                        }
+                    },
+                    error: function (r) {
+                        alert(r.responseText);
+                    }
+                });
+
+
+            });
+            $("#tax").change(function () {
+                gendatatotable();
+            });
+            function gendatatotable()
+            {
+                var object = "";
+                var sum1 = 0;
+                var sum2 = 0;
+                var sum3 = 0;
+               // restartTable();
+                for (var i = 0; i < data.length; i++) {
+                    var sno = i + 1;
+
+                    sum1 =sum1+parseFloat(data[i].totol);
+                    object += '<tr>';
+                    object += "<td >" + sno + "</td>";
+                    object += "<td>" + data[i].name + "</td>";
+                    object += "<td>" + data[i].price + "</td>";
+                    object += "<td>" + data[i].unit + "</td>";
+                    object += "<td>" + data[i].totol + "</td>";
+                    object += "<td><input type='button' class='btn btn-block btn-danger' value='Delete Row' onclick='SomeDeleteRowFunction("+ data[i].id+")'/></td>";
+                    object += "</tr>";
+                   // $('#tbtbody').append(object);
+                    $("#tbtbody").empty().html(object);
+
+                }
+                var e = document.getElementById("tax");
+                var value = e.value;
+                sum2 = (sum1 * value) / 100;
+                sum3 = sum1 + sum2;
+                document.getElementById("totol").innerHTML = sum1;
+                document.getElementById("sumtax").innerHTML = sum2;
+                document.getElementById("sumtotol").innerHTML = sum3;
+                document.getElementById("settotol").value = sum1;
+                document.getElementById("setsumtax").value = sum2;
+                document.getElementById("setsumtotol").value = sum3;
+
+
+            }
+            window.SomeDeleteRowFunction = function SomeDeleteRowFunction(o) {
+               // alert(o);
+                var b = data.filter((a, i) => {
+                    if (o == a.id) {
+                        data.splice(i,1);
+                    }
+
+                })
+                //alert(b);
+                gendatatotable();
+            }
+        });
+
+
+    </script>
+
+}

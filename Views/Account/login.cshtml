@@ -1,0 +1,139 @@
+﻿@model Account
+@{
+    ViewBag.Title = "เข้าสู่ระบบ";
+}
+
+<title>@ViewBag.Title</title>
+
+
+
+<style>
+    .button {
+        background-color: #4CAF50; /* Green */
+        border: none;
+        color: white;
+        padding: 15px 32px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 4px 2px;
+        cursor: pointer;
+    }
+
+    .button1 {
+        border-radius: 2px;
+    }
+
+    .button2 {
+        border-radius: 4px;
+    }
+
+    .button3 {
+        border-radius: 8px;
+    }
+
+    .button4 {
+        border-radius: 12px;
+    }
+
+    .button5 {
+        border-radius: 50%;
+    }
+</style>
+<div id="PlaceHolderHere"></div>
+<div>
+    <h2 style="background-color: Yellow;color: Blue; text-align: center; font-style: oblique">ระบบเช็คชื่อนักเรียน</h2>
+    <fieldset>
+        <legend style="color:orangered"></legend>
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+
+                    
+                    <form id="myForm">
+                        <div class="modal fade" tabindex="-1" id="loginModal"
+                             data-keyboard="false" data-backdrop="static">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal">
+                                            ×
+                                        </button>
+                                        <h4 class="modal-title">Jv Login</h4>
+                                    </div>
+                                    <div class="modal-body">
+
+                                        <div class="form-group">
+                                            @Html.TextBoxFor(m => m.username, new { @class = "form-control", @placeholder = "UserName" })
+                                            @Html.ValidationMessageFor(m => m.username, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.PasswordFor(m => m.password, new { @class = "form-control", @placeholder = "Password" })
+                                            @Html.ValidationMessageFor(m => m.password, "", new { @class = "text-danger" })
+                                        </div>
+
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" id="btnlogin" class="btn btn-primary button button4">เข้าสู่ระบบ</button>
+                                        <button type="button" id="btnHideModal" class="btn btn-primary button button4">
+                                            ยกเลิก
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+</div>
+<footer>
+    <p style="background-color: Yellow; font-weight: bold; color:blue; text-align: center; font-style: oblique">
+        ©
+        <script>document.write(new Date().toDateString());</script>
+    </p>
+</footer>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+
+
+<script type="text/javascript">$(document).ready(function () {
+        $("#loginModal").modal('show'); // แสดง Modal เมื่อโหลดหน้า
+
+        // ซ่อน Modal เมื่อคลิก "ยกเลิก"
+        $("#btnHideModal").click(function () {
+            $("#loginModal").modal('hide');
+        });
+
+        // ตรวจสอบการส่งฟอร์ม
+        $("#myForm").on("submit", function (e) {
+            e.preventDefault(); // ป้องกันการรีเฟรชหน้า
+
+            var myformdata = $(this).serialize();
+
+            if ($("#username").val().trim() === "") {
+                alert("กรุณาใส่ UserName ก่อน");
+                return;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/Home/LoginUser",
+                data: myformdata,
+                success: function (data) {
+                    if (data === "failuser") {
+                        alert("กรุณาใส่ UserName ก่อน");
+                    } else if (data === "failpass") {
+                        alert("กรุณาใส่ PassWord ก่อน");
+                    } else if (data === "ok") {
+                        window.location.href = "/Home/index";
+                    } else if (data === "status") {
+                        alert("ผู้ใช้งานนี้ถูกระงับการใช้งานกรุณาติดต่อผู้ดูแลระบบ");
+                    } else {
+                        alert("ไม่พบข้อมูลผู้ใช้งาน");
+                    }
+                }
+            });
+        });
+    });</script>

@@ -1,0 +1,375 @@
+﻿@model IEnumerable<student>
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "ข้อมูล RFID";
+    int a = 0;
+    IList<rfid> rfids = ViewBag.rfid;
+    //  IList<behavioradd> behavioraddItems = ViewBag.behavioradd;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <div>
+            <form asp-controller="Rfid" asp-action="frmrfid">
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">ข้อมูลการเช็คชื่อนักเรียน</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <!-- Main content -->
+                        <section class="content">
+                            <div class="container-fluid">
+                                <!-- SELECT2 EXAMPLE -->
+                                <div class="card card-default">
+                                    <div class="card-header">
+                                        <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- /.card-header -->
+
+                                    <div class="card-body">
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">ห้อง</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("room", (IEnumerable<SelectListItem>)ViewBag.roomData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTyperoom })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.container-fluid -->
+                        </section>
+                        <!-- /.content -->
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-info">ค้นหา</button>
+                            @if (Model != null)
+                            {
+                                <button type="reset" class="btn btn-info" onclick="location.href='@Url.Action("frmprintcradAll", "Pdf",new {level=ViewBag.currentTypelevel,room=ViewBag.currentTyperoom})'">ปริ้นบัตรนักเรียนทั้งห้อง</button>
+                            }
+
+                        </div>
+                        <!-- /.card-footer -->
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="card-body">
+            <table id="example1" class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>รูป</th>
+                        <th>
+                            รหัสนักเรียน
+                        </th>
+                        <th>
+                            คำนำหน้า
+                        </th>
+                        <th>
+                            ชื่อ
+                        </th>
+                        <th>
+                            นามสกุล
+                        </th>
+                        <th>
+                            ระดับ
+                        </th>
+                        <th>
+                            ห้อง
+                        </th>
+                        <th>
+                            รหัส RFID
+                        </th>
+
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        @foreach (var item in Model)
+                        {
+
+
+                            a += 1;
+                            var namef = "f" + a;
+                            var img = "img" + a;
+                            <tr data-uid="@item.s_code">
+                                <td>
+
+                                    @a.ToString()
+                                </td>
+                                <td>
+                                    <ul class="list-inline">
+                                        <li class="list-inline-item">
+                                            <img alt="Avatar" id="@img" class="table-avatar" src="~/Uploads/student/@Context.Session.GetString("s_code")/pic/@item.PhotoUrl" width="120" height="120">
+                                        </li>
+                                    </ul>
+                                    <div class="form-group">
+                                        <label for="@namef">เปลี่ยนภาพ</label>
+                                        <div class="input-group">
+                                            <div class="custom-file">
+                                                <input type="file" class="custom-file-input" id="@namef" onchange="document.getElementById('@img').src = window.URL.createObjectURL(this.files[0])">
+                                                <label class="custom-file-label" for="@namef">Choose file</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="list-inline">
+                                            <a id="t1" data-toggle="modal" data-target="#myModal" href="javascript:;" class="details" data-emp-id="@item.s_code" >
+                                              ถ่ายภาพติดบัตรใหม่
+                                            </a>  
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="list-inline">
+                                            <button type="submit" onclick="location.href='@Url.Action("getPrintCard", "Pdf",new {s_code=@item.s_code})'" class="btn btn-info">ปริ้นบัตร</button>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.s_code)</td>
+                                <td>@Html.DisplayFor(modelItem => item.titleId)</td>
+                                <td>@Html.DisplayFor(modelItem => item.s_fname)</td>
+                                <td>@Html.DisplayFor(modelItem => item.s_lname)</td>
+                                <td>@Html.DisplayFor(modelItem => item.s_floor)</td>
+                                <td>@Html.DisplayFor(modelItem => item.room_id)</td>
+                                <td>
+                                    <div class="editor-field">
+                                        @{
+                                            var IdName = "txt" + a;
+                                            var idrfid = rfids.Where(x => x.s_code == item.s_code).FirstOrDefault();
+                                            var idRfid = "";
+                                            if (idrfid != null)
+                                            {
+                                                idRfid = idrfid.idrfid;
+                                            }
+                                        }
+                                        <input type="number" data-column="@item.s_code" id="@item.s_code" name="@item.s_code" value="@idRfid" tabindex="@a" class="form-control">
+                                       
+                                    </div>
+                                </td>
+
+                            </tr>
+
+
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+      
+        <div class="modal fade" id="myModal" role="dialog">
+            <div class="modal-dialog   modal-lg">
+
+                <!-- Modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">ถ่ายภาพติดบัตรประจำตัวนักเรียน</h4>
+                    </div>
+                    <div class="modal-body ">
+                        <div id="popup">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="save">บันทึกข้อมูล</button>
+                        <button type="button" class="btn btn-primary" id="del">ลบข้อมูล</button>
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+   
+    
+</body>
+
+
+
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+
+        $("#example1 .details").click(function () {
+        var Id = $(this).data("emp-id");
+       
+
+            var url = '@Url.Action("GetPartialViewCappic", "Rfid")';
+            $.ajax({
+                url: url,
+                type: 'post',
+                data: { "s_code": Id},
+                success: function (data) {
+                    $('#popup').html(data);
+                }
+            });
+        });
+        document.getElementById('example1').addEventListener('input', function (event) {
+            var target = event.target;
+            var value = "";
+            if (target.tagName === 'INPUT') {
+                var column = target.getAttribute('data-column');
+                value = target.value;
+                // var i = $(event).parent('td').parent('tr').data('uid');
+
+
+                // Handle the text event for the specified column and value
+            }
+        });
+        document.getElementById('example1').addEventListener('keydown', function (event) {
+            var target = event.target;
+            if (event.keyCode === 13) {
+                event.preventDefault();
+                var column = target.getAttribute('data-column');
+                var value = target.value;
+
+                $.ajax({
+                    type: "POST",
+                    async: true,
+                    url: "/Rfid/insertRfid?s_code=" + column + "&rfid=" + value,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (r) {
+                        if (r == "1") {
+                            Swal.fire(
+                                'Good job!',
+                                'รหัส RFID นี้มีการใช้งานแล้วไม่สามารถเพิ่มได้',
+                                'success'
+                            )
+                            $('#' + column).val('');
+                        }
+                    }
+                });
+
+
+
+
+            }
+        });
+
+
+
+        $("body").on("click", "#btprint", function () {
+            let l = $('#level').val();
+            let r = $('#room').val();
+            let t = $('#txttotal').val();
+
+            $.ajax({
+                type: "POST",
+                async: true,
+                url: "/Pdf/behaviorprint_1?level=" + l + "&room=" + r + "&txttotal=" + t,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: download.bind(this),
+                fail: onFail.bind(this)
+            });
+        });
+    });
+    $(function () {
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+    });</script>
+<script>function handleKeyPress(event, inputId) {
+        var keyPressed = String.fromCharCode(event.keyCode);
+        alert("Key pressed:", keyPressed);
+        alert("Input ID:", inputId);
+    }</script>
+<script type="text/javascript">$(".custom-file-input").on("change", function () {
+         var selectedFile = this.files[0];
+         if (selectedFile.type != "image/jpeg") {
+           alert("กรุณาเลือกไฟล์ภาพที่เป็น JPEG เท่านั้น");
+           return;
+            }
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+        var trElement = $(this).closest("tr");
+        var tdValues = trElement.find("td").map(function () {
+            return $(this).text();
+        }).get();
+        var joinedString = tdValues.join(',');
+        var aa = joinedString.split(',');
+        var elementAtIndex0 = aa[2];
+
+        
+        var fileName = selectedFile.name;
+        var tmppath = URL.createObjectURL(selectedFile);
+
+        var formData = new FormData();
+
+
+        formData.append("files", selectedFile);
+        formData.append("s_code", elementAtIndex0);
+
+        
+        $.ajax({
+            //  type: "Post",
+            //  url: "/Home/updateimgstudents?img=" + selectedFile + "&s_code=" + elementAtIndex0,  //remember change the controller to your owns.
+            url: "/Home/updateimgstudents",
+            data: formData,
+            processData: false,
+            contentType: false,
+            type: "POST",
+            success: function (data) {
+                alert("Files Uploaded!");
+            }
+        });
+
+
+
+    });</script>

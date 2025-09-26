@@ -1,0 +1,143 @@
+﻿@model List<MainActivity>
+@using System.Globalization;
+@{
+    ViewData["Title"] = "แสดงกิจกรรมหลัก และ กิจกรรมย่อย";
+    int i = 1;
+    var totalBudget = Model.Sum(project => project.SubActivities?.Sum(sub => sub.TotalBudgetAllocated) ?? 0);
+    var totalBudgetUsed = Model
+    .SelectMany(project => project.SubActivities)
+    .Where(subActivity => subActivity.status == "3")
+    .Sum(subActivity => subActivity.TotalBudgetAllocated);
+    var totalRemainingBudget = Model
+    .SelectMany(project => project.SubActivities)
+    .Where(subActivity => subActivity.status != "3")
+    .Sum(subActivity => subActivity.TotalBudgetAllocated);
+
+}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">ข้อมูลแสดงกิจกรรมหลัก และ กิจกรรมย่อย</h2>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-12 col-md-12 col-lg-8 order-2 order-md-1">
+                <div class="row">
+                    <div class="col-12 col-sm-4">
+                        <div class="info-box bg-light">
+                            <div class="info-box-content">
+                                <span class="info-box-text text-center text-muted">ยอดรวมทั้งหมดโครงการ</span>
+                                <span class="info-box-number text-center text-muted mb-0">@totalBudget.ToString("#,##0.00")</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="info-box bg-light">
+                            <div class="info-box-content">
+                                <span class="info-box-text text-center text-muted">จำนวนที่ใช้ไปแล้ว</span>
+                                <span class="info-box-number text-center text-muted mb-0">@totalBudgetUsed.ToString("#,##0.00")</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="info-box bg-light">
+                            <div class="info-box-content">
+                                <span class="info-box-text text-center text-muted">จำนวนคงเหลือ</span>
+                                <span class="info-box-number text-center text-muted mb-0">@totalRemainingBudget.ToString("#,##0.00")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <table id="example1" class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>ชื่อกิจกรรมหลัก</th>
+                <th>กิจกรรมย่อย</th>
+                <th>งบประมาณ</th>
+                <th> <a asp-action="frmCreateMainActivity" asp-controller="Projects" class="btn btn-outline-success"><i class="fa fa-plus-square"></i>Create New</a></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var mainActivity in Model)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="frmEditMainActivity" asp-controller="Projects" asp-route-id="@mainActivity.Id">@mainActivity.Name</a>
+                        <div>
+                            ผู้รับผิดชอบ:
+                            @(mainActivity.Responsible != null ? mainActivity.Responsible.Fullname : "ไม่ระบุ")
+                        </div>
+                        <div>
+                            สถานะโครงการ:
+                            @if (mainActivity.status == "1")
+                            {
+                                <span>กำลังดำเนินการ</span>
+                            }
+                            else if (mainActivity.status == "2")
+                            {
+                                <span>เสร็จสิ้น</span>
+                            }
+                            else
+                            {
+                                <span>ไม่ทราบสถานะ</span>
+                            }
+                        </div>
+                    </td>
+                    <td>
+                        <ul>
+                            @foreach (var subActivity in mainActivity.SubActivities)
+                            {
+                                <li>
+                                    @subActivity.Name 
+                                    <div>สถานะ: @subActivity.GetStatusDescription()</div>
+                                    <div>วันที่เริ่มต้น: @subActivity.StartDate.ToString("dd/MM/yyyy", new CultureInfo("th-TH"))</div>
+                                    <div>วันที่สิ้นสุด: @subActivity.EndDate.ToString("dd/MM/yyyy", new CultureInfo("th-TH"))</div>
+                                    <a asp-action="frmEditSubActivity" asp-controller="Projects" asp-route-id="@subActivity.Id" class="btn btn-sm btn-primary">
+                                        แก้ไข
+                                    </a>
+                                    @if (subActivity.status == "1")
+                                    {
+                                        <form asp-action="DeleteSubActivity" asp-controller="Projects" method="post" onsubmit="return confirm('ยืนยันการลบกิจกรรมย่อยนี้?');">
+                                            <input type="hidden" name="id" value="@subActivity.Id" />
+                                            <button type="submit" class="btn btn-danger">ลบ</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-danger" disabled>ลบ</button>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </td>
+                    <td>
+                        @foreach (var subActivity in mainActivity.SubActivities)
+                        {
+                            <div><strong>@subActivity.Name</strong> - ยอดรวมงบประมาณ: @subActivity.TotalBudgetAllocated.ToString("#,##0.00") บาท</div>
+                            @foreach (var budget in subActivity.BudgetTypes)
+                            {
+                                <div>- @budget.BudgetType: @budget.Amount.ToString("#,##0.00") บาท</div>
+                            }
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="frmCreateSubActivity" asp-route-id="@mainActivity.Id"><i class="fa fa-edit fa-lg"></i></a> |
+                        <a asp-action="DeleteMainActivity" asp-route-id="@mainActivity.Id" class="text-danger" onclick="return confirm('ยืนยันการลบกิจกรรมหลักนี้?')"><i class="fa fa-trash fa-lg"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+            @section Scripts
+{
+                <script>$(function () {
+                        $('.select2').select2()
+                        $("#example1").DataTable({
+                            "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+                        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+                    });</script>
+            }

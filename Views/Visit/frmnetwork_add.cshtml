@@ -1,0 +1,518 @@
+﻿@model projectjv.Models.network
+
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลเครือข่ายผู้ปกครอง";
+}
+<h4>เพิ่มข้อมูลนักเรียน</h4>
+<hr />
+<body>
+    <div class="row">
+        <div class="col-sm-2">
+            <img id="pvpt" src="@("~/Uploads/network/"+@Context.Session.GetString("s_code")+"/"+Model.PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+                 height="130" style="border:1px;margin-top:20px;" />
+        </div>
+        <div class="col-md-6">
+            <form asp-action="frmnetwork_add" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="status" />
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="PhotoUrl" />
+
+                <div class="form-group">
+                    <label asp-for="ProfilePhoto" class="control-label"></label>
+                    <div class="custom-file">
+                        <input name="postedFiles" asp-for="ProfilePhoto" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt').src = window.URL.createObjectURL(this.files[0])" />
+                        <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                    </div>
+                    <span asp-validation-for="ProfilePhoto" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="year" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.year, ViewBag.Year as SelectList, "เลือกปีการศึกษา", new { @class = "form-control select2" })
+                    <span asp-validation-for="year" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="titleId" class="control-label"></label>
+                    <select asp-for="titleId" id="titleId" asp-items="@(new SelectList(ViewBag.data,"titleName","titleName"))" class="form-control select2">
+                        <option>กรุณาเลือกคำนำหน้าชื่อ</option>
+                    </select>
+                    <span asp-validation-for="titleId" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_fname" class="control-label"></label>
+                    <input asp-for="s_fname" class="form-control" />
+                    <span asp-validation-for="s_fname" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_lname" class="control-label"></label>
+                    <input asp-for="s_lname" class="form-control" />
+                    <span asp-validation-for="s_lname" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="age" class="control-label"></label>
+                    <input asp-for="age" class="form-control" />
+                    <span asp-validation-for="age" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="position" class="control-label">ตำแหน่ง</label>
+                    @Html.DropDownListFor(m => m.position, ViewBag.position as SelectList, "เลือกตำแหน่ง", new { @class = "form-control select2" })
+                    <span asp-validation-for="position" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="s_floor" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.s_floor, ViewBag.floor as SelectList, "เลือกระดับชั้น", new { @class = "form-control select2" })
+                    <span asp-validation-for="s_floor" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="room_id" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.room_id, ViewBag.room as SelectList, "เลือกห้อง", new { @class = "form-control select2" })
+                    <span asp-validation-for="room_id" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_code" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.s_code, ViewBag.s_code as SelectList, "เลือกนักเรียน", new { @class = "form-control select2" })
+                    <span asp-validation-for="s_code" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label class="control-label">วันที่/เดือน/ปีเกิด</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                        </div>
+                        <input type="text" id="birthday" asp-for="birthday" class="form-control" data-inputmask-alias="datetime" data-inputmask-inputformat="dd/mm/yyyy" data-mask>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_status" class="control-label"></label>
+                    <input asp-for="s_status" class="form-control" />
+                    <span asp-validation-for="s_status" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="religion" class="control-label"></label>
+                    <input asp-for="religion" class="form-control" />
+                    <span asp-validation-for="religion" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_address" class="control-label"></label>
+                    <textarea asp-for="s_address" class="form-control" text-wrap:normal" type="text" placeholder="กรุณาใส่ที่อยู่"></textarea>
+                    <span asp-validation-for="s_address" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_province" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.s_province, ViewBag.Provinces as SelectList, "เลือกจังหวัด", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_prefecture" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.s_prefecture, ViewBag.Districts as SelectList, "เลือกอำเภอ", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_district" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.s_district, ViewBag.subDistricts as SelectList, "เลือกตำบล", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_zipcode" class="control-label"></label>
+                    <input asp-for="s_zipcode" type="text" id="s_zipcode" name="s_zipcode" readonly class="form-control" />
+                    <span asp-validation-for="s_zipcode" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="s_tel" class="control-label"></label>
+                    <input asp-for="s_tel" class="form-control" />
+                    <span asp-validation-for="s_tel" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="occupation" class="control-label"></label>
+                    <input asp-for="occupation" class="form-control" />
+                    <span asp-validation-for="occupation" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ws_address" class="control-label"></label>
+                    <textarea asp-for="ws_address" class="form-control" text-wrap:normal" type="text" placeholder="กรุณาใส่ที่อยู่สถานที่ทำงาน"></textarea>
+                    <span asp-validation-for="ws_address" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ws_province" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.ws_province, ViewBag.Provinces as SelectList, "เลือกจังหวัด", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="ws_prefecture" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.ws_prefecture, ViewBag.sDistricts as SelectList, "เลือกอำเภอ", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="ws_district" class="control-label"></label>
+                    @if (ViewBag.Provinces != null)
+                    {
+                        @Html.DropDownListFor(m => m.ws_district, ViewBag.ssubDistricts as SelectList, "เลือกตำบล", new { @class = "form-control select2" })
+                    }
+                </div>
+                <div class="form-group">
+                    <label asp-for="ws_zipcode" class="control-label"></label>
+                    <input asp-for="ws_zipcode" type="text" id="ws_zipcode" name="ws_zipcode" readonly class="form-control" />
+                    <span asp-validation-for="ws_zipcode" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-10 text-success">
+                        @ViewBag.FileStatus
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <input type="submit" value="Submit" onclick="checkStatus(event)" class="btn btn-primary btn-block" />
+                    </div>
+                    <div class="form-group col-md-6">
+                        <a asp-action="studentList" class="btn btn-secondary btn-block"><i class="fa fa-table"></i> Back to List</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <link rel="stylesheet" href="~/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+    <script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+    <script src="~/plugins/jquery/jquery.min.js"></script>
+    <script src="~/plugins/moment/moment.min.js"></script>
+    <script src="~/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+    <script>//อำเภอ
+        $(function () {
+            var d = new Date();
+            var toDay = (d.getDate()) + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543); // ปีพุทธศักราช
+            $('.select2').select2()
+            $('#birthday').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' })
+
+
+
+            $('#reservationdate').datetimepicker({
+                format: 'DD/MM/YYYY', // กำหนดรูปแบบเป็น วัน/เดือน/ปี
+                defaultDate: toDay, // ตั้งค่าปีพุทธศักราชเป็นค่าเริ่มต้น
+                locale: 'th', // กำหนด locale เป็นภาษาไทย
+                icons: {
+                    time: 'fa fa-clock',
+                    date: 'fa fa-calendar',
+                    up: 'fa fa-arrow-up',
+                    down: 'fa fa-arrow-down',
+                    previous: 'fa fa-chevron-left',
+                    next: 'fa fa-chevron-right',
+                    today: 'fa fa-calendar-check-o',
+                    clear: 'fa fa-trash',
+                    close: 'fa fa-times'
+                }
+            });
+            //Date and time picker
+            $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+            //Date range picker
+            $('#reservation').daterangepicker()
+            //Date range picker with time picker
+            $('#reservationtime').daterangepicker({
+                timePicker: true,
+                timePickerIncrement: 30,
+                locale: {
+                    format: 'MM/DD/YYYY hh:mm A'
+                }
+            })
+
+            $("#s_province").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetDistricts?proId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_prefecture").empty();
+                        $("#s_prefecture").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+            $("#ws_province").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetDistricts?proId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#ws_prefecture").empty();
+                        $("#ws_prefecture").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        //ตำบล
+        $(function () {
+            $("#s_prefecture").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetSubdistricts?disId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_district").empty();
+                        $("#s_district").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        $(function () {
+            $("#ws_prefecture").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetSubdistricts?disId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#ws_district").empty();
+                        $("#ws_district").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        //รหัสไปรษณีย์
+        $(function () {
+            $("#s_district").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/selectSBU",  //remember change the controller to your owns.
+                    data: "id=" + $(this).val(),
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $('#s_zipcode').val(data[0].zip_code);
+                        }
+                        else {
+                            $('#s_zipcode').val('');
+                        }
+                    }
+                });
+            });
+        });
+        //รหัสไปรษณีย์
+        $(function () {
+            $("#ws_district").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/selectSBU",  //remember change the controller to your owns.
+                    data: "id=" + $(this).val(),
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $('#ws_zipcode').val(data[0].zip_code);
+                        }
+                        else {
+                            $('#ws_zipcode').val('');
+                        }
+                    }
+                });
+            });
+        });
+        //ห้อง
+        $(function () {
+            $("#s_floor").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#room_id").empty();
+                        $("#room_id").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        $(function () {
+            $("#room_id").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/Getstudents?s=" + $("#s_floor").val() + "&r=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_code").empty();
+                        $("#s_code").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        ///วันที่เปลี่ยน
+        function show(input) {
+            //  alert("test");
+            //Send the JSON array to Controller using AJAX.
+            $.ajax({
+                type: "POST",
+                url: "/Home/sendastudentsIdcard?idref=" + $("#Idcard").val(),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.success) {
+                        $("#idref").val("").focus();
+                        Swal.fire(
+                            'เช็คข้อมูล!',
+                            response.responseText,
+                            'success'
+                        )
+                    }
+                }
+            });
+        }
+        function show1(input) {
+            //  alert("test");
+            //Send the JSON array to Controller using AJAX.
+            $.ajax({
+                type: "POST",
+                url: "/Home/sendastudentsscode?s_code=" + $("#s_code").val(),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.success) {
+                        $("#s_code").val("").focus();
+                        Swal.fire(
+                            'เช็คข้อมูล!',
+                            response.responseText,
+                            'success'
+                        )
+                        //alert(response.responseText);
+                    }
+                }
+            });
+        }</script>
+
+    <script type="text/javascript">$(".custom-file-input").on("change", function () {
+            var fileName = $(this).val().split("\\").pop();
+            $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+        });</script>
+    <script type="text/javascript">function autoTab(obj) {
+            var pattern = new String("_-____-_____-_-__"); // กำหนดรูปแบบในนี้
+
+            var pattern_ex = new String("-"); // กำหนดสัญลักษณ์หรือเครื่องหมายที่ใช้แบ่งในนี้
+
+            var returnText = new String("");
+
+            var obj_l = obj.value.length;
+
+            var obj_l2 = obj_l - 1;
+
+            for (i = 0; i < pattern.length; i++) {
+
+                if (obj_l2 == i && pattern.charAt(i + 1) == pattern_ex) {
+
+                    returnText += obj.value + pattern_ex;
+
+                    obj.value = returnText;
+
+                }
+
+            }
+
+            if (obj_l >= pattern.length) {
+
+                obj.value = obj.value.substr(0, pattern.length);
+
+            }
+
+        }</script>
+    <script>function checkStatus(event) {
+
+            $.ajax({
+                type: "POST",
+                url: "/Visit/sendastudentscouse?s=" + $("#s_floor").val() + "&r=" + $("#room_id").val(),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.success) {
+                        event.preventDefault(); // ยกเลิกการ submit แบบฟอร์ม
+                        Swal.fire(
+                            'เช็คข้อมูล!',
+                            response.responseText,
+                            'question'
+                        )
+                        //alert(response.responseText);
+                    }
+                }
+            });
+    $.ajax({
+        type: "POST",
+        url: "/Visit/sendastudentsposition?s=" + $("#s_floor").val() + "&r=" + $("#room_id").val() + "&p=" + $("#position").val(),
+        contentType: "application/json; charset=utf-8",
+        dataType: "json",
+        success: function (response) {
+
+            if (response.success) {
+                event.preventDefault(); // ยกเลิกการ submit แบบฟอร์ม
+                Swal.fire(
+                    'เช็คข้อมูล!',
+                    response.responseText,
+                    'question'
+                )
+                //alert(response.responseText);
+            }
+        }
+    });
+
+}
+        function validateForm() {
+            let isValid = true;
+            const fields = ["#s_code","#religion", "#age","#s_status", "#year", "#titleId", "#s_fname", "#s_lname", "#birthday", "#s_province", "#s_prefecture", "#s_district", "#s_zipcode", "#s_tel", "#occupation", "#ws_address"];
+
+            fields.forEach(function (field) {
+                if ($(field).val().trim() === "") {
+                    isValid = false;
+                    $(field).addClass("is-invalid"); // add red border to empty field
+                } else {
+                    $(field).removeClass("is-invalid");
+                }
+            });
+
+            if (!isValid) {
+                Swal.fire(
+                    'เช็คข้อมูล!',
+                    'กรุณากรอกข้อมูลทุกช่องที่จำเป็น',
+                    'question'
+                )
+                return false;  // Prevent form submission
+            }
+
+            return true;
+        }
+
+        // Bind the validateForm function to the form's submit event
+        $("form").submit(function (event) {
+            if (!validateForm()) {
+                event.preventDefault();
+            }
+        });
+    </script>
+
+</body>

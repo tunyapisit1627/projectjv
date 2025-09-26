@@ -1,0 +1,39 @@
+﻿@model AnnualProject
+
+<h2>เพิ่มโครงการประจำปี</h2>
+
+<form asp-action="frmAnnualProjectAdd" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label>รหัสโครงการ</label>
+        <input asp-for="Code" class="form-control" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>ชื่อโครงการ</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>ปีงบประมาณ</label>
+        <select asp-for="FiscalYear" class="form-control select2" asp-items="@(new SelectList(ViewBag.FiscalYears))">
+            <option value="">-- เลือกปีงบประมาณ --</option>
+        </select>
+        <span asp-validation-for="FiscalYear" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">บันทึก</button>
+    <a asp-action="Index" class="btn btn-secondary">กลับ</a>
+</form>
+@section Scripts
+{
+    <script>$(function () {
+            $('.select2').select2()
+            $("#example1").DataTable({
+                "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        });</script>
+}

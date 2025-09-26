@@ -1,0 +1,100 @@
+@model projectjv.Models.AnalyticsDashboardViewModel
+
+<section class="content">
+    <div class="card">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">สรุปผลการเรียนสำหรับเจ้าหน้าที่</h3>
+                        <div class="card-tools">
+                            <a id="exportPdfBtn" asp-action="ExportToPdf" asp-controller="Classroom"
+                                class="btn btn-danger mr-2">
+                                <i class="fa fa-file-pdf"></i> Export PDF
+                            </a>
+                            <a id="exportExcelBtn" asp-action="ExportToExcel" asp-controller="Classroom"
+                                class="btn btn-success">
+                                <i class="fa fa-file-excel"></i> Export Excel
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="subjectFilter">เลือกวิชา:</label>
+                                <select id="subjectFilter" class="form-control">
+                                    <option value="">ทั้งหมด</option>
+                                    @foreach (var subject in Model.SubjectList)
+                                    {
+                                        <option value="@subject">@subject</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gradeFilter">เลือกเกรด:</label>
+                                <select id="gradeFilter" class="form-control">
+                                    <option value="">ทั้งหมด</option>
+                                    @foreach (var grade in Model.GradeList)
+                                    {
+                                        <option value="@grade">@grade</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <table id="gradesTable" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>รหัสนักเรียน</th>
+                                    <th>ชื่อนักเรียน</th>
+                                    <th>ชั้น</th>
+                                    <th>ห้อง</th>
+                                    <th>วิชา</th>
+                                    <th>คะแนนรวม</th>
+                                    <th>เกรด</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.AllStudentGrades)
+                                {
+                                    <tr>
+                                        <td>@item.StudentID</td>
+                                        <td>@item.StudentName</td>
+                                        <td>@item.level</td>
+                                        <td>@item.room</td>
+                                        <td>@item.SubjectName</td>
+                                        <td>@item.TotalScore</td>
+                                        <td>@item.FinalGrade</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/dataTables.bootstrap4.min.css" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#gradesTable').DataTable();
+
+            $('#subjectFilter').on('change', function () {
+                var subject = $(this).val();
+                table.columns(2).search(subject).draw();
+            });
+
+            $('#gradeFilter').on('change', function () {
+                var grade = $(this).val();
+                table.columns(4).search(grade).draw();
+            });
+        });
+    </script>
+}

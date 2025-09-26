@@ -1,0 +1,597 @@
+﻿<!-- Main Sidebar Container -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a asp-action="Index" asp-controller="Home" class="brand-link">
+        <img src="~/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+        <span class="brand-text font-weight-light">AdminJvmanager 3</span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <img src="@("~/Uploads/" + Context.Session.GetString("Pic"))" asp-append-version="true" class="img-circle elevation-2" alt="User Image">
+            </div>
+            <div class="info">
+                <a href="#" class="d-block">@Context.Session.GetString("Fullname") </a>
+            </div>
+        </div>
+
+        <!-- SidebarSearch Form -->
+        <div class="form-inline">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                <!-- Add icons to the links using the .nav-icon class
+                with font-awesome or any other icon font library -->
+                @if (Context.Session.GetInt32("g_code") == 1)
+                {
+                    <li class="nav-item menu-open">
+                        <a href="#" class="nav-link active">
+                            <i class="nav-icon fas fa-tachometer-alt"></i>
+                            <p>
+                                ตั้งค่าระบบ
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="systemsetting" asp-route-Id="@Context.Session.GetString("s_code")" asp-controller="Home" class="nav-link active">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลตั้งค่าระบบ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="roomlist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลห้องเรียน</p>
+                                </a>
+                            </li>
+                            <!--
+                            <li class="nav-item">
+                                                                   <a asp-action="groupuserList" asp-controller="Home" class="nav-link">
+                                                                       <i class="far fa-circle nav-icon"></i>
+                                                                       <p>ข้อมูลกลุ่มผู้ใช้งาน</p>
+                                                                   </a>
+                                                               </li>
+
+
+                                                           <li class="nav-item">
+                                                               <a asp-action="categoryList" asp-controller="Home" class="nav-link">
+                                                                   <i class="far fa-circle nav-icon"></i>
+                                                                   <p>ข้อมูลฝ่าย</p>
+                                                               </a>
+                                                           </li>
+                                                       -->
+                            <li class="nav-item">
+                                <a asp-action="teacherList" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลครู</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="studentList" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลนักเรียน</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="studentListuplevel" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>เลื่อนชั้น</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="accounList" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลผู้ใช้งานระบบ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="typebehaviorList" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลพฤติกรรม</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="typevehiclelist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลประเภทยานพาหนะ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="periodDay_list" asp-controller="Classroom" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลคาบ</p>
+                                </a>
+                            </li>
+                            @if (Context.Session.GetString("u_name") == "tun")
+                            {
+                                <li class="nav-item">
+                                    <a asp-action="systemsettinglist" asp-controller="Home" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>ข้อมูลโรงเรียน</p>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+                @if (Context.Session.GetInt32("g_code") == 2)
+                {
+                    var u_code = Context.Session.GetInt32("u_code");
+                    <li class="nav-item">
+                        <a asp-action="accountEdit" asp-controller="Home" asp-route-id="@u_code" class="nav-link">
+                            <i class="far fa-circle nav-icon"></i>
+                            <p>แก้ไขข้อมูลผู้ใช้งานระบบ</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="checkname" asp-controller="Home" asp-route-id="0" class="nav-link">
+                            <i class="nav-icon fas fa-th"></i>
+                            <p>
+                                เช็คชื่อนักเรียน
+                                <span class="right badge badge-danger">New</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="headcheck1" asp-controller="Home" asp-route-id="0" class="nav-link">
+                            <i class="nav-icon fas fa-th"></i>
+                            <p>
+                                ข้อมูลเช็คชื่อรายคาบ
+                                <span class="right badge badge-danger">New</span>
+                            </p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a asp-action="behaviorlist" asp-controller="Home" class="nav-link">
+                            <i class="nav-icon fas fa-th"></i>
+                            <p>
+                                คะแนนความประพฤติ
+                                <span class="right badge badge-danger">New</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="Homeroomlist" asp-controller="Home" asp-route-id="0" class="nav-link">
+                            <i class="nav-icon far fa-calendar-alt"></i>
+                            <p>
+                                บันทึกโฮมรูม
+                                <span class="badge badge-info right">1</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-copy"></i>
+                            <p>
+                                ระบบช่วยเหลือนักเรียน
+                                <i class="fas fa-angle-left right"></i>
+                                <span class="badge badge-info right"></span>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="profilestudentslist" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>แก้ไขนักเรียน</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="vehicleList" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลยานพาหนะ</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="vehicleAlllist" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ค้นข้อมูลยานพาหนะ</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="vehicleUpdate" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>แผนที่</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="visitlist" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>เยี่ยมบ้าน</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="printvisit" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานการเยี่ยมบ้าน</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="sdqList" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>SDQ</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="subjectlist" asp-controller="Classroom" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>วิชาที่สอน</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-copy"></i>
+                            <p>
+                                จัดการชั้นเรียน
+                                <i class="fas fa-angle-left right"></i>
+                                <span class="badge badge-info right">1</span>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="course_list" asp-controller="Classroom" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>วิชาเรียน</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="tableroomlist" asp-controller="Classroom" asp-route-id="@Context.Session.GetString("t_code")" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>จัดการชั้นเรียน</p>
+                                </a>
+                            </li>
+                        </ul>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="subjectlist" asp-controller="Classroom" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>วิชาที่สอน</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-copy"></i>
+                            <p>
+                                รายงาน
+                                <i class="fas fa-angle-left right"></i>
+                                <span class="badge badge-info right">6</span>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="checknamelist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานการเช็คชื่อ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="frmreporcheckname12" asp-controller="Pdf" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานรายสัปดาห์</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="reportstudentsdate" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>สรุปรายวัน</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="reportsdq" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานSDQ</p>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+                }
+                @if (Context.Session.GetInt32("g_code") == 3)
+                {
+                    var u_code = Context.Session.GetInt32("u_code");
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-chart-pie"></i>
+                            <p>
+                                จัดการระบบหัวหน้าห้อง
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="accountEdit" asp-controller="Home" asp-route-id="@u_code" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>แก้ไขข้อมูลผู้ใช้งานระบบ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="periodlist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>จัดการคาบเรียน</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-action="studentscheck" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>เช็คชื่อ</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="pages/charts/uplot.html" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>uPlot</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                @if (Context.Session.GetInt32("g_code") == 4)
+                {
+                    var u_code = Context.Session.GetInt32("u_code");
+                    <li class="nav-item">
+                        <a class="nav-link">
+                            <i class="nav-icon fas fa-tree"></i>
+                            <p>
+                                เมนูหลัก
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="accountEdit" asp-controller="Home" asp-route-id="@u_code" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>แก้ไขข้อมูลผู้ใช้งานระบบ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="checknamelist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ข้อมูลการเช็คชื่อ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="behaviorlist" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>พฤติกรรมนักเรียน</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-action="behaviorlistdel" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ลบพฤติกรรมนักเรียน</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a asp-action="headcheck" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ระดับตรวจสอบเช็คชื่อ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="behaviorcheck" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รวมหักคะแนน</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="vehicleAlllist" asp-controller="Visit" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>ยานพาหนะ</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="reportstudentsdate" asp-controller="Home" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>สรุปรายวัน</p>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-copy"></i>
+                            <p>
+                                จัดการชั้นเรียน
+                                <i class="fas fa-angle-left right"></i>
+                                <span class="badge badge-info right">1</span>
+                            </p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="subjectlist" asp-controller="Classroom" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>วิชาที่สอน</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                รายงาน
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-action="frmreportday" asp-controller="Pdf" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานเข้าแถวรายวัน</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="frmreportday1" asp-controller="Pdf" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงาน ขาด หนี</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-action="frmreporcheckname12" asp-controller="Pdf" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>รายงานรายสัปดาห์</p>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                }
+                @if (Context.Session.GetInt32("g_code") == 5)
+                {
+                    @* <li class="nav-header">จัดการนักเรียน</li>
+                        <li class="nav-item">
+                            <a href="iframe.html" class="nav-link">
+                                <i class="nav-icon fas fa-ellipsis-h"></i>
+                                <p>Tabbed IFrame Plugin</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="https://adminlte.io/docs/3.1/" class="nav-link">
+                                <i class="nav-icon fas fa-file"></i>
+                                <p>Documentation</p>
+                            </a>
+                        </li>*@
+                    <li class="nav-header">จัดการเยี่ยมบ้าน</li>
+                    <li class="nav-item">
+                        <a asp-action="visitadd" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" class="nav-link">
+                            <i class="fas fa-circle nav-icon"></i>
+                            <p>กรอกเยี่ยมบ้าน</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="vehicleAdd" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" class="nav-link">
+                            <i class="fas fa-circle nav-icon"></i>
+                            <p>ข้อมูลยานพาหนะ</p>
+                        </a>
+                    </li>
+                    @*
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-circle"></i>
+                                <p>
+                                    Level 1
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Level 2</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>
+                                            Level 2
+                                            <i class="right fas fa-angle-left"></i>
+                                        </p>
+                                    </a>
+
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Level 2</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>*@
+
+                }
+                @if (Context.Session.GetInt32("g_code") == null)
+                {
+                    <li class="nav-item">
+                        <a asp-action="login" asp-controller="Account" class="nav-link">
+                            <i class="fas fa-circle nav-icon"></i>
+                            <p>เข้าสู่ระบบ</p>
+                        </a>
+                    </li>
+
+
+                    <li class="nav-header">LABELS</li>
+
+
+                    <li class="nav-item">
+                        <a asp-action="studentschecklist" asp-controller="Home" class="nav-link">
+                            <i class="nav-icon far fa-circle text-danger"></i>
+                            <p class="text">ข้อมูลการมาโรงเรียน</p>
+                        </a>
+                    </li>
+
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon far fa-circle text-warning"></i>
+                            <p>Warning</p>
+                        </a>
+                    </li>
+
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon far fa-circle text-info"></i>
+                            <p>Informational</p>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a asp-action="Logout" asp-controller="Home" class="nav-link">
+                            <i class="fas fa-circle nav-icon"></i>
+                            <p>ออกจากระบบ</p>
+                        </a>
+                    </li>
+                }
+
+
+            </ul>
+        </nav>
+        <!-- /.sidebar-menu -->
+    </div>
+    <!-- /.sidebar -->
+</aside>

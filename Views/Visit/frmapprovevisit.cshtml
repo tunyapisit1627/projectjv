@@ -1,0 +1,393 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model IEnumerable<room>
+@{
+    ViewData["Title"] = "ข้อมูลการเยี่ยมบ้าน";
+    int a = 0;
+    // var selectedIndex = (int)ViewBag.pageSize; //add this lin
+    IList<student> sqlItems = ViewBag.student;
+    IList<visit> sqlVisit = ViewBag.visit;
+    IList<approvevisit> approvevisits = ViewBag.approvevisit;
+
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+
+        <div class="card card-info">
+            <div class="card-header">
+                <h2 class="card-title">ข้อมูลการเยี่ยมบ้าน</h2>
+            </div>
+            <form asp-controller="Visit" asp-action="frmapprovevisit">
+                <div class="card-body" id="dv1">
+                    <!-- Main content -->
+                    <section class="content">
+                        <div class="container-fluid">
+                            <!-- SELECT2 EXAMPLE -->
+                            <div class="card card-default">
+                                <div class="card-header">
+                                    <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                        <div class="col-sm-10">
+                                            @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.container-fluid -->
+                    </section>
+                    <!-- /.content -->
+                    <!-- /.card-body -->
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-info">ค้นหา</button>
+                        <button type="submit" class="btn btn-default float-right">Cancel</button>
+                    </div>
+                    <!-- /.card-footer -->
+                </div>
+            </form>
+            <div class="card-body">
+                <!-- Main content -->
+                <section class="content">
+                    <table id="example1" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    #
+                                </th>
+                                <th>
+                                    สายชั้น
+                                </th>
+                                <th>
+                                    ห้อง
+                                </th>
+                                <th>
+                                    ทั้งหมด
+                                </th>
+                                <th>
+                                    เยี่ยมแล้ว
+                                </th>
+                                <th>
+                                    ยังไม่ได้เยี่ยม
+                                </th>
+                                <th>ไฟล์</th>
+                                <th>
+                                    สถานะ
+                                </th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderBy(m => m.id))
+                            {
+                                try
+                                {
+                                    var countstu = sqlItems.Count(x => x.s_floor == item.level_id && x.room_id == Convert.ToInt32(item.name));
+                                    if (countstu > 0)
+                                    {
+                                        var countvisit = sqlVisit.Count(x => x.s_floor == item.level_id && x.room_id == Convert.ToInt32(item.name));
+                                        var sumtotal = (countstu - countvisit);
+                                        a += 1;
+                                        <tr>
+                                            <td align="center">
+                                                @a.ToString()
+                                            </td>
+                                            <td align="center">
+                                                @Html.DisplayFor(modelItem => item.level_id)
+                                            </td>
+                                            <td align="center"> @Html.DisplayFor(modelItem => item.name)</td>
+                                            <td align="center">@countstu</td>
+                                            <td align="center">@countvisit</td>
+                                            <td align="center">@sumtotal</td>
+                                            <td align="center">
+                                                <div class="info-box shadow">
+                                                    <span class="info-box-icon bg-warning"><i class="far fa-copy"></i></span>
+
+                                                    <div class="info-box-content">
+                                                        <span class="info-box-text">ไฟล์</span>
+                                                        <span class="info-box-number">
+                                                            <a asp-action="getPrintvisitstatus" asp-controller="Pdf" asp-route-level="@item.level_id" asp-route-room="@item.name">
+                                                                PDF สรุปยอด
+                                                            </a>
+                                                        </span>
+                                                        <span class="info-box-number">
+                                                            <a asp-action="printvisit4" asp-controller="Visit" asp-route-datepickerstart1="@Context.Session.GetString("year")" asp-route-cb1="1" asp-route-s_floor="@item.level_id" asp-route-room_id="@item.name">
+                                                                PDF ทั้งหมด
+                                                            </a>
+                                                        </span>
+                                                    </div>
+                                                    <!-- /.info-box-content -->
+                                                </div>
+                                            </td>
+                                            <td align="center">
+                                                @if (sumtotal == 0)
+                                                {
+                                                    <span class="badge bg-success">ครบ</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">ยังเยี่ยมบ้านไม่ครบ</span>
+                                                }
+                                            </td>
+                                            <td align="left">
+                                                @if (sumtotal == 0)
+                                                {
+                                                    var sqlap = approvevisits.Where(x => x.s_floor == item.level_id && x.room_id == Convert.ToInt32(item.name)).FirstOrDefault();
+                                                    var rbname = "rb" + a;
+                                                    var rbname1 = "rb1-" + a;
+                                                    var rbname2 = "rb2-" + a;
+                                                    if (sqlap != null)
+                                                    {
+                                                        if (sqlap.status == "1")
+                                                        {
+                                                            <div class="form-group">
+                                                                <div class="custom-control custom-radio">
+                                                                    <input class="custom-control-input" type="radio" id="@rbname1" name="@rbname" value="1" checked data-id="@sqlap.id">
+                                                                    <label for="@rbname1" class="custom-control-label">รอการอนุมัติ</label>
+                                                                </div>
+                                                                <div class="custom-control custom-radio">
+                                                                    <input class="custom-control-input" type="radio" id="@rbname2" name="@rbname" value="3" data-id="@sqlap.id">
+                                                                    <label for="@rbname2" class="custom-control-label">อนุมัติ</label>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            if (sqlap.status == "3")
+                                                            {
+                                                                <div class="form-group">
+                                                                    <div class="custom-control custom-radio">
+                                                                        <input class="custom-control-input" type="radio" id="@rbname1" name="@rbname" value="1" data-id="@sqlap.id">
+                                                                        <label for="@rbname1" class="custom-control-label">รอการอนุมัติ</label>
+                                                                    </div>
+                                                                    <div class="custom-control custom-radio">
+                                                                        <input class="custom-control-input" type="radio" id="@rbname2" name="@rbname" value="3" checked data-id="@sqlap.id">
+                                                                        <label for="@rbname2" class="custom-control-label">อนุมัติ</label>
+                                                                    </div>
+                                                                </div>
+                                                            }
+                                                        }
+
+                                                    }
+
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                catch { }
+                            }
+                        </tbody>
+                    </table>
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+
+            </div>
+
+        </div>
+    </div>
+</body>
+<!-- /.card -->
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>
+<script>$(function () {
+
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });</script>
+
+<script>$(function () {
+
+    $('input[type=radio]').change(function (event) {
+        event.preventDefault();
+        var target = event.target;
+            var a = "";
+            if ($("input[id='customRadio1']:checked").val() == "1") {
+                a = "1";
+            } else {
+                a = "3";
+            }
+            var id = target.getAttribute('data-id');
+            $.ajax({
+                type: 'POST',
+                url: "/Visit/Updateapprovevisit?id=" + id + "&details="+ "" +"&status="+a,  //remember change the controller to your owns.
+                contentType: 'application/json',
+                success: function (response) {
+                    Swal.fire({
+                        title: "อนุมัติการเยี่ยมบ้าน",
+                        text: response,
+                        icon: "success"
+                    })
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+    });</script>

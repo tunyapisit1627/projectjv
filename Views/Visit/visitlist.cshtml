@@ -1,0 +1,525 @@
+﻿@using Microsoft.AspNetCore.Http;
+@model IEnumerable<student>
+@{
+    ViewData["Title"] = "ข้อมูลการเยี่ยมบ้าน";
+    int a = 0;
+    // var selectedIndex = (int)ViewBag.pageSize; //add this lin
+    IList<student> sqlItems = ViewBag.student;
+    IList<visit> sqlVisit = ViewBag.datavisit;
+    IList<approvevisit> approvevisits = ViewBag.approvevisit;
+    var countsum = sqlVisit.Count;
+    var countstu = sqlItems.Count;
+    int counttotal = (countstu - countsum);
+
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+
+        <div class="card card-info">
+            <div class="card-header">
+                <h2 class="card-title">ข้อมูลการเยี่ยมบ้าน</h2>
+                <input type="hidden" id="s_floor" value="@Context.Session.GetString("s_floor")" />
+                <input type="hidden" id="room_id" value="@Context.Session.GetInt32("room_id")" />
+            </div>
+
+            <div class="card-body" id="dv1">
+                <!-- Main content -->
+                <section class="content">
+                    <div class="container-fluid">
+                        <!-- SELECT2 EXAMPLE -->
+                        <div class="card card-default">
+                            <div class="card-header">
+                                <h3 class="card-title">สถานะการเยี่ยมบ้าน</h3>
+
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+                            @if (approvevisits == null || approvevisits.Count == 0)
+                            {
+                                <div class="card-body">
+                                    <div class="col-sm-4">
+                                        <div class="position-relative p-3 bg-gray" style="height: 180px">
+                                            <div class="ribbon-wrapper ribbon-lg">
+                                                <div class="ribbon bg-info">
+                                                    กำลังกรอกข้อมูล
+                                                </div>
+                                            </div>จำนวนนักเรียนทั้งหมด @countstu คน <br />
+                                            กรอกข้อมูลแล้ว @countsum คน <br />
+                                            ยังไม่ได้หรอก @counttotal คน <br />
+                                            <small>ถ้ามีการเยี่ยมบ้านครบแล้วกรุณายื่นยันข้อมูล</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                var sqldata = approvevisits.SingleOrDefault();
+                                if (sqldata.status == "1")
+                                {
+                                    <div class="card-body">
+                                        <div class="col-sm-4">
+                                            <div class="position-relative p-3 bg-gray" style="height: 180px">
+                                                <div class="ribbon-wrapper ribbon-lg">
+                                                    <div class="ribbon bg-info">
+                                                        รอการอนุมัติ
+                                                    </div>
+                                                </div>จำนวนนักเรียนทั้งหมด @countstu คน <br />
+                                                กรอกข้อมูลแล้ว @countsum คน <br />
+                                                ยังไม่ได้หรอก @counttotal คน <br />
+                                                <small>รอการอนุมุติข้อมูลกรุณารอการยืนยัน</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (sqldata.status == "2")
+                                {
+                                    <div class="card-body">
+                                        <div class="col-sm-4">
+                                            <div class="position-relative p-3 bg-gray" style="height: 180px">
+                                                <div class="ribbon-wrapper ribbon-lg">
+                                                    <div class="ribbon bg-info">
+                                                        ไม่อนุมัติ
+                                                    </div>
+                                                </div>จำนวนนักเรียนทั้งหมด @countstu คน <br />
+                                                กรอกข้อมูลแล้ว @countsum คน <br />
+                                                ยังไม่ได้หรอก @counttotal คน <br />
+                                                <small>@sqldata.details</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (sqldata.status == "3")
+                                {
+                                    <div class="card-body">
+                                        <div class="col-sm-4">
+                                            <div class="position-relative p-3 bg-gray" style="height: 180px">
+                                                <div class="ribbon-wrapper ribbon-lg">
+                                                    <div class="ribbon bg-info">
+                                                        อนุมัติ
+                                                    </div>
+                                                </div>จำนวนนักเรียนทั้งหมด @countstu คน <br />
+                                                กรอกข้อมูลแล้ว @countsum คน <br />
+                                                ยังไม่ได้หรอก @counttotal คน <br />
+                                                <small>@sqldata.details</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+
+                        </div>
+                    </div>
+                    <!-- /.container-fluid -->
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+                <div class="card-footer">
+                    @if (counttotal == 0)
+                    {
+                        if (approvevisits == null || approvevisits.Count == 0)
+                        {
+                            <button type="submit" class="btn btn-info" id="btsavae1">ยืนยันข้อมูลการเยี่ยมบ้าน</button>
+                        }
+                        else
+                        {
+                            var sqldata = approvevisits.SingleOrDefault();
+                            if (sqldata.status == "1")
+                            {
+                                <button type="submit" class="btn btn-info" id="btsavae2">ยกเลิกการยืนยันข้อมูลการเยี่ยมบ้าน</button>
+                            }
+                            else if (sqldata.status == "2")
+                            {
+                                <button type="submit" class="btn btn-info" id="btsavae1">ยืนยันข้อมูลการเยี่ยมบ้าน</button>
+                            }
+                        }
+
+                    }
+
+                    <button type="submit" class="btn btn-default float-right">Cancel</button>
+                </div>
+                <!-- /.card-footer -->
+            </div>
+
+            <div class="card-body">
+                <!-- Main content -->
+                <section class="content">
+                    <table id="example1" class="table table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th>
+                                    #
+                                </th>
+                                <th>
+                                    รหัส
+                                </th>
+                                <th>
+                                    คำนำ
+                                </th>
+                                <th>
+                                    ชื่อ
+                                </th>
+                                <th>
+                                    สกุล
+                                </th>
+                                <th>
+                                    สถานะ
+                                </th>
+                                <th>
+
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var visitItem = sqlVisit.Where(x => x.s_code == item.s_code).FirstOrDefault();
+                                a += 1;
+                                <tr>
+                                    <td>
+                                        @a.ToString()
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.s_code)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.titleId)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.s_fname)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.s_lname)
+                                    </td>
+                                    <td>
+                                        @if (visitItem != null)
+                                        {
+                                            <span class="badge bg-success">เยี่ยมบ้านแล้ว</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">ยังไม่ได้เยี่ยมบ้าน</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="visitadd" asp-route-id="@item.s_code"><i class="fa fa-edit fa-lg"></i></a> |
+                                        <a asp-action="visitDetails" asp-route-id="@item.s_code"><i class="fa fa-info-circle fa-lg"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+
+            </div>
+            <div class="row">
+                <div id="googleMap" style="height:500px;width:100%;"></div>
+                <script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+                <script type="text/javascript">
+                     var markers = @Html.Raw(ViewBag.Markers);
+                    window.onload = function () {
+
+                        for (i = 0; i < markers.length; i++) {
+                            if (markers[i].lat != "" || markers[i].lat != null) {
+                                if (markers[i].lng != "" || markers[i].lng != null) {
+                                    try {
+                                        let aa = parseFloat(markers[i].lat, 10)
+                                        let bb = parseFloat(markers[i].lng, 10)
+                                        if (markers[i].lat > 0) {
+                                            if (markers[i].lng > 0) {
+                                                var mapOptions = {
+                                                    center: new google.maps.LatLng(markers[0].lat, markers[0].lng),
+                                                    mapTypeControl: true,
+                                                    zoom: 15,
+                                                    mapTypeId: google.maps.MapTypeId.ROADMAP,
+                                                    title: markers[i].title,
+                                                    streetViewControl: true,
+                                                    tmapTypeControlOptions: {
+                                                        style: google.maps.MapTypeControlStyle.HORIZONTAL_BAR,
+                                                        position: google.maps.ControlPosition.TOP_CENTER,
+                                                    }
+                                                };
+                                                break;
+                                            }
+                                        }
+                                    } catch (exx) { }
+                                }
+                            }
+
+                        }
+                        var infoWindow = new google.maps.InfoWindow();
+                        var map = new google.maps.Map(document.getElementById("googleMap"), mapOptions);
+                        for (i = 0; i < markers.length; i++) {
+
+
+                            if (markers[i].lat != "" || markers[i].lat != null) {
+                                if (markers[i].lng != "" || markers[i].lng != null) {
+                                    try {
+                                        let aa = parseFloat(markers[i].lat, 10)
+                                        let bb = parseFloat(markers[i].lng, 10)
+                                        if (markers[i].lat > 0) {
+                                            if (markers[i].lng > 0) {
+                                                var data = markers[i]
+                                                var myLatlng = new google.maps.LatLng(aa, bb);
+                                                var marker = new google.maps.Marker({
+                                                    position: myLatlng,
+                                                    map: map,
+                                                    title: data.title
+                                                });
+                                                (function (marker, data) {
+                                                    google.maps.event.addListener(marker, "click", function (e) {
+                                                        var div = document.createElement('div');
+                                                        div.innerHTML = data.title + "<br>" + data.lat +","+data.lng;
+                                                        div.onclick = function () { iwClick(name) };
+                                                        infoWindow.setContent(div);
+                                                        infoWindow.open(map, marker);
+                                                    });
+                                                })(marker, data);
+                                            }
+                                        }
+                                    } catch (exx) { }
+                                }
+                            }
+                        }
+                    }
+                </script>
+                <style>
+                    #floating-panel {
+                        position: absolute;
+                        top: 500px;
+                        left: 20%;
+                        z-index: 5;
+                        background-color: #fff;
+                        padding: 5px;
+                        border: 1px solid #999;
+                        text-align: center;
+                        font-family: 'Sarabun','sans-serif';
+                        line-height: 30px;
+                        padding-left: 10px;
+                    }
+                </style>
+            </div>
+        </div>
+    </div>
+</body>
+<!-- /.card -->
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>
+<script>$(function () {
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });</script>
+
+<script>$(function () {
+    $("body").on("click", "#btsavae1", function () {
+
+        var url = "/Visit/Insertvisit?s_floor=" + $('#s_floor').val() + "&room_id=" + $('#room_id').val() +"&details=1&status=1";
+        var confirmText = "คุณต้องการยืนยันข้อมูลการเยี่ยมบ้านใช่หรือไม่?";
+            if (confirm(confirmText)) {
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    success: function (r) {
+                        Swal.fire(
+                            'Good job!',
+                            'บันทึกข้อมูลเรียบร้อยแล้ว',
+                            'success'
+                        )
+                    },
+                    complete: function () {
+
+                        location.href = "/Visit/visitlist";
+                        // modal.dialog('close');
+                    }
+                });
+            }
+            return false;
+    });
+    $("body").on("click", "#btsavae2", function () {
+
+        var url = "/Visit/Insertvisit?s_floor=" + $('#s_floor').val() + "&room_id=" + $('#room_id').val() + "&details=ยกเลิก&status=2";
+        var confirmText = "คุณต้องการยกเลิกการยืนยันข้อมูลการเยี่ยมบ้านใช่หรือไม่?";
+        if (confirm(confirmText)) {
+            $.ajax({
+                type: "POST",
+                url: url,
+                success: function (r) {
+                    Swal.fire(
+                        'Good job!',
+                        'บันทึกข้อมูลเรียบร้อยแล้ว',
+                        'success'
+                    )
+                },
+                complete: function () {
+
+                    location.href = "/Visit/visitlist";
+                    // modal.dialog('close');
+                }
+            });
+        }
+        return false;
+    });
+    });</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBM1S1d2gYDNXVOxKAdK3gdLnX_d-_0T0s&callback=myMap"></script>

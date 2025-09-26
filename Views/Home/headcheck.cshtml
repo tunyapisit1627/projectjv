@@ -1,0 +1,400 @@
+﻿@model IEnumerable<room>
+@using projectjv.Models
+@using System.Globalization;
+@{
+    ViewData["Title"] = "หัวหน้าระดับเช็คชื่อนักเรียน";
+    // var selectedIndex = (int)ViewBag.pageSize; //add this line
+    var a = 0;
+    IList<checkname> checknameItems = ViewBag.CheckName;
+    IList<period> periodItems = ViewBag.Preiod;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <form asp-controller="Home" asp-action="headcheck">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title">ข้อมูลหัวหน้าระดับเช็คชื่อนักเรียน</h3>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <!-- Main content -->
+                    <section class="content">
+                        <div class="container-fluid">
+                            <!-- SELECT2 EXAMPLE -->
+                            <div class="card card-default">
+                                <div class="card-header">
+                                    <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">จากวันที่</label>
+                                        <div class="col-sm-10">
+                                            <input id="datepickerstart" name="datepickerstart" type="text" class="form-control" value="@ViewBag.datetimesatrt" />
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                        <div class="col-sm-10">
+                                            @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.container-fluid -->
+                    </section>
+                    <!-- /.content -->
+                    <!-- /.card-body -->
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-info">ค้นหา</button>
+                        <button type="submit" class="btn btn-default float-right">Cancel</button>
+                    </div>
+                    <!-- /.card-footer -->
+                </div>
+            </div>
+        </form>
+        @if (checknameItems != null)
+        {
+
+            <section class="content">
+                <table id="example1" class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>
+                                ระดับชั้น
+                            </th>
+                            <th>
+                                คาบเข้าแถว
+                            </th>
+                            <th>
+                                1
+                            </th>
+                            <th>
+                                2
+                            </th>
+                            <th>
+                                3
+                            </th>
+                            <th>
+                                4
+                            </th>
+                            <th>
+                                5
+                            </th>
+                            <th>
+                                6
+                            </th>
+                            <th>
+                                7
+                            </th>
+                            <th>
+                                8
+                            </th>
+                            <th>
+                                9
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderBy(m => m.id))
+                        {
+                            <tr>
+                                <td>
+                                    @item.level_id.ToString()/@item.name.ToString()
+                                </td>
+                                @for (var i = 0; i <= 9; i++)
+                                {
+                                    var c0 = checknameItems.Count(w => w.period == i.ToString() && w.s_floor == item.level_id && w.room_id == Convert.ToInt32(item.name));
+                                    if (i == 0)
+                                    {
+                                        <td>
+                                            @if (c0 > 0)
+                                            {
+                                                <img width="40" src="~/img/t.png" />
+                                            }
+                                            else
+                                            {
+                                                <img width="40" src="~/img/f.png" />
+                                            }
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        var p0 = periodItems.Count(x => x.room_id == Convert.ToInt32(item.name) && x.period_id == i);
+                                        if (p0 == 0)
+                                        {
+                                            <td>
+                                                <span class="badge bg-danger">ไม่ได้เพิ่มคาบ</span>
+
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            var p1 = periodItems.Where(x => x.room_id == Convert.ToInt32(item.name) && x.period_id == i).First();
+                                            if (p1.type == 1)
+                                            {
+                                                var Idd = p1.id;
+                                                <td>
+                                                    @if (c0 > 0)
+                                                    {
+                                                        <a data-toggle="modal" data-target="#myModal" href="javascript:;" class="details" data-id="@Idd">
+                                                            <img width="40" src="~/img/t.png" />
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a data-toggle="modal" data-target="#myModal" href="javascript:;" class="details" data-id="@Idd">
+                                                            <img width="40" src="~/img/f.png" />
+                                                        </a>
+                                                    }
+                                                </td>
+                                            }
+                                            else if (p1.type == 2)
+                                            {
+                                                <td><span class="badge bg-warning">พักเที่ยง</span></td>
+
+                                            }
+                                            else if (p1.type == 3)
+                                            {
+                                                <td><span class="badge bg-success">ว่าง</span></td>
+                                            }
+
+                                        }
+                                    }
+
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog   modal-lg">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">ข้อมูลรายละเอียดวิชาที่เรียน</h4>
+                </div>
+                <div class="modal-body ">
+                    <div id="popup">
+                    </div>
+                </div>
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+<!-- /.card -->
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+    $("#example1 .details").click(function () {
+        var $buttonClicked = $(this);
+         var Id = $buttonClicked.attr('data-id');
+        // alert(Id);
+            var url = '@Url.Action("GetPartialViewheadcheck", "Home")';
+            $.ajax({
+                url: url,
+                type: 'post',
+                data: { "Id": Id },
+                success: function (data) {
+                    $('#popup').html(data);
+                }
+            });
+        });
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>
+<script>$(function () {
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": false,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });</script>
+
+<script>//ห้อง
+    $(function () {
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+    });</script>
+
+

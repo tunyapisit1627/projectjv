@@ -1,0 +1,1983 @@
+﻿@model projectjv.Models.visit
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลเยี่ยมบ้าน";
+    IList<student> sqlItems = ViewBag.student;
+    //  IList<visit> visitLists = ViewBag.visitdata;
+    //  var visitdata = visitLists.First();
+    CheckboxList checkboxList = ViewBag.cbm;
+    var uurlstu = Context.Session.GetString("s_code");
+    var img1 = "";
+    var img2 = "";
+    var img3 = "";
+    var bd = "";
+
+    string[] selectedList = { };
+    try
+    {
+        selectedList = Model.health.Split(',');
+        bd = Model.birthday;
+    }
+    catch {
+        bd = "";
+
+    }
+
+}
+<body class="hold-transition sidebar-mini">
+    <form asp-action="visitadd" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="s_floor" value="@sqlItems[0].s_floor" />
+        <input type="hidden" asp-for="room_id" value="@sqlItems[0].room_id" />
+        @try
+        {
+            if (Model.PhotoUrl1 == null)
+            {
+                <input type="hidden" asp-for="ProfilePhoto1" value="" />
+                <input type="hidden" asp-for="ProfilePhoto2" value="" />
+                <input type="hidden" asp-for="ProfilePhoto3" value="" />
+            }
+            else
+            {
+                <input type="hidden" asp-for="ProfilePhoto1" />
+                <input type="hidden" asp-for="ProfilePhoto2" />
+                <input type="hidden" asp-for="ProfilePhoto3" />
+            }
+        }
+        catch
+        {
+            <input type="hidden" asp-for="ProfilePhoto1" />
+            <input type="hidden" asp-for="ProfilePhoto2" />
+            <input type="hidden" asp-for="ProfilePhoto3" />
+        }
+
+        <!-- Main content -->
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">1.ข้อมูลส่วนตัว</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+
+                                <img id="pvpt" src="@("~/Uploads/student/"+ @Context.Session.GetString("s_code")+ "/pic/" + sqlItems[0].PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+                                     height="130" style="border:1px;margin-top:20px;" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_code" class="control-label"></label>
+                                <input asp-for="s_code" class="form-control" value="@sqlItems[0].s_code" readonly />
+                                <span asp-validation-for="s_code" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label asp-for="s_fname" class="control-label"></label>
+                                    <input asp-for="s_fname" id="s_fname" class="form-control" value="@sqlItems[0].s_fname" readonly />
+                                    <span asp-validation-for="s_fname" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label asp-for="titleId" class="control-label"></label>
+                                    <input asp-for="titleId" id="titleId" class="form-control" value="@sqlItems[0].titleId" readonly />
+                                    <span asp-validation-for="titleId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label asp-for="s_lname" class="control-label"></label>
+                                <input asp-for="s_lname" id="s_lname" class="form-control" value="@sqlItems[0].s_lname" readonly />
+                                <span asp-validation-for="s_lname" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- /.row -->
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="Idcard" class="control-label"></label>
+                                <input asp-for="Idcard" class="form-control" value="@sqlItems[0].Idcard" readonly />
+                                <span asp-validation-for="Idcard" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="nickname" class="control-label"></label>
+                                <input asp-for="nickname" class="form-control" />
+                                <span asp-validation-for="nickname" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- /.row -->
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="birthday" class="control-label"></label>
+                                <input id="birthday" name="birthday" type="text" class="form-control" asp-for="birthday" value="@bd" />
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="ethnicity" class="control-label"></label>
+                                <input asp-for="ethnicity" class="form-control" />
+                                <span asp-validation-for="ethnicity" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="nationality" class="control-label"></label>
+                                <input asp-for="nationality" class="form-control" />
+                                <span asp-validation-for="nationality" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="religion" class="control-label"></label>
+                                <input asp-for="religion" class="form-control" />
+                                <span asp-validation-for="religion" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="blood" class="control-label"></label>
+                                <input asp-for="blood" class="form-control" />
+                                <span asp-validation-for="blood" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="s_tel" class="control-label"></label>
+                                <input asp-for="s_tel" class="form-control" value="@sqlItems[0].s_tel" />
+                                <span asp-validation-for="s_tel" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="fathername" class="control-label"></label>
+                                <input asp-for="fathername" id="fathername" class="form-control" />
+                                <span asp-validation-for="fathername" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="fatheridcard" class="control-label"></label>
+                                <input asp-for="fatheridcard" id="fatheridcard" class="form-control" />
+                                <span asp-validation-for="fatheridcard" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="fatheroccupation" class="control-label"></label>
+                                <input asp-for="fatheroccupation" id="fatheroccupation" class="form-control" />
+                                <span asp-validation-for="fatheroccupation" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="fatherincome" class="control-label"></label>
+                                <input asp-for="fatherincome" id="fatherincome" class="form-control" />
+                                <span asp-validation-for="fatherincome" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="fatherqualification" class="control-label"></label>
+                                <input asp-for="fatherqualification" id="fatherqualification" class="form-control" />
+                                <span asp-validation-for="fatherqualification" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <!-- /ข้อมูลมารดา -->
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="mothername" class="control-label"></label>
+                                <input asp-for="mothername" id="mothername" class="form-control" />
+                                <span asp-validation-for="mothername" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="motheridcard" class="control-label"></label>
+                                <input asp-for="motheridcard" id="motheridcard" class="form-control" />
+                                <span asp-validation-for="motheridcard" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="motheroccupation" class="control-label"></label>
+                                <input asp-for="motheroccupation" id="motheroccupation" class="form-control" />
+                                <span asp-validation-for="motheroccupation" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="motherincome" class="control-label"></label>
+                                <input asp-for="motherincome" id="motherincome" class="form-control" />
+                                <span asp-validation-for="motherincome" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="motherqualification" class="control-label"></label>
+                                <input asp-for="motherqualification" id="motherqualification" class="form-control" />
+                                <span asp-validation-for="motherqualification" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <h5>สถานภาพของบิดา-มารดา(เลือกเพียง 1 ข้อ)</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" checked id="radioSuccess1" value="อยู่ด้วยกัน">
+                                <label for="radioSuccess1">
+                                    อยู่ด้วยกัน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess2" value="แยกกันอยู่">
+                                <label for="radioSuccess2">
+                                    แยกกันอยู่
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess3" value="หย่าร้าง">
+                                <label for="radioSuccess3">
+                                    หย่าร้าง
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess4" value="บิดาเสียชีวิต">
+                                <label for="radioSuccess4">
+                                    บิดาเสียชีวิต
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess5" value="มารดาเสียชีวิต">
+                                <label for="radioSuccess5">
+                                    มารดาเสียชีวิต
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess6" value="ทั้งบิดาและมารดาเสียชีวิต">
+                                <label for="radioSuccess6">
+                                    ทั้งบิดาและมารดาเสียชีวิต
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="parentalstatus" name="parentalstatus" id="radioSuccess7" value="อื่นๆ">
+                                <label for="radioSuccess7">
+                                    อื่นๆ
+                                </label>
+                                @try
+                                {
+                                    if (Model.parentalstatus == "อื่นๆ")
+                                    {
+                                        <input type="text" asp-for="parentaltext" class="form-control" id="exampleInputEmail1">
+                                    }
+                                    else
+                                    {
+                                        <input type="text" asp-for="parentaltext" class="form-control" id="exampleInputEmail1" readonly>
+                                    }
+                                }
+                                catch
+                                {
+                                    <input type="text" asp-for="parentaltext" class="form-control" id="exampleInputEmail1" value=" " readonly>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-checkbox">
+                                    <input class="custom-control-input" type="checkbox" asp-for="parentcheck" id="parentcheck" value="true" name="parentcheck">
+                                    <label for="parentcheck" class="custom-control-label">ไม่มีผู้ปกครอง</label>
+                                </div>
+                                <div class="custom-control custom-checkbox">
+                                    <input class="custom-control-input" type="checkbox" id="parentcheck1" name="parentcheck1">
+                                    <label for="parentcheck1" class="custom-control-label">บิดา</label>
+                                </div>
+                                <div class="custom-control custom-checkbox">
+                                    <input class="custom-control-input" type="checkbox" id="parentcheck2" name="parentcheck2">
+                                    <label for="parentcheck2" class="custom-control-label">มารดา</label>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+
+                    <div class="row" id="show1">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parentname" class="control-label"></label>
+                                <input asp-for="parentname" id="parentname" class="form-control" value="@sqlItems[0].s_parent" />
+                                <span asp-validation-for="parentname" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parentidcard" class="control-label"></label>
+                                <input asp-for="parentidcard" id="parentidcard" class="form-control" />
+                                <span asp-validation-for="parentidcard" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row" id="show2">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parenttel" class="control-label"></label>
+                                <input asp-for="parenttel" id="parenttel" class="form-control" value="@sqlItems[0].s_telparent" />
+                                <span asp-validation-for="parenttel" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parentrelationship" class="control-label"></label>
+                                <input asp-for="parentrelationship" id="parentrelationship" class="form-control" value="@sqlItems[0].s_relevant" />
+                                <span asp-validation-for="parentrelationship" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row" id="show3">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parentoccupation" class="control-label"></label>
+
+                                <div class="form-group clearfix">
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" checked id="rd_1" value="รับจ้าง">
+                                        <label for="rd_1">
+                                            รับจ้าง
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_2" value="ค้าขาย">
+                                        <label for="rd_2">
+                                            ค้าขาย
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_3" value="รับราชการ">
+                                        <label for="rd_3">
+                                            รับราชการ
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_4" value="เกษตรกร">
+                                        <label for="rd_4">
+                                            เกษตรกร
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_5" value="ธุรกิจส่วนตัว">
+                                        <label for="rd_5">
+                                            ธุรกิจส่วนตัว
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_6" value="แม่บ้าน">
+                                        <label for="rd_6">
+                                            แม่บ้าน
+                                        </label>
+                                    </div>
+                                    <div class="icheck-success d-inline">
+                                        <input type="radio" asp-for="parentoccupation" name="parentoccupation" id="rd_7" value="อื่นๆ">
+                                        <label for="rd_7">
+                                            อื่นๆ
+                                        </label>
+                                        @try
+                                        {
+                                            if (Model.parentoccupation == "อื่นๆ")
+                                            {
+                                                <input type="text" asp-for="parentoccupationtext" class="form-control" id="parentoccupationtext">
+                                            }
+                                            else
+                                            {
+                                                <input type="text" asp-for="parentoccupationtext" class="form-control" id="parentoccupationtext" readonly>
+                                            }
+                                        }
+                                        catch
+                                        {
+                                            <input type="text" asp-for="parentoccupationtext" class="form-control" id="parentoccupationtext" value=" " readonly>
+                                        }
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="parentqualification" class="control-label"></label>
+                                <input asp-for="parentqualification" class="form-control" />
+                                <span asp-validation-for="parentqualification" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+
+
+                    <h5>สุขภาพ</h5>
+                    <div class="row">
+                        <div class="col-12 col-sm-12">
+                            <div class="form-group">
+                                <div class="custom-control custom-checkbox">
+
+                                    @for (int i = 0; i < checkboxList.Checkboxs.Count(); i++)
+
+                                    {
+                                        Boolean a = false;
+                                        for (int x = 0; x < selectedList.Length; x++)
+                                        {
+                                            if (selectedList.Length > 0)
+                                            {
+                                                try
+                                                {
+                                                    if ((i + 1) == Convert.ToInt32(selectedList[x]))
+                                                    {
+                                                        a = true;
+                                                        goto exit;
+                                                    }
+                                                    else
+                                                    {
+                                                        a = false;
+                                                    }
+                                                }
+                                                catch { a = false; }
+                                            }
+                                        }
+                                    exit:;
+                                        if (a == true)
+                                        {
+
+                                            <label class="container">
+                                                @checkboxList.Checkboxs[i].Text
+                                                <input name="chkPicture" type="checkbox" checked class="check" value="@checkboxList.Checkboxs[i].Value" />
+                                                <span class="checkmark"></span>
+                                            </label>
+                                        }
+                                        else
+                                        {
+                                            <label class="container">
+                                                @checkboxList.Checkboxs[i].Text
+                                                <input name="chkPicture" type="checkbox" class="check" value="@checkboxList.Checkboxs[i].Value" />
+                                                <span class="checkmark"></span>
+                                            </label>
+                                        }
+
+                                        //@Html.DisplayFor(m => checkboxList.Checkboxs[i].Text)
+
+                                        @Html.HiddenFor(m => checkboxList.Checkboxs[i].Value)
+
+                                    }
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <!-- /.col -->
+                    </div>
+                    <h5>ปัจจุบันนักเรียนพักอาศัยอยู่ที่</h5>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="housenumber" class="control-label"></label>
+                                <input asp-for="housenumber" class="form-control" />
+                                <span asp-validation-for="housenumber" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="Moo" class="control-label"></label>
+                                <input asp-for="Moo" class="form-control" />
+                                <span asp-validation-for="Moo" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="village" class="control-label"></label>
+                                <input asp-for="village" class="form-control" />
+                                <span asp-validation-for="village" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="road" class="control-label"></label>
+                                <input asp-for="road" class="form-control" />
+                                <span asp-validation-for="road" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="alley" class="control-label"></label>
+                                <input asp-for="alley" class="form-control" />
+                                <span asp-validation-for="alley" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="s_province" class="control-label"></label>
+                                @Html.DropDownListFor(m => m.s_province, ViewBag.Provinces as SelectList, "เลือกจังหวัด", new { @class = "form-control" })
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_prefecture" class="control-label"></label>
+                                @Html.DropDownListFor(m => m.s_prefecture, ViewBag.Districts as SelectList, "เลือกอำเภอ", new { @class = "form-control" })
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label asp-for="s_zipcode" class="control-label"></label>
+                                <input asp-for="s_zipcode" type="text" id="s_zipcode" name="s_zipcode" readonly class="form-control" />
+                                <span asp-validation-for="s_zipcode" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_district" class="control-label"></label>
+                                @Html.DropDownListFor(m => m.s_district, ViewBag.subDistricts as SelectList, "เลือกตำบล", new { @class = "form-control select2" })
+
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <h5>นักเรียนพักอาศัยอยู่กับ(ตอบเพียง 1 ข้อ)</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" checked id="rr1" value="อยู่กับบิดาและมารดา">
+                                <label for="rr1">
+                                    อยู่กับบิดาและมารดา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr2" value="อยู่กับบิดา">
+                                <label for="rr2">
+                                    อยู่กับบิดา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr3" value="อยู่กับมารดา">
+                                <label for="rr3">
+                                    อยู่กับมารดา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr4" value="อยู่กับพี่น้อง/น้อง(ไม่ได้อยู่กับบิดา มารดา)">
+                                <label for="rr4">
+                                    อยู่กับพี่น้อง/น้อง(ไม่ได้อยู่กับบิดา มารดา)
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr5" value="อยู่กับญาติผู้ใหญ่/ผู้ปกครอง(ที่ไม่ใช่บิดา มารดา)">
+                                <label for="rr5">
+                                    อยู่กับญาติผู้ใหญ่/ผู้ปกครอง(ที่ไม่ใช่บิดา มารดา)
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr6" value="พักอาศัยอยู่คนเดียว(เช่าหอพัก/บ้านเช่า)">
+                                <label for="rr6">
+                                    พักอาศัยอยู่คนเดียว(เช่าหอพัก/บ้านเช่า)
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr7" value="อยู่กับเพื่อน/คนรู้จัก">
+                                <label for="rr7">
+                                    อยู่กับเพื่อน/คนรู้จัก
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="live" name="live" id="rr8" value="อื่นๆ">
+                                <label for="rr8">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" class="form-control" id="rr1txt" asp-for="livetxt" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 1 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">2.สภาพแวดล้อมที่พักอาศัยและครอบครัว</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <h5>บ้านที่พักอาศัยเป็นของ</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="residenceof" checked id="rrr1" value="ตนเอง(พ่อแม่)">
+                                <label for="rrr1">
+                                    ตนเอง(พ่อแม่)
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="residenceof" id="rrr2" value="บ้านเช่า">
+                                <label for="rrr2">
+                                    บ้านเช่า
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="residenceof" id="rrr3" value="อาศัยอยู่กับบุคคลอื่น">
+                                <label for="rrr3">
+                                    อาศัยอยู่กับบุคคลอื่น
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>ลักษณะบ้าน</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" checked id="rrrr1" value="บ้านไม้ชั้นเดียว">
+                                <label for="rrrr1">
+                                    บ้านไม้ชั้นเดียว
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr2" value="บ้านปูนชั้นเดียว">
+                                <label for="rrrr2">
+                                    บ้านปูนชั้นเดียว
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr3" value="ใต้ถุนสูง">
+                                <label for="rrrr3">
+                                    ใต้ถุนสูง
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr4" value="ไม้สองชั้น">
+                                <label for="rrrr4">
+                                    ไม้สองชั้น
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr6" value="ปูนชั้นล่างไม้ชั้นบน">
+                                <label for="rrrr6">
+                                    ปูนชั้นล่างไม้ชั้นบน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr7" value="ปูนสองชั้น">
+                                <label for="rrrr7">
+                                    ปูนสองชั้น
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="housestyle" id="rrrr8" value="อื่นๆ">
+                                <label for="rrrr8">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" asp-for="housestyletxt" class="form-control" id="housestyletxt" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="distance" class="control-label"></label>
+                                <input asp-for="distance" class="form-control" />
+                                <span asp-validation-for="distance" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="timedistance" class="control-label"></label>
+                                <input asp-for="timedistance" class="form-control" />
+                                <span asp-validation-for="timedistance" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                    </div>
+                    <h5>การเดินทางของนักเรียนไปโรงเรียน(ตอบเพียง 1ข้อ)</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" checked id="rdtypetravel1" value="ผู้ปกครองมาส่ง">
+                                <label for="rdtypetravel1">
+                                    ผู้ปกครองมาส่ง
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel2" value="รถโดยสารประจำทาง">
+                                <label for="rdtypetravel2">
+                                    รถโดยสารประจำทาง
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel3" value="รถจักรยานยนต์">
+                                <label for="rdtypetravel3">
+                                    รถจักรยานยนต์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel4" value="รถโรงเรียน">
+                                <label for="rdtypetravel4">
+                                    รถโรงเรียน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel5" value="รถยนต์">
+                                <label for="rdtypetravel5">
+                                    รถยนต์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel6" value="รถจักรยาน">
+                                <label for="rdtypetravel6">
+                                    รถจักรยาน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel7" value="เดิน">
+                                <label for="rdtypetravel7">
+                                    เดิน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="travelstyle" name="travelstyle" id="rdtypetravel8" value="อื่นๆ">
+                                <label for="rdtypetravel8">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" asp-for="travelstyletxt" class="form-control" id="rdtypetraveltxt" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="pricetypetravel" class="control-label"></label>
+                                <input asp-for="pricetypetravel" class="form-control" />
+                                <span asp-validation-for="pricetypetravel" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                    </div>
+                    <h5>สภาพแวดล้อมของบ้าน</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="environment" checked id="rdenvironment1" value="ดี">
+                                <label for="rdenvironment1">
+                                    ดี
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="environment" id="rdenvironment2" value="พอใช้">
+                                <label for="rdenvironment2">
+                                    พอใช้
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="environment" id="rdenvironment3" value="ไม่ดี">
+                                <label for="rdenvironment3">
+                                    ไม่ดี
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="environment" id="rdenvironment4" value="ควรปรับปรุง">
+                                <label for="rdenvironment4">
+                                    ควรปรับปรุง
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+
+                            </div>
+                            <div class="icheck-success d-inline">
+
+                            </div>
+                        </div>
+                    </div>
+                    <h5>สมาชิกในครอบครัวนักเรียนสนิทสนมกับใครมากที่สุด</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" checked id="rdintimate1" value="พ่อ">
+                                <label for="rdintimate1">
+                                    พ่อ
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" id="rdintimate2" value="แม่">
+                                <label for="rdintimate2">
+                                    แม่
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" id="rdintimate3" value="พี่สาว">
+                                <label for="rdintimate3">
+                                    พี่สาว
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" id="rdintimate4" value="พี่ชาย">
+                                <label for="rdintimate4">
+                                    พี่ชาย
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" id="rdintimate5" value="น้องสาว">
+                                <label for="rdintimate5">
+                                    น้องสาว
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="intimate" name="intimate" id="rdintimate6" value="น้องชาย">
+                                <label for="rdintimate6">
+                                    น้องชาย
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="intimate" asp-for="intimate" id="rdintimate8" value="อื่นๆ">
+                                <label for="rdintimate8">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" asp-for="intimatetxt" class="form-control" id="rdintimatetxt" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>วิธีการที่ผู้ปกครองอบรมเลี้ยงดูนักเรียน</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" checked id="rdnurture1" value="อบอุ่น/มีเหตุผล/ให้เวลา">
+                                <label for="rdnurture1">
+                                    อบอุ่น/มีเหตุผล/ให้เวลา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" id="rdnurture2" value="เข้มงวดกวดขัน">
+                                <label for="rdnurture2">
+                                    เข้มงวดกวดขัน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" id="rdnurture3" value="ตามใจ">
+                                <label for="rdnurture3">
+                                    ตามใจ
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" id="rdnurture4" value="ใช้เหตุผล">
+                                <label for="rdnurture4">
+                                    ใช้เหตุผล
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" id="rdnurture5" value="ปล่อยปละละเลย">
+                                <label for="rdnurture5">
+                                    ปล่อยปละละเลย
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="nurture" name="nurture" id="rdnurture7" value="อื่นๆ">
+                                <label for="rdnurture7">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" class="form-control" id="nurturetetxt" asp-for="nurturetxt" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>การสนับสนุนด้านการเรียน(สอนการบ้าน/ให้เรียนพิเศษ/จัดหาสื่อ เครื่องมือเพื่อการเรียนรู้)</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="support" name="support" checked id="rdsupport1" value="มี">
+                                <label for="rdsupport1">
+                                    มี
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="support" name="support" id="rdsupport2" value="ไม่มี(ระบุ)">
+                                <label for="rdsupport2">
+                                    ไม่มี(ระบุ)
+                                </label>
+                                <input type="text" class="form-control" asp-for="supporttxt" id="txtsupport" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>ทุนการศึกษาที่เคยได้รับ</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="capital" asp-for="capital" id="rdcapital1" value="ได้รับทุนโครงการ">
+                                <label for="rdcapital1">
+                                    ได้รับทุนโครงการ
+                                </label>
+                                <input type="text" class="form-control" asp-for="capitaltxt" id="txtcapital" readonly>
+                                <label for="rdcapital1">
+                                    จำนวนเงิน
+                                </label>
+                                <input type="text" class="form-control" asp-for="capitalprice" id="txtcapitalprice" readonly>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="capital" asp-for="capital" checked value="ไม่เคยได้รับทุนการศึกษา" id="rdcapital2">
+                                <label for="rdcapital2">
+                                    ไม่เคยได้รับทุนการศึกษา
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>นักเรียนในปกครองของท่านมีความสามารถพิเศษด้านใด</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" asp-for="talent" checked id="rdtalent1" value="ไม่มีความสามารถพิเศษ">
+                                <label for="rdtalent1">
+                                    ไม่มีความสามารถพิเศษ
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent2" asp-for="talent" value="คณิตศาสตร์/วิทยาศาสตร์">
+                                <label for="rdtalent2">
+                                    คณิตศาสตร์/วิทยาศาสตร์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent3" asp-for="talent" value="ด้านภาษา">
+                                <label for="rdtalent3">
+                                    ด้านภาษา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent4" asp-for="talent" value="ด้านดนตรี-นาฏศิลป์">
+                                <label for="rdtalent4">
+                                    ด้านดนตรี-นาฏศิลป์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent5" asp-for="talent" value="ด้านคอมพิวเตอร์">
+                                <label for="rdtalent5">
+                                    ด้านคอมพิวเตอร์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent6" asp-for="talent" value="ด้านกีฬา">
+                                <label for="rdtalent6">
+                                    ด้านกีฬา
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="talent" id="rdtalent7" asp-for="talent" value="อื่นๆ">
+                                <label for="rdtalent7">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" class="form-control" asp-for="talenttxt" id="txttalent" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <h5>ลักษณะการดำเนินชีวิตและกิจกรรมเมื่อนักเรียนอยู่ที่บ้าน ในเวลาว่าง</h5>
+                    <div class="col-sm-12">
+                        <!-- radio -->
+                        <div class="form-group clearfix">
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="sparetime" asp-for="sparetime" checked id="rdsparetime1" value="งานอดิเรก">
+                                <label for="rdsparetime1">
+                                    งานอดิเรก
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="sparetime" id="rdsparetime2" value="เล่นเกมส์">
+                                <label for="rdsparetime2">
+                                    เล่นเกมส์
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="sparetime" id="rdsparetime3" value="ดู TV">
+                                <label for="rdsparetime3">
+                                    ดู TV
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="sparetime" id="rdsparetime4" value="หารายได้พิเศษ">
+                                <label for="rdsparetime4">
+                                    หารายได้พิเศษ
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="sparetime" asp-for="sparetime" id="rdsparetime5" value="เล่นกีฬา">
+                                <label for="rdsparetime5">
+                                    เล่นกีฬา
+                                </label>
+
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="sparetime" id="rdsparetime6" value="ช่วยพ่อแม่ทำงาน">
+                                <label for="rdsparetime6">
+                                    ช่วยพ่อแม่ทำงาน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" asp-for="sparetime" id="rdsparetime7" value="ไม่ได้ช่วยพ่อแม่ทำงาน">
+                                <label for="rdsparetime7">
+                                    ไม่ได้ช่วยพ่อแม่ทำงาน
+                                </label>
+                            </div>
+                            <div class="icheck-success d-inline">
+                                <input type="radio" name="sparetime" asp-for="sparetime" id="rdsparetime8" value="อื่นๆ">
+                                <label for="rdsparetime8">
+                                    อื่นๆ
+                                </label>
+                                <input type="text" class="form-control" asp-for="sparetimetxt" id="txtsparetime" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 2 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">3.ข้อมูลทั่วไป</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="housework" class="control-label"></label>
+                                <input asp-for="housework" class="form-control" />
+                                <span asp-validation-for="housework" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="academic" class="control-label"></label>
+                                <input asp-for="academic" class="form-control" />
+                                <span asp-validation-for="academic" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="impressed" class="control-label"></label>
+                                <input asp-for="impressed" class="form-control" />
+                                <span asp-validation-for="impressed" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="talent1" class="control-label"></label>
+                                <input asp-for="talent1" class="form-control" />
+                                <span asp-validation-for="talent1" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="help" class="control-label"></label>
+                                <input asp-for="help" class="form-control" />
+                                <span asp-validation-for="help" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="informationname" class="control-label"></label>
+                                <input asp-for="informationname" class="form-control" />
+                                <span asp-validation-for="informationname" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 3 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">4.แผนผังแสดงที่ตั้งของที่อยู่นักเรียน</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <input type="hidden" asp-for="mapname" value="-" />
+                    <input type="hidden" asp-for="mapnikename" value="-" />
+                    <input type="hidden" asp-for="mapstutel" value="-" />
+                    <input type="hidden" asp-for="mapparentname" value="-" />
+                    <input type="hidden" asp-for="mapparentnikename" value="-" />
+                    <input type="hidden" asp-for="mapparenttel" value="-" />
+                    <input type="hidden" asp-for="maprelationship" value="-" />
+
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="Lat" class="control-label"></label>
+                                <input asp-for="Lat" id="Lat" class="form-control" />
+                                <span asp-validation-for="Lat" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <label asp-for="lLong" class="control-label"></label>
+                                <input asp-for="lLong" id="Long" class="form-control" />
+                                <span asp-validation-for="lLong" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="row">
+                        <div id="floating-panel">
+                            <input id="address" type="textbox">
+                            <input id="submit" type="button" value="Geocode">
+                        </div>
+                        <div id="googleMap" style="height:400px;width:100%;"></div>
+                        <script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+                        <script>function myMap() {
+                                var lLong = "";
+                                var lLat = "";
+                                if ($('#Lat').val() != "") {
+                                    lLong = parseFloat($('#Long').val());
+                                    lLat = parseFloat($('#Lat').val());
+                                } else {
+
+                                    //  lLat = 13.689395548103413;
+                                    // lLong = 100.49827407556155;
+
+                                }
+                                var map = new google.maps.Map(document.getElementById('googleMap'), {
+                                    center: {
+                                        lat: lLat,
+                                        lng: lLong
+                                    },
+                                    zoom: 15
+                                });
+                                var geocoder = new google.maps.Geocoder();
+                                document.getElementById('submit').addEventListener('click', function () {
+                                    geocodeAddress(geocoder, map);
+                                });
+
+
+
+                                if ($('#Lat').val() == "") {
+                                    infoWindow = new google.maps.InfoWindow;
+                                    if (navigator.geolocation) {
+                                        // alert("test");
+                                        navigator.geolocation.getCurrentPosition(function (position) {
+
+                                            var pos = {
+
+                                                lat: position.coords.latitude,
+
+                                                lng: position.coords.longitude
+
+                                            };
+                                            lLat = position.coords.latitude;
+                                            lLong = position.coords.longitude;
+
+                                            infoWindow.setPosition(pos);
+
+                                            infoWindow.setContent('Location found. lat: ' + position.coords.latitude + ', lng: ' + position.coords.longitude + ' ');
+
+                                            infoWindow.open(map)
+
+                                            map.setCenter(pos);
+                                            var marker1 = new google.maps.Marker({
+                                                position: {
+                                                    lat: lLat,
+                                                    lng: lLong
+                                                },
+                                                map: map,
+                                                draggable: true
+                                            });
+                                            google.maps.event.addListener(marker1, 'dragend', function (mapsMouseEvent) {
+                                                var Lats = marker1.getPosition().lat();
+                                                var Longs = marker1.getPosition().lng();
+
+                                                $('#Lat').val(Lats);
+                                                $('#Long').val(Longs);
+                                                infowindow = new google.maps.InfoWindow({
+                                                    content: 'แผนที่บ้าน' + $('#titleId').val() + '' + $('#s_fname').val() + ' ' + $('#s_lname').val() + ' ตำแหน่ง' + mapsMouseEvent.latLng,
+                                                    position: mapsMouseEvent.latLng
+                                                });
+                                                infowindow.open(map, marker1);
+
+                                            });
+
+                                        }, function () {
+
+                                            handleLocationError(true, infoWindow, map.getCenter());
+
+                                        });
+
+                                    } else {
+                                        handleLocationError(false, infoWindow, map.getCenter());
+                                    }
+                                }
+                                var marker = new google.maps.Marker({
+                                    position: {
+                                        lat: lLat,
+                                        lng: lLong
+                                    },
+                                    map: map,
+                                    draggable: true
+                                });
+                                google.maps.event.addListener(marker, 'dragend', function (mapsMouseEvent) {
+                                    var Lats = marker.getPosition().lat();
+                                    var Longs = marker.getPosition().lng();
+
+                                    $('#Lat').val(Lats);
+                                    $('#Long').val(Longs);
+                                    infowindow = new google.maps.InfoWindow({
+                                        content: 'แผนที่บ้าน' + $('#titleId').val() + '' + $('#s_fname').val() + ' ' + $('#s_lname').val() + ' ตำแหน่ง' + mapsMouseEvent.latLng,
+                                        position: mapsMouseEvent.latLng
+                                    });
+                                    infowindow.open(map, marker);
+
+                                });
+                                google.maps.event.addListener(marker, "click", function (e) {
+                                    infowindow = new google.maps.InfoWindow({
+                                        content: 'แผนที่บ้าน' + $('#titleId').val() + '' + $('#s_fname').val() + ' ' + $('#s_lname').val() + ' ตำแหน่ง' + e.latLng,
+                                        position: e.latLng
+                                    });
+                                    infowindow.open(map, this);
+                                });
+
+
+                            }
+
+                            function handleLocationError(browserHasGeolocation, infoWindow, pos) {
+
+                                infoWindow.setPosition(pos);
+
+                                infoWindow.setContent(browserHasGeolocation ?
+
+                                    'Error: The Geolocation service failed.' :
+
+                                    'Error: Your browser doesn\'t support geolocation.');
+
+                                infoWindow.open(map);
+
+                            }
+                            function geocodeAddress(geocoder, resultsMap) {
+                                var address = document.getElementById('address').value;
+                                geocoder.geocode({ 'address': address }, function (results, status) {
+                                    if (status === 'OK') {
+                                        resultsMap.setCenter(results[0].geometry.location);
+                                        var marker = new google.maps.Marker({
+                                            map: resultsMap,
+                                            position: results[0].geometry.location,
+                                            draggable: true
+                                        });
+                                        google.maps.event.addListener(marker, 'dragend', function (mapsMouseEvent) {
+                                            var Lats = marker.getPosition().lat();
+                                            var Longs = marker.getPosition().lng();
+
+                                            $('#Lat').val(Lats);
+                                            $('#Long').val(Longs);
+                                            infowindow = new google.maps.InfoWindow({
+                                                content: 'แผนที่บ้าน' + $('#titleId').val() + '' + $('#s_fname').val() + ' ' + $('#s_lname').val() + ' ตำแหน่ง' + mapsMouseEvent.latLng,
+                                                position: mapsMouseEvent.latLng
+                                            });
+                                            infowindow.open(resultsMap, marker);
+
+                                        });
+                                    } else {
+                                        alert('Geocode was not successful for the following reason: ' + status);
+                                    }
+                                });
+                            }</script>
+                        <style>
+                            #floating-panel {
+                                position: absolute;
+                                top: 500px;
+                                left: 20%;
+                                z-index: 5;
+                                background-color: #fff;
+                                padding: 5px;
+                                border: 1px solid #999;
+                                text-align: center;
+                                font-family: 'Sarabun','sans-serif';
+                                line-height: 30px;
+                                padding-left: 10px;
+                            }
+                        </style>
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 4 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">5.รูปภาพ</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <div class="custom-file">
+                                    <label asp-for="ProfilePhoto1" class="control-label"></label>
+                                    <div class="custom-file">
+                                        <input name="postedFiles1" asp-for="ProfilePhoto1" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt1').src = window.URL.createObjectURL(this.files[0])" />
+                                        <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                                    </div>
+                                    <span asp-validation-for="ProfilePhoto1" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="ProfilePhoto2" class="control-label"></label>
+                            <div class="custom-file">
+                                <input name="postedFiles2" asp-for="ProfilePhoto2" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt2').src = window.URL.createObjectURL(this.files[0])" />
+                                <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                            </div>
+                            <span asp-validation-for="ProfilePhoto2" class="text-danger"></span>
+
+                            <!-- /.form-group -->
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="ProfilePhoto3" class="control-label"></label>
+                            <div class="custom-file">
+                                <input name="postedFiles3" asp-for="ProfilePhoto3" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt3').src = window.URL.createObjectURL(this.files[0])" />
+                                <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                            </div>
+                            <span asp-validation-for="ProfilePhoto3" class="text-danger"></span>
+
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="col-sm-12">
+                        @try
+                        {
+                            img1 = Model.PhotoUrl1;
+                        }
+                        catch
+                        {
+                            img1 = "no.png";
+                        }
+                        @try
+                        {
+                            img2 = Model.PhotoUrl2;
+                        }
+                        catch
+                        {
+                            img2 = "no.png";
+                        }
+                        @try
+                        {
+                            img3 = Model.PhotoUrl3;
+                        }
+                        catch
+                        {
+                            img3 = "no.png";
+                        }
+
+                        <img id="pvpt1" src="@("~/Uploads/visit/" + uurlstu +"/" + img1)" asp-append-version="true" class="responsive" alt="Logo Image" width="800"
+                             height="600" style="border:1px;margin-top:20px;" />
+                    </div>
+                    <div class="col-sm-12">
+                        <img id="pvpt2" src="@("~/Uploads/visit/"+ uurlstu +"/" +img2)" asp-append-version="true" class="responsive" alt="Logo Image" width="800"
+                             height="600" style="border:1px;margin-top:20px;" />
+                    </div>
+                    <div class="col-sm-12">
+                        <img id="pvpt3" src="@("~/Uploads/visit/"+ uurlstu +"/" +img3)" asp-append-version="true" class="responsive" alt="Logo Image" width="800"
+                             height="600" style="border:1px;margin-top:20px;" />
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 5 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="visitlist" asp-controller="Visit" class="btn btn-default float-right">Cancel</button>
+        </div>
+        <!-- /.content -->
+    </form>
+    <style>
+        .responsive {
+            width: 100%;
+            height: auto;
+        }
+    </style>
+    <style>
+        /* The container */
+        .container {
+            display: block;
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+            /* Hide the browser's default checkbox */
+            .container input {
+                position: absolute;
+                opacity: 0;
+                cursor: pointer;
+                height: 0;
+                width: 0;
+            }
+
+        /* Create a custom checkbox */
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 25px;
+            width: 25px;
+            background-color: #eee;
+        }
+
+        /* On mouse-over, add a grey background color */
+        .container:hover input ~ .checkmark {
+            background-color: #ccc;
+        }
+
+        /* When the checkbox is checked, add a blue background */
+        .container input:checked ~ .checkmark {
+            background-color: #2196F3;
+        }
+
+        /* Create the checkmark/indicator (hidden when not checked) */
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        /* Show the checkmark when checked */
+        .container input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        /* Style the checkmark/indicator */
+        .container .checkmark:after {
+            left: 9px;
+            top: 5px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 3px 3px 0;
+            -webkit-transform: rotate(45deg);
+            -ms-transform: rotate(45deg);
+            transform: rotate(45deg);
+        }
+    </style>
+</body>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        <script>$(function () {
+
+                $('.select2').select2()
+
+
+                $('.select2bs4').select2({
+                    theme: 'bootstrap4'
+                })
+            })</script>
+
+    }
+
+    <link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+    <script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+
+    <script type="text/javascript">$(function () {
+            var d = new Date();
+            var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+
+
+            // กรณีต้องการใส่ปฏิทินลงไปมากกว่า 1 อันต่อหน้า ก็ให้มาเพิ่ม Code ที่บรรทัดด้านล่างด้วยครับ (1 ชุด = 1 ปฏิทิน)
+
+            $("#birthday").datepicker({
+                dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+                dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+                monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+                monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+            });
+
+            $("#datepicker-th-2").datepicker({
+                changeMonth: true, changeYear: true, dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+                dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+                monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+                monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+            });
+
+            $("#datepicker-en").datepicker({ dateFormat: 'dd/mm/yy' });
+
+            $("#inline").datepicker({ dateFormat: 'dd/mm/yy', inline: true });
+        });
+
+
+
+
+
+        $('input[name=sparetime]').click(function () {
+            if (this.id == "rdsparetime5" || this.id == "rdsparetime1" || this.id == "rdsparetime8") {
+                $("#txtsparetime").removeAttr('readonly');
+            } else {
+                $("#txtsparetime").attr('readonly', 'readonly');
+            }
+        });
+
+        $('input[name=talent]').click(function () {
+            if (this.id == "rdtalent7") {
+                $("#txttalent").removeAttr('readonly');
+            } else {
+                $("#txttalent").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=capital]').click(function () {
+            if (this.id == "rdcapital1") {
+                $("#txtcapital").removeAttr('readonly');
+                $("#txtcapitalprice").removeAttr('readonly');
+            } else {
+                $("#txtcapital").attr('readonly', 'readonly');
+                $("#txtcapitalprice").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=support]').click(function () {
+            if (this.id == "rdsupport2") {
+                $("#txtsupport").removeAttr('readonly');
+            } else {
+                $("#txtsupport").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=nurture]').click(function () {
+            if (this.id == "rdnurture7") {
+                $("#nurturetetxt").removeAttr('readonly');
+            } else {
+                $("#nurturetetxt").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=intimate]').click(function () {
+            if (this.id == "rdintimate8") {
+                $("#rdintimatetxt").removeAttr('readonly');
+            } else {
+                $("#rdintimatetxt").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=travelstyle]').click(function () {
+            if (this.id == "rdtypetravel8") {
+                $("#rdtypetraveltxt").removeAttr('readonly');
+            } else {
+                $("#rdtypetraveltxt").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=parentalstatus]').click(function () {
+            if (this.id == "radioSuccess7") {
+                $("#exampleInputEmail1").removeAttr('readonly');
+            } else {
+                $("#exampleInputEmail1").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=live]').click(function () {
+            if (this.id == "rr8") {
+                $("#rr1txt").removeAttr('readonly');
+            } else {
+                $("#rr1txt").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=parentoccupation]').click(function () {
+            if (this.id == "rd_7") {
+                $("#parentoccupationtext").removeAttr('readonly');
+            } else {
+                $("#parentoccupationtext").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=housestyle]').click(function () {
+            if (this.id == "rrrr8") {
+                $("#housestyletxt").removeAttr('readonly');
+            } else {
+                $("#housestyletxt").attr('readonly', 'readonly');
+            }
+        });
+        $('input[name=cb2]').click(function () {
+            if ($(this).is(':checked')) {
+                $("#txtcb2").removeAttr('readonly');
+            } else {
+                $("#txtcb2").attr('readonly', 'readonly');
+            }
+        });
+
+
+        $('input[name=parentcheck]').click(function () {
+            if ($(this).is(':checked')) {
+                $('#show1').hide();
+                $('#show2').hide();
+                $('#show3').hide();
+            } else {
+                $('#show1').show();
+                $('#show2').show();
+                $('#show3').show();
+            }
+        });
+        $('input[name=parentcheck1]').click(function () {
+            if ($(this).is(':checked')) {
+                $('#parentname').val($('#fathername').val());
+                $('#parentidcard').val($('#fatheridcard').val());
+                $('#parentqualification').val($('#fatherqualification').val());
+                $('#parentrelationship').val("พ่อ");
+            }
+        });
+        $('input[name=parentcheck2]').click(function () {
+            if ($(this).is(':checked')) {
+                $('#parentname').val($('#mothername').val());
+                $('#parentidcard').val($('#motheridcard').val());
+                $('#parentqualification').val($('#motherqualification').val());
+                $('#parentrelationship').val("แม่");
+            }
+        });
+
+        //อำเภอ
+        $(function () {
+            $("#s_province").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetDistricts?proId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_prefecture").empty();
+                        $("#s_prefecture").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        //ตำบล
+        $(function () {
+            $("#s_prefecture").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetSubdistricts?disId=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#s_district").empty();
+                        $("#s_district").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });
+        //รหัสไปรษณีย์
+        $(function () {
+            $("#s_district").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/selectSBU",  //remember change the controller to your owns.
+                    data: "id=" + $(this).val(),
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $('#s_zipcode').val(data[0].zip_code);
+                        }
+                        else {
+                            $('#s_zipcode').val('');
+                        }
+                    }
+                });
+            });
+        });</script>
+    <script>// BS-Stepper Init
+        document.addEventListener('DOMContentLoaded', function () {
+            window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+        })
+        // DropzoneJS Demo Code Start
+        Dropzone.autoDiscover = false
+
+        // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+        var previewNode = document.querySelector("#template")
+        previewNode.id = ""
+        var previewTemplate = previewNode.parentNode.innerHTML
+        previewNode.parentNode.removeChild(previewNode)
+
+        var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+            url: "/target-url", // Set the url
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 20,
+            previewTemplate: previewTemplate,
+            autoQueue: false, // Make sure the files aren't queued until manually added
+            previewsContainer: "#previews", // Define the container to display the previews
+            clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+        })
+
+        myDropzone.on("addedfile", function (file) {
+            // Hookup the start button
+            file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+        })
+
+        // Update the total progress bar
+        myDropzone.on("totaluploadprogress", function (progress) {
+            document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+        })
+
+        myDropzone.on("sending", function (file) {
+            // Show the total progress bar when upload starts
+            document.querySelector("#total-progress").style.opacity = "1"
+            // And disable the start button
+            file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+        })
+
+        // Hide the total progress bar when nothing's uploading anymore
+        myDropzone.on("queuecomplete", function (progress) {
+            document.querySelector("#total-progress").style.opacity = "0"
+        })
+
+        // Setup the buttons for all transfers
+        // The "add files" button doesn't need to be setup because the config
+        // `clickable` has already been specified.
+        document.querySelector("#actions .start").onclick = function () {
+            myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+        }
+        document.querySelector("#actions .cancel").onclick = function () {
+            myDropzone.removeAllFiles(true)
+        }
+        // DropzoneJS Demo Code End</script>
+}
+<script type="text/javascript">$(".custom-file-input").on("change", function () {
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+    });</script>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBM1S1d2gYDNXVOxKAdK3gdLnX_d-_0T0s&callback=myMap"></script>
+

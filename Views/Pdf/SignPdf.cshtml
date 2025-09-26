@@ -1,0 +1,31 @@
+﻿@{
+    ViewBag.Title = "Sign PDF";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using Syncfusion.EJ2
+
+    <div class="control-section">
+        @Html.Partial("_SwitchPartial")
+        <ejs-pdfviewer id="pdfviewer"
+                       documentPath="https://cdn.syncfusion.com/content/pdf/handwritten-signature.pdf"
+                       resourceUrl="https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib"
+                       documentLoad="documentloaded"
+                       change="change"
+                       style="height:641px;">
+        </ejs-pdfviewer>
+    </div>
+
+
+
+
+<script type="text/javascript">var isInitialLoading = true;
+    window.onload = function () {
+    }
+    function documentloaded(args) {
+        var pdfViewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (isInitialLoading) {
+            pdfViewer.annotation.setAnnotationMode('HandWrittenSignature');
+            isInitialLoading = false;
+        }
+    }</script>

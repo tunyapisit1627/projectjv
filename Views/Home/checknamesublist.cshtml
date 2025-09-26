@@ -1,0 +1,177 @@
+﻿@model IEnumerable<student>
+@{
+    ViewData["Title"] = "เช็คชื่อนักเรียนรายคาบทั้งหมด";
+    int a = 1;
+   
+    IList<checkname> checknameItems1 = ViewBag.dataHead;
+    var datasql = checknameItems1.GroupBy(x => x.checkdate).Select(x => new { checkdate = x.Key, Count = x.Count() > 1 }).ToList();
+}
+<section class="content">
+    <div class="card">
+        <!-- /.row -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">สรุปการเช็คชื่อ เข้าแถว สายชั้น: @ViewBag.s_floor/@ViewBag.room_id </h3>
+
+                        <div class="card-tools">
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive p-0" style="height: 800px;">
+                        <table class="table table-head-fixed text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>รหัส</th>
+                                    <th>ชื่อ</th>
+                                    <th>สกุล</th>
+
+
+                                    @foreach (var item in datasql)
+                                    {
+                                        if (item.checkdate != null)
+                                        {
+                                            <th height="100" valign="bottom"><span class="textAlignVer">@item.checkdate</span></th>
+                                        }
+                                    }
+                                    <th>จำนวนคาบ</th>
+                                    <th>มา</th>
+                                    <th>ขาด</th>
+                                    <th>ลา</th>
+                                    <th>สาย</th>
+                                    <th>หนี</th>
+                                    <th>กิจกรรม</th>
+                                    <th>ติดโควิด</th>
+                                    <th>รวมเวลา</th>
+                                    <th>Progress</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                    {
+                                        var b = 0; var c = 0; var d = 0; var total = 0; decimal sum = 0; var c3 = 0; var c4 = 0; var c5 = 0; var c6 = 0; var c7 = 0;
+                                    <tr>
+                                        <td>@a</td>
+                                        <td>@item.s_code</td>
+                                        <td>@item.s_fname</td>
+                                        <td>@item.s_lname</td>
+                                        @foreach (var item1 in datasql)
+                                        {
+                                            var sqlcheck = checknameItems1.Where(x => x.checkdate == item1.checkdate && x.s_code == item.s_code).SingleOrDefault();
+                                            if (sqlcheck != null)
+                                            {
+                                                if (sqlcheck.c1 == "1")
+                                                {
+                                                    b += 1;
+                                                    <td>มา</td>
+                                                }
+                                                else if (sqlcheck.c1 == "2")
+                                                {
+                                                    c += 1;
+                                                    <td>ขาด</td>
+                                                }
+                                                else if (sqlcheck.c1 == "3")
+                                                {
+                                                    c3 += 1;
+                                                    <td>ลา</td>
+                                                }
+                                                else if (sqlcheck.c1 == "4")
+                                                {
+                                                    c4 += 1;
+                                                    <td>มาสาย</td>
+                                                }
+                                                else if (sqlcheck.c1 == "5")
+                                                {
+                                                    c5 += 1;
+                                                    <td>หนี</td>
+                                                }
+                                                else if (sqlcheck.c1 == "6")
+                                                {
+                                                    c6 += 1;
+                                                    <td>กิจกรรม</td>
+                                                }
+                                                else if (sqlcheck.c1 == "7")
+                                                {
+                                                    c7 += 1;
+                                                    <td>ติดโควิด</td>
+                                                }
+                                                total += 1;
+                                                d = total - (c+c5);
+                                                sum = (Convert.ToDecimal(b) * 100) / total;
+
+
+                                            }
+                                        }
+
+
+                                        <td align="center">@total</td>
+                                        <td align="center">@b</td>
+                                        <td align="center">@c</td>
+                                        <td align="center">@c3</td>
+                                        <td align="center">@c4</td>
+                                        <td align="center">@c5</td>
+                                        <td align="center">@c6</td>
+                                        <td align="center">@c7</td>
+                                        <td align="center">@d</td>
+
+
+                                        @if (sum < 80)
+                                        {
+                                            <td>
+                                                <div class="progress progress-xs">
+                                                    <div class="progress-bar progress-bar-danger" style="width: @sum%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-danger">@sum.ToString("#0.00")%</span></td>
+
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                <div class="progress progress-xs progress-striped active">
+                                                    <div class="progress-bar bg-success" style="width: @sum%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-success">@sum.ToString("#0.00")%</span></td>
+                                        }
+
+                                    </tr>
+                                    a += 1;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        <!-- /.row -->
+    </div>
+</section>
+<style type="text/css">
+    .textAlignVer {
+        display: block;
+        filter: flipv fliph;
+        -webkit-transform: rotate(-90deg);
+        -moz-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+        position: relative;
+        width: 20px;
+        white-space: nowrap;
+        font-size: 8px;
+        margin-bottom: 10px;
+    }
+</style>

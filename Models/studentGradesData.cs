@@ -1,0 +1,35 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace projectjv.Models
+{
+    public class studentGradesData
+    {
+        public int EvaluationID { get; set; }
+        public string StudentID { get; set; }
+        public int GroupID { get; set; }
+        public string? s_year { get; set; } // อ้างอิงปีการศึกษา
+        public int? term { get; set; }     // อ้างอิงเทอม
+
+        // คะแนนประเมินคุณลักษณะอันพึงประสงค์ 8 ข้อ
+        // 1 = ต้องปรับปรุง, 2 = ดี, 3 = ดีเยี่ยม (ตามหลักสูตร)
+        public int Attr1_รักชาติ { get; set; }
+        public int Attr2_ซื่อสัตย์ { get; set; }
+        public int Attr3_มีวินัย { get; set; }
+        public int Attr4_ใฝ่เรียนรู้ { get; set; }
+        public int Attr5_อยู่อย่างพอเพียง { get; set; }
+        public int Attr6_มุ่งมั่นทำงาน { get; set; }
+        public int Attr7_รักความเป็นไทย { get; set; }
+        public int Attr8_มีจิตสาธารณะ { get; set; }
+
+        // ผลสรุป (ฐานนิยม): 0, 1, 2, หรือ 3
+        public string? FinalAttributeGrade { get; set; } // เก็บผลสรุป 3, 2, 1, 0 (ตามฐานนิยม)
+
+        [ForeignKey("StudentID")]
+        public student Student { get; set; }
+        public Group Group { get; set; }
+    }
+}

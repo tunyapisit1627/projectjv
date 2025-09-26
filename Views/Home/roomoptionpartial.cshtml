@@ -1,0 +1,12 @@
+﻿<option value="">--เลือกห้อง--</option>
+@if (ViewBag.room != null)
+{
+
+    foreach (var item in ViewBag.room)
+    {
+
+        <option value="@item.Value">@item.Text </option>
+
+    }
+
+}

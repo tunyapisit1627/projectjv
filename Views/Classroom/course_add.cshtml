@@ -1,0 +1,401 @@
+﻿@model projectjv.Models.course
+
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลวิชา";
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+       
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="card card-info">
+                <div class="card-header">
+                    <h2 class="card-title">เพิ่มข้อมูลรายวิชา</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Main content -->
+                    <section class="content">
+                        <div class="container-fluid">
+                            <!-- SELECT2 EXAMPLE -->
+                            <div class="card card-default">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label asp-for="c_code" class="col-sm-2 col-form-label"></label>
+                                        <div class="col-sm-10">
+                                            <input asp-for="c_code" id="c_code" onchange="show1(this);" class="form-control" />
+                                            <span asp-validation-for="c_code" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="c_name" class="col-sm-2 col-form-label"></label>
+                                        <div class="col-sm-10">
+                                            <input asp-for="c_name" id="c_name" class="form-control" />
+                                            <span asp-validation-for="c_name" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">ประเภทวิชา</label>
+                                        <div class="col-sm-10">
+                                            <select asp-for="c_type" class="form-control select2" id="c_type">
+                                                <option selected disabled>ประเภทคาบ</option>
+                                                <option value="1">วิชาพื้นฐาน</option>
+                                                <option value="2">วิชาเพิ่มเติม</option>
+                                                <option value="3">ลดเพิ่ม</option>
+                                                <option value="4">ชุมนุม</option>
+                                                <option value="5">กิจกรรม</option>
+                                            </select>
+                                            <span asp-validation-for="c_type" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">กลุ่มสาระ</label>
+                                        <div class="col-sm-10">
+                                            <select id="inputcategoryId" asp-for="categoryId" asp-items="@(new SelectList(ViewBag.data2,"categoryId","categoryName"))" class="form-control select2">
+                                                <option>กรุณาเลือกฝ่าย/กลุ่มสาระ</option>
+                                            </select>
+                                            <span asp-validation-for="categoryId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">ประเภทรายภาค/รายปี</label>
+                                        <div class="col-sm-10">
+                                            <select asp-for="c_list" class="form-control select2" id="c_list">
+                                                <option selected disabled>ประเภท</option>
+                                                <option value="1">รายภาค</option>
+                                                <option value="2">รายปี</option>
+                                            </select>
+                                            <span asp-validation-for="c_list" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="credit" class="col-sm-2 col-form-label"></label>
+                                        <div class="col-sm-10">
+                                            <input asp-for="credit" id="credit" class="form-control" />
+                                            <span asp-validation-for="credit" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-lg">
+                                            เพิ่มหน่วยการเรียนรู้
+                                        </button>
+                                        <div class="col-12 table-responsive">
+                                            <table class="table table-striped" id="tb1">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ลำดับ</th>
+                                                        <th>ชื่อหน่วย</th>
+                                                        <th>ประเภท</th>
+                                                        <th>คะแนน</th>
+                                                        <th>หมายเหตุ</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tbtbody">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- /.col -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- /.content -->
+                    <!-- /.card-body -->
+                    <div class="card-footer">
+                        <button type="submit" id="btsave" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+                        <button asp-action="course_list" asp-controller="Classroom" class="btn btn-default float-right">Cancel</button>
+                    </div>
+                    <!-- /.card-footer -->
+                </div>
+            </div>
+    </div>
+    <div class="modal fade" id="modal-lg">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">รายการหน่วยการเรียนรู้</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="inputName">ชื่อหน่วย</label>
+                            <input type="text" id="inputName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEstimatedBudget">ประเภทคะแนน</label>
+                            <div class="col-sm-10">
+                                <select class="form-control select2" id="cc_type">
+                                    <option selected disabled>ประเภทคะแนน</option>
+                                    <option value="1">หน่วย</option>
+                                    <option value="2">สอบ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEstimatedBudget">คะแนน</label>
+                            <input type="number" id="inputunit" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="inpuremart">หมายเหตุ</label>
+                            <input type="text" id="inpuremart" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" id="savedata" class="btn btn-primary">Save changes</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+</body>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        <script>$(function () {
+  
+                //Initialize Select2 Elements/
+                $('.select2').select2()
+
+                //Initialize Select2 Elements/
+                $('.select2bs4').select2({
+                    theme: 'bootstrap4'
+                })
+    var data = [];
+    var table = document.getElementById('tb1');
+    $("#savedata").click(function () {
+
+
+
+        var name = $('#inputName').val();
+        var remart = $('#inpuremart').val();
+        var unit = $('#inputunit').val();
+       
+        var cc_type = $('#cc_type').val();
+        if (name == null || name == "") {
+            Swal.fire(
+                'การเช็คชื่อหน่วยการเรียนรู้?',
+                'กรุณาใส่ข้อมูลชื่อหน่วยการเรียนรู้ก่อน',
+                'question'
+            )
+
+            document.getElementById("inputName").focus({ focusVisible: true });
+            return;
+        }
+        if (cc_type == null || cc_type == "") {
+            Swal.fire(
+                'การเช็คข้อมูล?',
+                'กรุณาใส่ข้อมูลประเภทก่อน',
+                'question'
+            )
+
+            document.getElementById("c_type").focus({ focusVisible: true });
+            return;
+        }
+        if (inputunit == null || inputunit == "") {
+            Swal.fire(
+                'การเช็คข้อมูล?',
+                'กรุณาใส่ข้อมูลคะแนนก่อน',
+                'question'
+            )
+
+            document.getElementById("inputunit").focus({ focusVisible: true });
+            return;
+        }
+        //  var totol = (price * unit);
+          let id = data.length + 1;
+        var sum = 0;
+           data.push({ name: name, cc_type: cc_type, unit: unit, remart: remart, id: id });
+
+           gendatatotable();
+        $('#inputName').val('');
+        $('#inpuremart').val('');
+        $('#inputunit').val('');
+
+    });
+    $("#btsave").click(function () {
+        var data = {};
+        var data1 = {};
+        var tableData = [];
+        var tableData1 = [];
+        var c_code = $('#c_code').val();
+        var name = $('#c_name').val();
+        var c_list = $('#c_list').val();
+        var c_type = $('#c_type').val();
+        var credit = $('#credit').val();
+        var categoryId = $('#inputcategoryId').val();
+        
+        if (c_code == null||c_code=="") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาใส่รหัสวิชาก่อน',
+                'question'
+            )
+            $("#c_code").focus();
+           // document.getElementById("c_code").focus();
+            return;
+            
+        }
+        if (name == null || name == "") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาใส่ข้อมูลชื่อวิชาก่อน',
+                'question'
+            )
+            document.getElementById("c_name").focus();
+            return;
+        } 
+        if (c_type == null || c_type == "") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาเลือกประเภทวิชาก่อน',
+                'question'
+            )
+            document.getElementById("c_type").focus();
+            return;
+        }
+        if (categoryId == null || categoryId == "") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาเลือกกลุ่มสาระการเรียนรู้ก่อน',
+                'question'
+            )
+            document.getElementById("categoryId").focus();
+            return;
+        }
+        if (c_list == null || c_list == "") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาเลือกประเภทก่อน',
+                'question'
+            )
+            document.getElementById("c_list").focus();
+            return;
+        }
+        if (credit == null || credit == "") {
+            Swal.fire(
+                'เช็คการกรอกข้อมูล?',
+                'กรุณาใส่จำนวนหน่ยกิตก่อน',
+                'question'
+            )
+            document.getElementById("credit").focus();
+            return;
+        }
+        var rowData1 = {};
+        rowData1.c_code = c_code;
+        rowData1.c_name = name;
+        rowData1.c_type = c_type;
+        rowData1.c_list = c_list;
+        rowData1.credit = credit;
+        rowData1.categoryId = categoryId;
+        rowData1.status = "1";
+        tableData1.push(rowData1);
+
+        $('#tb1 tbody tr').each(function () {
+            var rowData = {};
+            var row = $(this);
+
+            // alert(row.find("TD").eq(1).html());
+            rowData.no = Number(row.find("TD").eq(0).html());
+            rowData.name = row.find("TD").eq(1).html();
+            rowData.d_type = row.find("TD").eq(2).html();
+            rowData.score = row.find("TD").eq(3).html();
+            rowData.note = row.find("TD").eq(4).html();
+            rowData.status = "1";
+            //rowData.lastupdate = Date.now();
+
+            tableData.push(rowData);
+        });
+
+        data = tableData;
+        data1 = tableData1;
+        var model = { "courses": data1, "dcourses": data };
+        $.ajax({
+            url: '/Classroom/course_add',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(model),
+            success: function (r) {
+                if (r == "1") {
+                    Swal.fire({
+                        title: "ข้อมูลกิจกรรม!",
+                        text: "บันทึกข้อมูลเรียบร้อย!",
+                        icon: "success"
+                    })
+                    location.href = "/Classroom/course_list";
+                }
+                else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "เกิดข้อผิดพลาด" + r,
+                        footer: '<a href="#">Why do I have this issue?</a>'
+                    });
+                }
+            },
+            error: function (r) {
+                alert(r.responseText);
+            }
+        });
+
+    });
+
+    function gendatatotable() {
+        var object = "";
+        var sum1 = 0;
+        var sum2 = 0;
+        var sum3 = 0;
+        // restartTable();
+        for (var i = 0; i < data.length; i++) {
+            var sno = i+1 ;
+            object += '<tr>';
+            object += "<td >" + sno + "</td>";
+            object += "<td>" + data[i].name + "</td>";
+            object += "<td>" + data[i].cc_type + "</td>";
+            object += "<td>" + data[i].unit + "</td>";
+            object += "<td>" + data[i].remart + "</td>";
+            object += "<td><input type='button' class='btn btn-block btn-danger' value='Delete Row' onclick='SomeDeleteRowFunction(" + data[i].id + ")'/></td>";
+            object += "</tr>";
+            // $('#tbtbody').append(object);
+            $("#tbtbody").empty().html(object);
+
+        }
+    }
+    window.SomeDeleteRowFunction = function SomeDeleteRowFunction(o) {
+        // alert(o);
+        var b = data.filter((a, i) => {
+            if (o == a.id) {
+                data.splice(i, 1);
+            }
+
+        })
+        //alert(b);
+        gendatatotable();
+    }
+});
+            function show1(input) {
+                //  alert("test");
+                //Send the JSON array to Controller using AJAX.
+                $.ajax({
+                    type: "POST",
+                    url: "/Classroom/sendatacouse?c_code=" + $("#c_code").val(),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        if (response.success) {
+                            $("#c_code").val("").focus();
+                            alert(response.responseText);
+                        }
+                    }
+                });
+            }
+           
+          
+    </script>
+    }
+}

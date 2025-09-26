@@ -1,0 +1,135 @@
+@using Microsoft.AspNetCore.Html
+@model projectjv.Models.AttributeEvaluationViewModel
+
+<h1>กรอกคะแนนคุณลักษณะอันพึงประสงค์กลุ่ม: @Model.GroupName</h1>
+
+<p class="text-info">กรอกคะแนน 0, 1, 2, หรือ 3 สำหรับแต่ละคุณลักษณะ</p>
+
+<div class="form-check mb-3">
+    <input type="checkbox" class="form-check-input" id="passAllCheckbox">
+    <label class="form-check-label" for="passAllCheckbox">
+        ติ๊กที่นี่เพื่อให้คะแนนผ่านทั้งหมด (3 คะแนน) สำหรับทุกคุณลักษณะ
+    </label>
+</div>
+
+<input type="hidden" id="groupId" value="@Model.GroupID" />
+
+<table class="table table-bordered table-striped" id="evaluationTable">
+    <thead>
+        <tr>
+            <th rowspan="2">รหัสนักเรียน</th>
+            <th rowspan="2">ชื่อ-นามสกุล</th>
+            <th colspan="8" class="text-center bg-light">คะแนนคุณลักษณะอันพึงประสงค์ (เต็ม 3)</th>
+        </tr>
+        <tr>
+            <th>รักชาติ</th>
+            <th>ซื่อสัตย์</th>
+            <th>มีวินัย</th>
+            <th>ใฝ่เรียนรู้</th>
+            <th>พอเพียง</th>
+            <th>มุ่งมั่น</th>
+            <th>รักไทย</th>
+            <th>จิตสาธารณะ</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model.Students)
+        {
+            <tr>
+                <td>@student.StudentID</td>
+                <td>@student.StudentName</td>
+
+                @RenderScoreInput(student.StudentID, "Attr1_รักชาติ", student.Attr1_รักชาติ)
+                @RenderScoreInput(student.StudentID, "Attr2_ซื่อสัตย์", student.Attr2_ซื่อสัตย์)
+                @RenderScoreInput(student.StudentID, "Attr3_มีวินัย", student.Attr3_มีวินัย)
+                @RenderScoreInput(student.StudentID, "Attr4_ใฝ่เรียนรู้", student.Attr4_ใฝ่เรียนรู้)
+                @RenderScoreInput(student.StudentID, "Attr5_อยู่อย่างพอเพียง", student.Attr5_อยู่อย่างพอเพียง)
+                @RenderScoreInput(student.StudentID, "Attr6_มุ่งมั่นทำงาน", student.Attr6_มุ่งมั่นทำงาน)
+                @RenderScoreInput(student.StudentID, "Attr7_รักความเป็นไทย", student.Attr7_รักความเป็นไทย)
+                @RenderScoreInput(student.StudentID, "Attr8_มีจิตสาธารณะ", student.Attr8_มีจิตสาธารณะ)
+            </tr>
+        }
+    </tbody>
+</table>
+
+@functions {
+    // ใช้ฟังก์ชัน C# ที่คืนค่าเป็น Microsoft.AspNetCore.Html.IHtmlContent
+    // เพื่อให้สามารถแสดงผลเป็น HTML ได้อย่างปลอดภัย
+    public IHtmlContent RenderScoreInput(string studentId, string attributeName, int scoreValue)
+    {
+        // ใช้ TagBuilder หรือ String interpolation เพื่อสร้าง HTML
+        // ในที่นี้ เราใช้ String interpolation เพื่อความง่ายในการอ่าน
+        string html = $@"
+            <td>
+                <input type='number' 
+                       class='form-control score-input'
+                       min='0' max='3'
+                       data-studentid='{studentId}' 
+                       data-attribute='{attributeName}' 
+                       value='{scoreValue}' />
+            </td>";
+
+        // ใช้ HtmlString เพื่อบอก Razor ว่านี่คือ HTML ที่ปลอดภัยแล้ว
+        return new HtmlString(html);
+    }
+}
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // --- 1. Pass All Checkbox (ตั้งค่าเป็น 3) ---
+            $('#passAllCheckbox').on('change', function () {
+                if ($(this).is(':checked')) {
+                    // ตั้งค่าทุกช่องคะแนนเป็น 3
+                    $('.score-input').val(3);
+
+                    // กระตุ้น Event change สำหรับทุกคอลัมน์เพื่อบันทึกข้อมูลทันที
+                    $('.score-input').each(function () {
+                        $(this).trigger('change');
+                    });
+                } else {
+                    // หากยกเลิกการติ๊ก อาจจะต้องเคลียร์หรือตั้งค่าเริ่มต้นใหม่
+                    // หรือปล่อยให้ผู้ใช้แก้ไขเอง
+                }
+            });
+
+            // --- 2. Event listener สำหรับการเปลี่ยนค่าคะแนน (Auto-Save) ---
+            $('.score-input').on('change', function () {
+                var inputElement = $(this);
+                var studentId = inputElement.data('studentid');
+                var attributeName = inputElement.data('attribute'); // ชื่อคุณลักษณะ (Attr1_รักชาติ)
+                var score = inputElement.val();
+                var groupId = $('#groupId').val();
+
+                // ตรวจสอบค่าคะแนน (ถ้ามี)
+                if (score < 0 || score > 3 || score === "") {
+                    // ถ้าค่าไม่ถูกต้อง ให้แจ้งเตือนและไม่ต้องบันทึก
+                    console.error("ค่าคะแนนต้องอยู่ระหว่าง 0 ถึง 3");
+                    return;
+                }
+
+                // ส่ง AJAX เพื่อบันทึกคะแนนเดียว
+                $.ajax({
+                    url: '@Url.Action("SaveAttributeScore", "Classroom")', // เปลี่ยนชื่อ Action
+                    type: 'POST',
+                    data: {
+                        studentId: studentId,
+                        groupId: groupId,
+                        attributeName: attributeName, // ส่งชื่อคุณลักษณะ
+                        score: score // ส่งคะแนน
+                    },
+                    success: function (response) {
+                        // Feedback ให้ผู้ใช้เห็น
+                        inputElement.removeClass('is-invalid').addClass('is-valid');
+                        setTimeout(() => inputElement.removeClass('is-valid'), 1000); // เอาสีเขียวออก
+                        console.log('บันทึกข้อมูลสำเร็จ:', attributeName, 'ของ', studentId);
+                    },
+                    error: function (error) {
+                        inputElement.removeClass('is-valid').addClass('is-invalid');
+                        console.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล', error);
+                    }
+                });
+            });
+        });
+    </script>
+}

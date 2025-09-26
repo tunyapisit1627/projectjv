@@ -1,0 +1,56 @@
+﻿@model SubActivity
+
+<h2>แก้ไขกิจกรรมย่อย</h2>
+
+<form asp-action="frmEditSubActivity" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="MainActivityId" />
+    <input type="hidden" asp-for="cdate" />
+    <input type="hidden" asp-for="status" />
+    <div class="mb-3">
+        <label>ชื่อกิจกรรมย่อย</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>วันเริ่มต้น</label>
+        <input asp-for="StartDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>วันสิ้นสุด</label>
+        <input asp-for="EndDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>ประเภทของเงินงบประมาณ และจำนวนเงิน</label>
+        @foreach (var budgetType in Enum.GetValues(typeof(BudgetType)))
+        {
+            var isChecked = Model.BudgetTypes.Any(bt => bt.BudgetType == (BudgetType)budgetType);
+            var amount = Model.BudgetTypes.FirstOrDefault(bt => bt.BudgetType == (BudgetType)budgetType)?.Amount ?? 0;
+            <div class="input-group mb-2">
+                <div class="input-group-prepend">
+                    <div class="input-group-text">
+                        <input type="checkbox" name="BudgetTypes" value="@budgetType"
+                               @(isChecked ? "checked" : "") onchange="toggleAmountInput(this)" />
+                    </div>
+                </div>
+                <input type="text" name="BudgetAmounts" class="form-control" placeholder="ระบุจำนวนเงินสำหรับ @budgetType"
+                       value="@amount.ToString("#,##0.00")" @(isChecked ? "" : "disabled") />
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">บันทึก</button>
+</form>
+
+@section Scripts
+{
+    <script>function toggleAmountInput(checkbox) {
+            let amountInput = checkbox.closest('.input-group').querySelector('input[type="text"]');
+            amountInput.disabled = !checkbox.checked;
+            if (!checkbox.checked) {
+                amountInput.value = '';
+            }
+        }</script>
+}

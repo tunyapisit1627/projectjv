@@ -1,0 +1,215 @@
+﻿@model IEnumerable<projectjv.Models.menumainregister>
+@using Microsoft.EntityFrameworkCore
+@{
+
+    IList<menusubregister> menusubItems = ViewBag.submenu;
+}
+
+<!-- Main Sidebar Container -->
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <!-- Brand Logo -->
+    <a asp-action="Index" asp-controller="Home" class="brand-link">
+        <img src="~/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+        <span class="brand-text font-weight-light">AdminJvmanager 3</span>
+    </a>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <img src="@("~/Uploads/" + Context.Session.GetString("Pic"))" asp-append-version="true" class="img-circle elevation-2" alt="User Image">
+            </div>
+            <div class="info">
+                <a href="#" class="d-block">@Context.Session.GetString("Fullname") </a>
+            </div>
+        </div>
+
+        <!-- SidebarSearch Form -->
+        <div class="form-inline">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                <!-- Add icons to the links using the .nav-icon class
+    with font-awesome or any other icon font library -->
+
+                @if (Context.Session.GetInt32("g_code") != null)
+                {
+
+                    if (Context.Session.GetInt32("g_code") == 2)
+                    {
+                        var u_code = Context.Session.GetInt32("u_code");
+                        <li class="nav-item">
+                            <a asp-action="accountEdit" asp-controller="Home" asp-route-id="@u_code" class="nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>แก้ไขข้อมูลผู้ใช้งานระบบ</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-action="checkname" asp-controller="Home" asp-route-id="0" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    เช็คชื่อนักเรียน
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-action="checkname" asp-controller="Home" asp-route-id="9" class="nav-link">
+                                <i class="nav-icon fas fa-columns"></i>
+                                <p>
+                                    เช็คชื่อโฮมรูม
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+
+                    }
+                    else if (Context.Session.GetInt32("g_code") == 5)
+                    {
+                        <li class="nav-item">
+                            <a asp-action="timeline" asp-controller="Home" asp-route-id="@Context.Session.GetString("username")" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    เช็คคะแนนพฤติกรรม
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-action="sdqAdd" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" asp-route-type="1" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    นักเรียนกรอก SDQ
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-action="sdqAdd" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" asp-route-type="2" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    ผู้ปกครองกรอก SDQ
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a asp-action="frmeq" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    นักเรียนกรอก EQ
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-action="visitadd" asp-controller="Visit" asp-route-id="@Context.Session.GetString("t_code")" asp-route-type="2" class="nav-link">
+                                <i class="nav-icon fas fa-th"></i>
+                                <p>
+                                    กรอกข้อมูลเยี่ยมบ้าน
+                                    <span class="right badge badge-danger">New</span>
+                                </p>
+                            </a>
+                        </li>
+                    }
+                    @foreach (var i in Model)
+                    {
+                        var a = menusubItems.Where(x => x.m_id == i.m_id).ToList();
+                        if (a.Count > 0)
+                        {
+                            <li class="@i.Menumain.u_class">
+                                <a href="#" class="nav-link active">
+                                    <i class="nav-icon fas fa-tachometer-alt"></i>
+                                    <p>
+                                        @i.Menumain.name
+                                        <i class="right fas fa-angle-left"></i>
+                                    </p>
+                                </a>
+
+
+
+                                <ul class="nav nav-treeview">
+                                    @foreach (var y in a)
+                                    {
+                                        @if (y.Menusub.route == null || y.Menusub.route == "")
+                                        {
+                                            <li class="@y.Menusub.l_class">
+                                                <a asp-action="@y.Menusub.m_action" asp-controller="@y.Menusub.m_controller" class="@y.Menusub.a_class">
+                                                    <i class="@y.Menusub.i_class"></i>
+                                                    <p>@y.Menusub.name</p>
+                                                </a>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            if (y.Menusub.route == "0")
+                                            {
+                                                var id = y.Menusub.route;
+                                                <li class="@y.Menusub.l_class">
+                                                    <a asp-action="@y.Menusub.m_action" asp-controller="@y.Menusub.m_controller" asp-route-Id="@id" class="@y.Menusub.a_class">
+                                                        <i class="@y.Menusub.i_class"></i>
+                                                        <p>@y.Menusub.name</p>
+                                                    </a>
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                if (y.Menusub.route == "u_code")
+                                                {
+                                                    var id = Context.Session.GetInt32(y.Menusub.route);
+                                                    <li class="@y.Menusub.l_class">
+                                                        <a asp-action="@y.Menusub.m_action" asp-controller="@y.Menusub.m_controller" asp-route-Id="@id" class="@y.Menusub.a_class">
+                                                            <i class="@y.Menusub.i_class"></i>
+                                                            <p>@y.Menusub.name</p>
+                                                        </a>
+                                                    </li>
+                                                }
+                                                else
+                                                {
+                                                    var id = Context.Session.GetString(y.Menusub.route);
+                                                    <li class="@y.Menusub.l_class">
+                                                        <a asp-action="@y.Menusub.m_action" asp-controller="@y.Menusub.m_controller" asp-route-Id="@id" class="@y.Menusub.a_class">
+                                                            <i class="@y.Menusub.i_class"></i>
+                                                            <p>@y.Menusub.name</p>
+                                                        </a>
+                                                    </li>
+                                                }
+
+                                            }
+
+                                        }
+
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    }
+
+                    <li class="nav-item">
+                        <a asp-action="Logout" asp-controller="Home" class="nav-link">
+                            <i class="fas fa-circle nav-icon"></i>
+                            <p>ออกจากระบบ</p>
+                        </a>
+                    </li>
+                }
+
+
+
+            </ul>
+        </nav>
+        <!-- /.sidebar-menu -->
+    </div>
+    <!-- /.sidebar -->
+</aside>

@@ -1,0 +1,30 @@
+﻿@model projectjv.Models.student
+
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลนักเรียนจากไฟล์ Excel";
+}
+<h4>เพิ่มข้อมูลนักเรียนจากไฟล์ Excel</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="ImportFromExcel" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="FileExcel" class="control-label"></label>
+                <div class="custom-file">
+                    <input name="formFile" asp-for="FileExcel" class="custom-file-input" id="pg" />
+                    <label class="custom-file-label" for="pg">กรุณาเลือกไฟล์ Excel</label>
+                </div>
+                <span asp-validation-for="FileExcel" class="text-danger"></span>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <input type="submit" value="Submit" class="btn btn-primary btn-block" />
+                </div>
+                <div class="form-group col-md-6">
+                    <a asp-action="Index" class="btn btn-secondary btn-block"><i class="fa fa-table"></i> Back to List</a>
+                </div>
+            </div>
+        </form>
+    </div>
+ </div>

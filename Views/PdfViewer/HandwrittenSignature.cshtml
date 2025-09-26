@@ -1,0 +1,23 @@
+﻿@using Syncfusion.EJ2
+@{
+    ViewBag.Title = "Handwritten Signature";
+   // string serviceUrl = Url.Action("Load", "PdfViewer"); // ✅ ให้ใช้ Url.Action() ชัดเจน
+}
+
+<div>
+    <div style="height:500px;width:100%;">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").Render()
+    </div>
+</div>
+
+<script>document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+            var viewerElement = document.getElementById("pdfviewer");
+            if (viewerElement && viewerElement.ej2_instances && viewerElement.ej2_instances.length > 0) {
+                var viewer = viewerElement.ej2_instances[0];
+                console.log("✅ PDF Viewer Loaded Successfully.");
+            } else {
+                console.error("❌ PDF Viewer failed to initialize.");
+            }
+        }, 7000); // ✅ รอให้โหลด 2 วินาที
+    });</script>

@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "บันทึกภาพถ่าย";
+}
+
+<body>
+    <video id="vd" width="640" height="480" autoplay> </video>
+
+    <button id="cp"> ถ่ายภาพ</button>
+    <img id="image" style="display:none;" />
+    @section scripts{
+        <script>var video = document.getElementById('vd');
+            var canvas = document.createElement('canvas');
+            var context = canvas.getContext('2d');
+            var image = document.getElementById('image');
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function (stream) {
+                    video.srcObject = stream;
+                    video.play();
+                })
+                .catch(function (err) {
+                    console.log(err);
+                });
+            document.getElementById('cp').addEventListener('click', function () {
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                var imageData = canvas.toDataURL();
+                image.src = imageData;
+                image.style.display = 'block';
+                image.width = '80';
+                image.height = '90';
+                var data = {
+                    s_code: '1234',
+                    age: 30,
+                    imageData: canvas.toDataURL()
+                };
+                fetch('/Rfid/UploadImage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                })
+                    .then(function (response) {
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        console.log(data);
+                    })
+                    .catch(function (err) {
+                        console.log(err);
+                    });
+            });</script>
+    }
+</body>

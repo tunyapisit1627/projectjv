@@ -1,0 +1,56 @@
+﻿@model MainActivity
+
+<form asp-action="frmEditMainActivity" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="status" />
+    <input type="hidden" asp-for="u_code" />
+    <input type="hidden" asp-for="s_code" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+
+        <label>เลือกโครงการ</label>
+        <select asp-for="ProjectId" class="form-control select2" asp-items="ViewBag.Projects">
+            <option value="">-- เลือกโครงการ --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>ชื่อกิจกรรมหลัก</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>เลือกผู้รับผิดชอบโครงการ</label>
+        <select asp-for="ResponsibleId" class="form-control select2" asp-items="ViewBag.Responsibles">
+            <option value="">-- เลือกผู้รับผิดชอบ --</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">บันทึก</button>
+
+    <button type="button" class="btn btn-danger" onclick="confirmDelete(@Model.Id)">ลบกิจกรรม</button>
+</form>
+
+<!-- ยืนยันการลบ -->
+<form id="deleteForm" asp-action="DeleteMainActivity" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+</form>
+
+
+@section Scripts
+{
+    <script>$(function () {
+            $('.select2').select2()
+            $("#example1").DataTable({
+                "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        });</script>
+    <script>function confirmDelete(id) {
+            if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบกิจกรรมนี้?")) {
+                document.getElementById('deleteForm').submit();
+            }
+        }</script>
+}

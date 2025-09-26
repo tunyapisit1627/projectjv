@@ -1,0 +1,239 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="card card-default">
+    <div class="card-header">
+        <h3 class="card-title">จัดกลุ่มนักเรียน</h3>
+
+        <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                <i class="fas fa-minus"></i>
+            </button>
+            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    <div class="card-body">
+        <div class="row">
+            <div class="col-6">
+                <div class="form-group">
+                    <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                    <div class="col-sm-5">
+                        @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel})
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputEmail3" class="col-sm-2 col-form-label">ห้อง</label>
+                    <div class="col-sm-5">
+                        @Html.DropDownList("room", (IEnumerable<SelectListItem>)ViewBag.roomData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTyperoom })
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="form-group">
+                    <label for="inputEmail3" class="col-sm-6 col-form-label">กลุ่มลูกเสือ/กิจกรรมชุมนุม</label>
+                    <div class="col-sm-6">
+                        @Html.DropDownList("g_id", (IEnumerable<SelectListItem>)ViewBag.groupData, "ทั้งหมด", new { @name = "g_id", @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTypegroup,@id= "g_id" })
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="form-group">
+                    <label>เลือกนักเรียน</label>
+                    <select class="duallistbox" name="selectedStudents" multiple="multiple" id="studentList">
+                        <!-- ตัวเลือกจะถูกเพิ่มผ่าน AJAX -->
+                    </select>
+                </div>
+                <!-- /.form-group -->
+            </div>
+            <!-- /.col -->
+        </div>
+        <!-- /.row -->
+    </div>
+    <!-- /.card-body -->
+    <div class="card-footer">
+        Visit <a href="https://github.com/istvan-ujjmeszaros/bootstrap-duallistbox#readme">Bootstrap Duallistbox</a> for more examples and information about
+        the plugin.
+    </div>
+</div>
+@section Scripts {
+    <script src="~/plugins/bootstrap4-duallistbox/jquery.bootstrap-duallistbox.min.js"></script>
+    <script>$(document).ready(function () {
+            $('.select2').select2()
+    var duallistbox = $('.duallistbox').bootstrapDualListbox(
+        {
+            selectorMinimalHeight: 500 // ปรับความสูง
+        }
+    );
+    function loadSelectedStudents(groupId) {
+        if (groupId) {
+            $.ajax({
+                type: "GET",
+                url: `/Classroom/GetSelectedStudents?groupId=${groupId}`,
+                success: function (response) {
+                    $('.duallistbox').empty();
+                    // เพิ่มข้อมูลนักเรียนใหม่
+                    response.forEach(function (student) {
+                        $('.duallistbox').append(new Option(student.Name, student.Id, true, true));
+                    });
+
+                    // อัปเดต duallistbox
+                    $('.duallistbox').bootstrapDualListbox('refresh');
+
+                    $.ajax({
+                        type: "Post",
+                        url: "/Classroom/Getlevel",  //remember change the controller to your owns.
+                        contentType: "html",
+                        success: function (response) {
+                            debugger
+                            $("#level").empty();
+                            $("#level").append(response);
+                        },
+                        error: function (response) {
+                            console.log(response.responseText);
+                        }
+                    });
+
+                },
+                error: function (xhr) {
+                    console.error("Error loading selected students: ", xhr.responseText);
+                }
+            });
+        }
+    }
+
+    function loadAvailableStudents(levelId, roomId, groupId) {
+        if (levelId && roomId) {
+            $.ajax({
+                type: "GET",
+                url: `/Classroom/GetAvailableStudents?levelId=${levelId}&roomId=${roomId}&groupId=${groupId}`,
+                success: function (response) {
+                    // เพิ่มข้อมูลนักเรียนใหม่
+                    response.forEach(function (student) {
+                        $('.duallistbox').append(new Option(student.Name, student.Id));
+                    });
+
+                    // อัปเดต duallistbox
+                    $('.duallistbox').bootstrapDualListbox('refresh');
+                },
+                error: function (xhr) {
+                    console.error("Error loading available students: ", xhr.responseText);
+                }
+            });
+        }
+    }
+    $(function () {
+        $("#g_id").change(function () {
+           /* $.ajax({
+                type: "Post",
+                url: "/Classroom/Getlevel",  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#level").empty();
+                    $("#level").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });*/
+            var groupId = $(this).val();
+            loadSelectedStudents(groupId);
+        });
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+        $("#level, #room").change(function () {
+            var levelId = $("#level").val();
+            var roomId = $("#room").val();
+            var groupId = $("select[name='g_id']").val(); // ดึงค่า groupId จาก Dropdown
+           
+            if (levelId && roomId && groupId) {
+                $.ajax({
+                    type: "GET",
+                    url: `/Classroom/GetSelectedStudents?groupId=${groupId}`,
+                    success: function (response) {
+                        $('.duallistbox').empty();
+                        // เพิ่มข้อมูลนักเรียนใหม่
+                        response.forEach(function (student) {
+                            $('.duallistbox').append(new Option(student.Name, student.Id, true, true));
+                        });
+
+                        // อัปเดต duallistbox
+                        $('.duallistbox').bootstrapDualListbox('refresh');
+                    },
+                    error: function (xhr) {
+                        console.error("Error loading selected students: ", xhr.responseText);
+                    }
+                });
+                $.ajax({
+                    type: "POST",
+                    url: "/Classroom/GetAvailableStudents", // URL ของ Action
+                    data: { level_id: levelId, room_id: roomId, groupId: groupId },
+                    success: function (response) {
+                        // ล้างข้อมูลใน duallistbox
+                      //  $('.duallistbox').empty();
+
+                        // เพิ่มข้อมูลนักเรียนใหม่
+                        response.forEach(function (student) {
+                            $('.duallistbox').append(new Option(student.Name, student.Id));
+                        });
+
+                        // อัปเดต duallistbox
+                        $('.duallistbox').bootstrapDualListbox('refresh');
+                    },
+                    error: function (xhr, status, error) {
+                        console.log("Error: " + error);
+                    }
+                });
+            }
+        });
+        // เมื่อมีการเปลี่ยนแปลงการเลือกใน duallistbox
+        $(".duallistbox").change(function () {
+            // ดึงค่ารหัสนักเรียนที่ถูกเลือก
+            var selectedStudents = $(".duallistbox").val();
+
+            // ดึงค่า groupId (ID ของกลุ่มลูกเสือ/กิจกรรมชุมนุม) จาก Dropdown
+            var groupId = $("select[name='g_id']").val();
+
+            // ส่งข้อมูลผ่าน AJAX ไปที่ Controller เพื่อบันทึกข้อมูล
+            $.ajax({
+                type: "POST",
+                url: "/Group/SaveOrDeleteStudentGroup", // เปลี่ยน URL ให้ตรงกับ Controller ของคุณ
+                data: {
+                    studentIds: selectedStudents,
+                    groupId: groupId
+                },
+                success: function (response) {
+                    if (response.success) {
+                        console.log("ข้อมูลถูกบันทึกหรือถูกลบแล้ว");
+                    } else {
+                        console.log("ไม่สามารถบันทึกข้อมูลได้");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log("เกิดข้อผิดพลาด: " + error);
+                }
+            });
+        });
+    });
+        });</script>
+    
+}

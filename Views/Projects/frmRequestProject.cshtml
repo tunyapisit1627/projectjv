@@ -1,0 +1,792 @@
+﻿@model projectrequest
+@{
+    SubActivity subs = ViewBag.SubActivity;
+    var labelAll = subs.TotalBudgetAllocated - subs.TotalBudgetUsed;
+}
+
+<h2>ขอใช้โครงการ</h2>
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-default">
+            <div class="card-header">
+                <h3 class="card-title">ขั้นตอนการขอใช้โครงการ</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="bs-stepper">
+                    <div class="bs-stepper-header" role="tablist">
+                        <!-- your steps here -->
+                        <div class="step" data-target="#logins-part">
+                            <button type="button" class="step-trigger" role="tab" aria-controls="logins-part" id="logins-part-trigger">
+                                <span class="bs-stepper-circle">1</span>
+                                <span class="bs-stepper-label">ขอใช้โครงการ</span>
+                            </button>
+                        </div>
+                        <div class="line"></div>
+                        <div class="step" data-target="#information-part">
+                            <button type="button" class="step-trigger" role="tab" aria-controls="information-part" id="information-part-trigger">
+                                <span class="bs-stepper-circle">2</span>
+                                <span class="bs-stepper-label">รายละเอียดครุภัณฑ์</span>
+                            </button>
+                        </div>
+                        <div class="line"></div>
+                        <div class="step" data-target="#information-part3">
+                            <button type="button" class="step-trigger" role="tab" aria-controls="information-part" id="information-part-trigger3">
+                                <span class="bs-stepper-circle">3</span>
+                                <span class="bs-stepper-label">กรรมการ</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bs-stepper-content">
+                        <!-- your steps content here -->
+                        <div id="logins-part" class="content" role="tabpanel" aria-labelledby="logins-part-trigger">
+                            <div class="form-group">
+                                <label asp-for="SubProjectId">โครงการย่อยที่ขอใช้</label>
+                                <select id="SubProjectId" asp-for="SubProjectId" asp-items="ViewBag.SubProjects" value="@subs.Name" class="form-control select2"></select>
+                            </div>
+                            <div class="form-group">
+                                <label>จำนวนเงินในโครงการ</label>
+                                <input value="@subs.TotalBudgetAllocated.ToString("#,##0.00")" readonly class="form-control" />
+                            </div>
+                            <div class="form-group">
+                                <label>จำนวนเงินในโครงการคงเหลือ</label>
+                                <input id="TotalBudgetUsed" value="@labelAll.ToString("#,##0.00")" readonly class="form-control" />
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="RequestType">ประเภทการขอใช้</label>
+                                <select id="RequestType" asp-for="RequestType" asp-items="Html.GetEnumSelectList<RequestType>()" class="form-control select2">
+                                    <option value="">-- เลือกประเภทการขอใช้ --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Purpose">วัตถุประสงค์ในการขอใช้</label>
+                                <textarea id="Purpose" asp-for="Purpose" class="form-control"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="TotalAmount">จำนวนเงินที่ขอ</label>
+                                <input id="TotalAmount" asp-for="TotalAmount" type="number" step="0.01" class="form-control" onchange="toggleCommitteeFields()" />
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="ResponsiblePersonId">ผู้รับผิดชอบโครงการ/กิจกรรม</label>
+                                <select asp-for="ResponsiblePersonId" asp-items="ViewBag.People" class="form-control select2">
+                                    <option value="">-- เลือกผู้รับผิดชอบโครงการ/กิจกรรม --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="ProcurementOfficerId">เจ้าหน้าที่พัสดุกลุ่มสาระ/งาน</label>
+                                <select id="ProcurementOfficerId" asp-for="ProcurementOfficerId" asp-items="ViewBag.People" class="form-control select2">
+                                    <option value="">-- เลือกเจ้าหน้าที่พัสดุกลุ่มสาระ/งาน --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="HeadOfSubjectGroupId">หัวหน้ากลุ่มสาระ/โครงการพิเศษ</label>
+                                <select id="HeadOfSubjectGroupId" asp-for="HeadOfSubjectGroupId" asp-items="ViewBag.People" class="form-control select2">
+                                    <option value="">-- เลือกหัวหน้ากลุ่มสาระ/โครงการพิเศษ --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="DeputyDirectorId">รองผู้อำนวยการกลุ่ม</label>
+                                <select id="DeputyDirectorId" asp-for="DeputyDirectorId" asp-items="ViewBag.People" class="form-control select2">
+                                    <option value="">-- เลือกรองผู้อำนวยการกลุ่ม --</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="stepper.next()">Next</button>
+                            <button type="button" class="btn btn-primary" onclick="validateAndProceed()">ถัดไป</button>
+                        </div>
+                        <div id="information-part" class="content" role="tabpanel" aria-labelledby="information-part-trigger">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">รายการครุภัณฑ์</h3>
+                                </div>
+                                <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-lg">
+                                    เพิ่มรายการครุภัณฑ์
+                                </button>
+                                <!-- /.card-header -->
+                                <div class="card-body p-0">
+                                    <table class="table table-striped" id="tb1">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 10px">#</th>
+                                                <th>ชื่อสินค้า</th>
+                                                <th>ราคา/หน่วย</th>
+                                                <th>จำนวน</th>
+                                                <th>ราคารวม</th>
+                                                <th>ประเภท</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbtbody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="row">
+                                    <!-- accepted payments column -->
+                                    <div class="col-6">
+                                        <p class="lead">Payment Methods:</p>
+                                        <img src="../../dist/img/credit/visa.png" alt="Visa">
+                                        <img src="../../dist/img/credit/mastercard.png" alt="Mastercard">
+                                        <img src="../../dist/img/credit/american-express.png" alt="American Express">
+                                        <img src="../../dist/img/credit/paypal2.png" alt="Paypal">
+
+                                        <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
+                                            Etsy doostang zoodles disqus groupon greplin oooj voxy zoodles, weebly ning heekya handango imeem
+                                            plugg
+                                            dopplr jibjab, movity jajah plickers sifteo edmodo ifttt zimbra.
+                                        </p>
+                                    </div>
+                                    <!-- /.col -->
+                                    <div class="col-6">
+                                        <div class="table-responsive">
+                                            <input id="settotol" type="text" hidden>
+                                            <input id="setsumtax" type="text" hidden>
+                                            <input id="setsumtotol" type="text" hidden>
+                                            <table class="table">
+                                                <tr>
+                                                    <th style="width:50%">Subtotal:</th>
+                                                    <td><label id="totol" /></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>
+                                                        Tax
+                                                        <select id="tax">
+                                                            <option value="0">0%</option>
+                                                            <option value="7">7%</option>
+                                                        </select>
+                                                    </th>
+                                                    <td><label id="sumtax" /></td>
+                                                </tr>
+
+                                                <tr>
+                                                    <th>Total:</th>
+                                                    <td><label id="sumtotol" /></td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <!-- /.col -->
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <button class="btn btn-primary" onclick="stepper.previous()">Previous</button>
+                            <button type="button" class="btn btn-primary" onclick="validateAndProceed1()">ถัดไป</button>
+                        </div>
+                        <div id="information-part3" class="content" role="tabpanel" aria-labelledby="information-part-trigger3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">รายชื่อกรรมการ</h3>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body p-0">
+                                    <div class="form-group">
+                                        <label for="committee1">กรรมการ 1</label>
+                                        <select id="committee1" asp-items="ViewBag.People" class="form-control select2">
+                                            <!-- ตัวเลือกกรรมการ -->
+                                            <option value="">-- เลือกกรรมการครที่ 1 --</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="committee2">กรรมการ 2</label>
+                                        <select id="committee2" asp-items="ViewBag.People" class="form-control select2">
+                                            <!-- ตัวเลือกกรรมการ -->
+                                            <option value="">-- เลือกกรรมการครที่ 2 --</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="committee3">กรรมการ 3</label>
+                                        <select id="committee3" asp-items="ViewBag.People" class="form-control select2">
+                                            <!-- ตัวเลือกกรรมการ -->
+                                            <option value="">-- เลือกกรรมการครที่ 3 --</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group" id="committee4-group" style="display: none;">
+                                        <label for="committee4">กรรมการ 4</label>
+                                        <select id="committee4" asp-items="ViewBag.People" class="form-control select2">
+                                            <!-- ตัวเลือกกรรมการ -->
+                                            <option value="">-- เลือกกรรมการครที่ 4 --</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group" id="committee5-group" style="display: none;">
+                                        <label for="committee5">กรรมการ 5</label>
+                                        <select id="committee5" asp-items="ViewBag.People" class="form-control select2">
+                                            <!-- ตัวเลือกกรรมการ -->
+                                            <option value="">-- เลือกกรรมการครที่ 5 --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                            <button class="btn btn-primary" onclick="stepper.previous()">Previous</button>
+                            <button type="submit" id="btsave" class="btn btn-primary">บันทึกข้อมูล</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                Visit <a href="https://github.com/Johann-S/bs-stepper/#how-to-use-it">bs-stepper documentation</a> for more examples and information about the plugin.
+            </div>
+        </div>
+        <!-- /.card -->
+    </div>
+</div>
+<div class="modal fade" id="modal-lg">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">รายการสินค้า</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="inputName">ชื่อสินค้า</label>
+                        <input type="text" id="inputName" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputEstimatedBudget">ราคา/หน่วย</label>
+                        <input type="number" id="inputprice" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputEstimatedBudget">จำนวน</label>
+                        <input type="number" id="inputunit" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="budgetType">ประเภทงบประมาณ</label>
+                        <select id="budgetType" class="form-select select2" asp-items="Html.GetEnumSelectList<BudgetType1>()">
+                            <option value="">-- กรุณาเลือก --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" id="savedata" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+
+@section Scripts
+{
+    <script>$(function () {
+            //Initialize Select2 Elements
+            $('.select2').select2()
+
+            //Initialize Select2 Elements
+            $('.select2bs4').select2({
+                theme: 'bootstrap4'
+            })
+
+            //Datemask dd/mm/yyyy
+            $('#datemask').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' })
+            //Datemask2 mm/dd/yyyy
+            $('#datemask2').inputmask('mm/dd/yyyy', { 'placeholder': 'mm/dd/yyyy' })
+            //Money Euro
+            $('[data-mask]').inputmask()
+
+            //Date picker
+            $('#reservationdate').datetimepicker({
+                format: 'L'
+            });
+
+            //Date and time picker
+            $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+            //Date range picker
+            $('#reservation').daterangepicker()
+            //Date range picker with time picker
+            $('#reservationtime').daterangepicker({
+                timePicker: true,
+                timePickerIncrement: 30,
+                locale: {
+                    format: 'MM/DD/YYYY hh:mm A'
+                }
+            })
+            //Date range as a button
+            $('#daterange-btn').daterangepicker(
+                {
+                    ranges: {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    startDate: moment().subtract(29, 'days'),
+                    endDate: moment()
+                },
+                function (start, end) {
+                    $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+                }
+            )
+
+            //Timepicker
+            $('#timepicker').datetimepicker({
+                format: 'LT'
+            })
+
+            //Bootstrap Duallistbox
+            $('.duallistbox').bootstrapDualListbox()
+
+            //Colorpicker
+            $('.my-colorpicker1').colorpicker()
+            //color picker with addon
+            $('.my-colorpicker2').colorpicker()
+
+            $('.my-colorpicker2').on('colorpickerChange', function (event) {
+                $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+            })
+
+            $("input[data-bootstrap-switch]").each(function () {
+                $(this).bootstrapSwitch('state', $(this).prop('checked'));
+            })
+
+        })
+        // BS-Stepper Init
+        document.addEventListener('DOMContentLoaded', function () {
+            window.stepper = new Stepper(document.querySelector('.bs-stepper'));
+
+            window.validateStep = function (stepNumber) {
+                var form = document.getElementById('fm1');
+                if (!form.checkValidity()) {
+                    form.classList.add('was-validated');
+                } else {
+                    stepper.next();
+                }
+            };
+        });
+
+        // DropzoneJS Demo Code Start
+        Dropzone.autoDiscover = false
+
+        // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+        var previewNode = document.querySelector("#template")
+        previewNode.id = ""
+        var previewTemplate = previewNode.parentNode.innerHTML
+        previewNode.parentNode.removeChild(previewNode)
+
+        var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+            url: "/target-url", // Set the url
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 20,
+            previewTemplate: previewTemplate,
+            autoQueue: false, // Make sure the files aren't queued until manually added
+            previewsContainer: "#previews", // Define the container to display the previews
+            clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+        })
+
+        myDropzone.on("addedfile", function (file) {
+            // Hookup the start button
+            file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+        })
+
+        // Update the total progress bar
+        myDropzone.on("totaluploadprogress", function (progress) {
+            document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+        })
+
+        myDropzone.on("sending", function (file) {
+            // Show the total progress bar when upload starts
+            document.querySelector("#total-progress").style.opacity = "1"
+            // And disable the start button
+            file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+        })
+
+        // Hide the total progress bar when nothing's uploading anymore
+        myDropzone.on("queuecomplete", function (progress) {
+            document.querySelector("#total-progress").style.opacity = "0"
+        })
+
+        // Setup the buttons for all transfers
+        // The "add files" button doesn't need to be setup because the config
+        // `clickable` has already been specified.
+        document.querySelector("#actions .start").onclick = function () {
+            myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+        }
+        document.querySelector("#actions .cancel").onclick = function () {
+            myDropzone.removeAllFiles(true)
+        }
+        // DropzoneJS Demo Code End</script>
+    <script>function validateAndProceed() {
+            // ตรวจสอบว่าแต่ละฟิลด์มีค่าหรือไม่
+            var isValid = true;
+            var fields = [
+                { id: 'SubProjectId', name: 'โครงการย่อยที่ขอใช้' },
+                { id: 'RequestType', name: 'ประเภทการขอใช้' },
+                { id: 'Purpose', name: 'วัตถุประสงค์ในการขอใช้' },
+                { id: 'ItemCount', name: 'จำนวนรายการที่ขอ' },
+                { id: 'EquipmentCount', name: 'จำนวนครุภัณฑ์ที่ขอ' },
+                { id: 'TotalAmount', name: 'จำนวนเงินที่ขอ' },
+                { id: 'ResponsiblePersonId', name: 'ผู้รับผิดชอบโครงการ/กิจกรรม' },
+                { id: 'ProcurementOfficerId', name: 'เจ้าหน้าที่พัสดุกลุ่มสาระ/งาน' },
+                { id: 'HeadOfSubjectGroupId', name: 'หัวหน้ากลุ่มสาระ/โครงการพิเศษ' },
+                { id: 'DeputyDirectorId', name: 'รองผู้อำนวยการกลุ่ม' }
+            ];
+
+            fields.forEach(function (field) {
+                var element = document.getElementById(field.id);
+                if (element && !element.value.trim()) {
+                    isValid = false;
+                    alert('กรุณากรอก ' + field.name);
+                }
+            });
+
+            if (isValid) {
+                stepper.next();
+            }
+}
+        function validateAndProceed1() {
+            // ตรวจสอบว่าแต่ละฟิลด์มีค่าหรือไม่
+            var isValid = true;
+            var rowCount = $('#tbtbody tr').length;
+            if (rowCount === 0) {
+                isValid = false;
+                Swal.fire(
+                    'ไม่มีรายการสินค้า',
+                    'กรุณาเพิ่มรายการสินค้าก่อนทำการบันทึก',
+                    'warning'
+                );
+                return false; // ยกเลิกการดำเนินการบันทึก
+            }
+
+            if (isValid) {
+                stepper.next();
+            }
+        }
+        
+    </script>
+    <script>//ห้อง
+        function getBudgetTypeValue(name) {
+            const budgetTypeMap = {
+                "ค่าตอบแทน": 1,
+                "ค่าใช้สอย": 2,
+                "ค่าวัสดุ": 3,
+                "ค่าครุภัณฑ์": 4
+            };
+            return budgetTypeMap[name.trim()] || 0;
+        }
+        function calculateTotal() {
+            let total = 0;
+
+            // สมมติว่าคุณมีตารางที่มี ID เป็น 'tb1' และต้องการรวมค่าจากคอลัมน์ที่ 3 และ 4 (index 2 และ 3)
+            $('#tb1 tbody tr').each(function () {
+                const unitPrice = parseFloat($(this).find('td').eq(2).text().replace(/,/g, '')) || 0;
+                const quantity = parseInt($(this).find('td').eq(3).text()) || 0;
+                total += unitPrice * quantity;
+            });
+
+            // แสดงยอดรวม
+            $('#sumtotol').text(total.toFixed(2));
+
+            // ตรวจสอบกับงบประมาณ
+            const budget = parseFloat($('#TotalAmount').val()) || 0;
+            if (total > budget) {
+                $('#sumtotol').css('color', 'red');
+                alert('ยอดรวมเกินงบประมาณที่กำหนด');
+            } else {
+                $('#sumtotol').css('color', 'black');
+            }
+        }
+        $(document).ready(function () {
+            // เมื่อมีการเปลี่ยนแปลงในตาราง
+            $('#tb1').on('input', 'td', calculateTotal);
+
+            // เมื่อมีการเปลี่ยนแปลงในช่องงบประมาณ
+            $('#TotalAmount').on('input', calculateTotal);
+
+            // คำนวณยอดรวมเมื่อโหลดหน้า
+            calculateTotal();
+        });
+        $(function () {
+            var data = [];
+            var table = document.getElementById('tb1');
+            $("#savedata").click(function () {          
+                var name = $('#inputName').val();
+                var price = $('#inputprice').val();
+                var unit = $('#inputunit').val();
+                var budgetType = $('#budgetType').val();
+                if (name == null || name == "") {
+                    Swal.fire(
+                        'การเช็คชื่อสินค้า?',
+                        'กรุณาใส่ข้อมูลชื่อสินค้าก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputName").focus({ focusVisible: true });
+                    return;
+                }
+                if (price == null || price == "") {
+                    Swal.fire(
+                        'การเช็คข้อมูล?',
+                        'กรุณาใส่ข้อมูลราคาต่อหน่วยก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputprice").focus({ focusVisible: true });
+                    return;
+                }
+                if (unit == null || unit == "") {
+                    Swal.fire(
+                        'การเช็คข้อมูล?',
+                        'กรุณาใส่ข้อมูลจำนวนก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("inputunit").focus({ focusVisible: true });
+                    return;
+                }
+                if (budgetType == null || budgetType == "") {
+                    Swal.fire(
+                        'การเช็คชื่อสินค้า?',
+                        'กรุณาใส่ข้อมูลประเภทงบประมาณก่อน',
+                        'question'
+                    )
+
+                    document.getElementById("budgetType").focus({ focusVisible: true });
+                    return;
+                }
+                
+                var totol = (price * unit);
+                let id = data.length + 1;
+                var sum = 0;
+                data.push({ name: name, price: price, unit: unit, totol: totol, budgetType: budgetType, id: id });
+
+                gendatatotable();
+                $('#inputName').val('');
+                $('#inputprice').val('');
+                $('#inputunit').val('');
+                $('#budgetType').val('');
+
+            });
+            $("#btsave").click(function () {
+                var data = {};
+                var data1 = {};
+                var tableData = [];
+                var tableData1 = [];
+                
+               // var name = $('#inputDescription').val();
+                //var u_name = $('#inputClientCompany').val();
+                if (data == "") {
+                    Swal.fire(
+                        'เช็คการกรอกข้อมูล?',
+                        'กรุณากรอกข้อมูลรายการครุภัณฑ์ก่อน',
+                        'question'
+                    )
+                    document.getElementById("reservationdate").focus();
+                    return;
+                }
+
+                var totalAmountStr = $('#TotalAmount').val();
+                var totalAmount = parseFloat(totalAmountStr.replace(/,/g, '')) || 0;
+                // กำหนดจำนวนกรรมการที่ต้องกรอกตามเงื่อนไขของจำนวนเงิน
+                var requiredCommittees = 3;
+                if (totalAmount >= 100000) {
+                    requiredCommittees = 5;
+                } else if (totalAmount >= 5000) {
+                    requiredCommittees = 4;
+                }
+
+       
+
+                var tax1 = $('#setsumtax').val();
+                // alert(tax1);
+                alert(parseFloat($('#TotalAmount').val()));
+                // สร้างออบเจ็กต์ projectrequest
+                var projectRequest = {
+                    Id: 0,
+                    OrderNumber:'',
+                    SubProjectId: parseInt($('#SubProjectId').val()) || 0,
+                    RequestType: parseInt($('#RequestType').val()) || 0,
+                    Purpose: $('#Purpose').val() || '',
+                    ItemCount:  0,
+                    EquipmentCount: 0,
+                    TotalAmount: parseFloat($('#TotalAmount').val()) || 0,
+                    ResponsiblePersonId: parseInt($('#ResponsiblePersonId').val()) || 0,
+                    ProcurementOfficerId: parseInt($('#ProcurementOfficerId').val()) || 0,
+                    HeadOfSubjectGroupId: parseInt($('#HeadOfSubjectGroupId').val()) || 0,
+                    DeputyDirectorId: parseInt($('#DeputyDirectorId').val()) || 0,
+                    CommitteeMembers: [], // จะเติมข้อมูลในขั้นตอนถัดไป
+                    itemdetail: [] // จะเติมข้อมูลในขั้นตอนถัดไป
+                };
+               
+                // กำหนดจำนวนกรรมการที่ต้องการดึงข้อมูล
+                var committeeCount = requiredCommittees; // หรือกำหนดตามเงื่อนไขของคุณ
+                for (var i = 1; i <= committeeCount; i++) {
+                    var committeeId = parseInt($('#committee' + i).val()) || 0;
+                    if (committeeId > 0) {
+                        projectRequest.CommitteeMembers.push({
+                            Id:0,
+                            AccountId: committeeId
+                        });
+                    }
+                }
+                alert(committeeCount);
+                $('#tb1 tbody tr').each(function () {
+                    var row = $(this);
+                    var itemName = row.find("TD").eq(1).html();
+                    var unitPrice = parseFloat(row.find("TD").eq(2).html().replace(/,/g, '')) || 0;
+                    var quantity = parseInt(row.find("TD").eq(3).html()) || 0;
+                    var ProjectRequestId = parseInt($('#SubProjectId').val()) || 0;
+                    var budgetTypeValue = row.find("TD").eq(5).html();
+                    var BudgetType = getBudgetTypeValue(budgetTypeValue);
+                    var IsInPlan = true;
+                    projectRequest.itemdetail.push({
+                        Id: 0,
+                        ItemNumber:0,
+                        Description: itemName,
+                        UnitPrice: unitPrice,
+                        UnitCount: quantity,
+                        ProjectRequestId: ProjectRequestId,
+                        BudgetType: BudgetType,
+                        IsInPlan: IsInPlan
+                    });
+                });
+                if (projectRequest.itemdetail.length === 0) {
+                    alert("ไม่มีรายการ itemdetail");
+                    return;
+                }
+                if (projectRequest.CommitteeMembers.length === 0) {
+                    alert("ไม่มีรายการ CommitteeMembers");
+                    return;
+                }
+                console.log(JSON.stringify(projectRequest, null, 2));
+                $.ajax({
+                    url: '/Projects/CreateRequestProject',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(projectRequest),
+                    success: function (r) {
+                        if (r == "1") {
+                            Swal.fire({
+                                title: "ข้อมูลกิจกรรม!",
+                                text: "บันทึกข้อมูลเรียบร้อย!",
+                                icon: "success"
+                            })
+                            location.href = "/Projects/frmMainActivityAll";
+                        }
+                        else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Oops...",
+                                text: "เกิดข้อผิดพลาด" + r,
+                                footer: '<a href="#">Why do I have this issue?</a>'
+                            });
+                        }
+                    },
+                    error: function (r) {
+                        alert(r.responseText);
+                    }
+                });
+            });
+            $("#tax").change(function () {
+                gendatatotable();
+            });
+            function gendatatotable() {
+                var object = "";
+                var sum1 = 0;
+                var sum2 = 0;
+                var sum3 = 0;
+                // restartTable();
+                for (var i = 0; i < data.length; i++) {
+                    var sno = i + 1;
+
+                    sum1 = sum1 + parseFloat(data[i].totol);
+                    object += '<tr>';
+                    object += "<td >" + sno + "</td>";
+                    object += "<td>" + data[i].name + "</td>";
+                    object += "<td>" + data[i].price + "</td>";
+                    object += "<td>" + data[i].unit + "</td>";
+                    object += "<td>" + data[i].totol + "</td>";
+                    object += "<td>" + getBudgetTypeName(data[i].budgetType) + "</td>";
+                    object += "<td><input type='button' class='btn btn-block btn-danger' value='Delete Row' onclick='SomeDeleteRowFunction(" + data[i].id + ")'/></td>";
+                    object += "</tr>";
+                    // $('#tbtbody').append(object);
+                    $("#tbtbody").empty().html(object);
+
+                }
+                var e = document.getElementById("tax");
+                var value = e.value;
+                sum2 = (sum1 * value) / 100;
+                sum3 = sum1 + sum2;
+                document.getElementById("totol").innerHTML = sum1;
+                document.getElementById("sumtax").innerHTML = sum2;
+                document.getElementById("sumtotol").innerHTML = sum3;
+                document.getElementById("settotol").value = sum1;
+                document.getElementById("setsumtax").value = sum2;
+                document.getElementById("setsumtotol").value = sum3;
+
+
+            }
+            window.SomeDeleteRowFunction = function SomeDeleteRowFunction(o) {
+                // alert(o);
+                var b = data.filter((a, i) => {
+                    if (o == a.id) {
+                        data.splice(i, 1);
+                    }
+
+                })
+                //alert(b);
+                gendatatotable();
+            }
+        });
+        function getBudgetTypeName(value) {
+            const budgetTypeMap = {
+                1: "ค่าตอบแทน",
+                2: "ค่าใช้สอย",
+                3: "ค่าวัสดุ",
+                4: "ค่าครุภัณฑ์"
+            };
+            return budgetTypeMap[value] || "ไม่ทราบประเภท";
+        }
+    </script>
+    <script>
+        function toggleCommitteeFields() {
+            var totalAmount = $('#TotalAmount').val();
+            var sumTotal = $('#TotalBudgetUsed').val();
+            const amount = parseFloat(totalAmount) || 0;
+            var amountsumTotal = parseFloat(sumTotal.replace(/,/g, '')) || 0;
+          //  alert(amountsumTotal);
+            if (amount > amountsumTotal) {
+                Swal.fire(
+                    'การเช็คข้อมูล?',
+                    'จำนวนเงินที่ขอเกินจำนวนเงินที่คงเหลือในโครงการกรุณาตรวจสอบ',
+                    'question'
+                );
+                document.getElementById("TotalAmount").focus({ focusVisible: true });
+                return;
+            }
+            const committee4Group = document.getElementById('committee4-group');
+            const committee5Group = document.getElementById('committee5-group');
+
+            // แสดงกรรมการ 4 เมื่อจำนวนเงิน ≥ 5,000 บาท
+            if (amount >= 5000) {
+                committee4Group.style.display = 'block';
+            } else {
+                committee4Group.style.display = 'none';
+            }
+
+            // แสดงกรรมการ 5 เมื่อจำนวนเงิน ≥ 100,000 บาท
+            if (amount >= 100000) {
+                committee5Group.style.display = 'block';
+            } else {
+                committee5Group.style.display = 'none';
+            }
+        }
+    </script>
+}

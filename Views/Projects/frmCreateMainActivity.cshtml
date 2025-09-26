@@ -1,0 +1,39 @@
+﻿@model MainActivity
+@{
+    ViewData["Title"] = "เพิ่มกิจกรรมหลัก";
+    // int i = 1;
+}
+<h2>เพิ่มกิจกรรมหลัก</h2>
+
+<form asp-action="CreateMainActivity" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label>เลือกโครงการ</label>
+        <select asp-for="ProjectId" class="form-control select2" asp-items="ViewBag.Projects">
+            <option value="">-- เลือกโครงการ --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>ชื่อกิจกรรมหลัก</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span> <!-- แสดง error message -->
+    </div>
+    <div class="mb-3">
+        <label>เลือกผู้รับผิดชอบโครงการ</label>
+        <select asp-for="ResponsibleId" class="form-control select2" asp-items="ViewBag.Responsibles">
+            <option value="">-- เลือกผู้รับผิดชอบ --</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">บันทึก</button>
+</form>
+@section Scripts
+{
+    <script>$(function () {
+            $('.select2').select2()
+            $("#example1").DataTable({
+                "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        });</script>
+}

@@ -1,0 +1,675 @@
+﻿@{
+    ViewData["Title"] = "ข้อมูลนักเรียน";
+    var studentItems = ViewBag.sqlstu;
+    var sqlsetting = ViewBag.sqlsetting;
+    IList<behavior> behaviorItems = ViewBag.behavior;
+    IList<behavioradd> behavioraddItems = ViewBag.behavioradd;
+    IList<checkname> checknamesItems = ViewBag.checkname;
+    IList<period> periodItems = ViewBag.period;
+    IList<teacher> teachersItems = ViewBag.teacher;
+    IList<Hcouseregister> hcouseregisters = ViewBag.Hcouseregister;
+    IList<Dcouseregister> dcouseregisters = ViewBag.Dcouseregister;
+    IList<Dcourse> dcourses = ViewBag.dcourses;
+    Dayof _Dayof = new Dayof();
+
+    }
+<section class="content">
+    <div class="container-fluid">
+        <div class="card card-info">
+            <div class="card-header">
+                <h3 class="card-title">ข้อมูลพฤติกรรมนักเรียน</h3>
+            </div>
+            <form asp-controller="Home" asp-action="timeline">
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <!-- Main content -->
+                    <section class="content">
+                        <div class="container-fluid">
+                            <!-- SELECT2 EXAMPLE -->
+                            <div class="card card-default">
+                                <div class="card-header">
+                                    <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- /.card-header -->
+
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label for="inputEmail3" class="col-sm-2 col-form-label">รหัสบัตรประชาชน</label>
+                                        <input name="id" id="id" type="text" class="form-control" onkeyup="autoTab(this)" onchange="show(this);" value="@ViewBag.id" placeholder="Enter ...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.container-fluid -->
+                    </section>
+                    <!-- /.content -->
+                    <!-- /.card-body -->
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-info">ค้นหา</button>
+                        <button type="submit" class="btn btn-default float-right">Cancel</button>
+                    </div>
+                    <!-- /.card-footer -->
+                </div>
+            </form>
+        </div>
+
+        @if (sqlsetting != null)
+        {
+            var datasql = checknamesItems.GroupBy(x => x.checkdate).Select(x => new { checkdate = x.Key, Count = x.Count() > 1 }).ToList();
+            var datacouse = periodItems.GroupBy(x => x.subject_id).Select(x => new { subject_id = x.Key, Count = x.Count() > 1 }).ToList();
+            var sumb = -behaviorItems.Sum(x => x.score);
+            var sumc = behavioraddItems.Sum(x => x.score);
+            var sum = sumb + sumc;
+
+            <div class="row">
+                <div class="col-md-3">
+
+                    <!-- Profile Image -->
+                    <div class="card card-primary card-outline">
+                        <div class="card-body box-profile">
+                            <div class="text-center">
+                                <img class="profile-user-img img-fluid img-circle"
+                                     src="../../Uploads/student/@studentItems.PhotoUrl"
+                                     alt="User profile picture">
+                            </div>
+
+                            <h3 class="profile-username text-center">@studentItems.titleId@studentItems.s_fname @studentItems.s_lname</h3>
+
+                            <p class="text-muted text-center">นักเรียน</p>
+
+                            <ul class="list-group list-group-unbordered mb-3">
+                                <li class="list-group-item">
+                                    <b>หักคะแนน</b><a data-toggle="modal" data-target="#myModal" href="javascript:;" class="float-right"> @sumb คะแนน</a>
+</li>
+                                <li class="list-group-item">
+                                    <b>บวกคะแนน</b> <a class="float-right">@sumc คะแนน</a>
+                                </li>
+                                <li class="list-group-item">
+                                    <b>รวม</b> <a class="float-right">@sum คะแนน</a>
+                                </li>
+                            </ul>
+
+                            <a href="#" class="btn btn-primary btn-block"><b>Follow</b></a>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                    <!-- About Me Box -->
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <h3 class="card-title">About Me</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <strong><i class="fas fa-book mr-1"></i> Education</strong>
+
+                            <p class="text-muted">
+                                @studentItems.s_floor/@studentItems.room_id รหัสนักเรียน  @sqlsetting.s_code
+                            </p>
+
+                            <hr>
+
+                            <strong><i class="fas fa-map-marker-alt mr-1"></i> Location</strong>
+
+                            <p class="text-muted">@sqlsetting.s_address  ตำบล @sqlsetting.Districts.name_in_thai อำเภอ @sqlsetting.Districts.name_in_thai จังหวัด @sqlsetting.Provinces.name_in_thai @sqlsetting.s_zipcode</p>
+
+                            <hr>
+
+                            <strong><i class="fas fa-pencil-alt mr-1"></i> ติดต่อ</strong>
+
+                            <p class="text-muted">
+                                <span class="tag tag-danger">เบอร์โทร @sqlsetting.s_tel</span>
+                                <span class="tag tag-danger">E-Mail: @sqlsetting.s_email</span>
+                            </p>
+
+                            <hr>
+
+                            <strong><i class="far fa-file-alt mr-1"></i> ผู้ปกครอง</strong>
+
+                            <p class="text-muted">@studentItems.s_parent เกี่ยวข้อง : @studentItems.s_relevant เบอร์โทร  @studentItems.s_telparent</p>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+                <!-- /.col -->
+                <div class="col-md-9">
+                    <div class="card">
+                        <div class="card-header p-2">
+                            <ul class="nav nav-pills">
+                                <li class="nav-item"><a class="nav-link active" href="#activity" data-toggle="tab">วิชาที่เรียน</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#timeline" data-toggle="tab">Timeline</a></li>
+                            </ul>
+                        </div><!-- /.card-header -->
+                        <div class="card-body">
+                            <div class="tab-content">
+                                <div class="active tab-pane" id="activity">
+                                    <!-- Post -->
+                                    <div class="post">
+                                        @foreach (var p2 in datacouse)
+                                        {
+
+                                            var p1 = periodItems.Where(x => x.subject_id == p2.subject_id).FirstOrDefault();
+                                            var t1 = teachersItems.Where(x => x.t_Code == p1.teacher_code).FirstOrDefault();
+                                            var datap = periodItems.Where(x => x.s_floor == studentItems.s_floor && x.room_id == studentItems.room_id && x.subject_id == p2.subject_id).ToList();
+                                            List<int> termsList = new List<int>();
+                                            foreach (var ii in datap)
+                                            {
+                                                termsList.Add(_Dayof.genDay1(ii.period_day));
+                                                // d[a] = ;
+
+                                            }
+                                            int[] d = termsList.ToArray();
+                                            var allcheckname = checknamesItems.Where(x => d.Contains((int)Convert.ToDateTime(x.checkdate1).DayOfWeek) && x.period == p1.period_id.ToString());
+                                            var img = "";
+                                            var c0 = allcheckname.Count();
+                                            var c1 = allcheckname.Count(x => x.c1 == "1");
+                                            var c2 = allcheckname.Count(x => x.c1 == "2");
+                                            var c3 = allcheckname.Count(x => x.c1 == "3");
+                                            var c4 = allcheckname.Count(x => x.c1 == "4");
+                                            var c5 = allcheckname.Count(x => x.c1 == "5");
+                                            decimal sumcc = 0;
+                                            try
+                                            {
+                                                img = t1.PhotoUrl;
+                                                sumcc = ((c1 + c3) * 100) / c0;
+                                            }
+                                            catch
+                                            {
+                                                img = "";
+                                                sumcc = 0;
+                                            }
+
+                                            <div class="user-block">
+                                                <img class="img-circle img-bordered-sm" src="@("~/Uploads/"+ img)" alt="user image">
+                                                <span class="username">
+                                                    <a href="#">@p1.teacher_name</a>
+                                                    <a href="#" class="float-right btn-tool"><i class="fas fa-times"></i></a>
+                                                </span>
+                                                <span class="description">รหัสวิชา @p1.subject_id ชื่อวิชา @p1.subject_name สอนวัน @p1.period_day</span>
+                                            </div>
+                                            <!-- /.user-block -->
+                                            <p>
+                                                <table class="table table-striped projects">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width: 1%">
+                                                                #
+                                                            </th>
+                                                            <th>
+                                                                จำนวนคาบเรียนทั้งหมด
+                                                            </th>
+                                                            <th>
+                                                                มา
+                                                            </th>
+                                                            <th>
+                                                                ขาด
+                                                            </th>
+                                                            <th>
+                                                                ลา
+                                                            </th>
+                                                            <th>
+                                                                มาสาย
+                                                            </th>
+                                                            <th>
+                                                                หนี
+                                                            </th>
+                                                            <th style="width: 8%" class="text-center">
+                                                                Status
+                                                            </th>
+                                                            <th style="width: 20%">
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>#</td>
+                                                            <td>@c0</td>
+                                                            <td>@c1</td>
+                                                            <td>@c2</td>
+                                                            <td>@c3</td>
+                                                            <td>@c4</td>
+                                                            <td>@c5</td>
+                                                            <td class="project_progress">
+                                                                <div class="progress progress-sm">
+                                                                    <div class="progress-bar bg-green" role="progressbar" aria-valuenow="@sumcc" aria-valuemin="0" aria-valuemax="100" style="width: @sumcc%">
+                                                                    </div>
+                                                                </div>
+                                                                <small>
+                                                                    @sumcc% Complete
+                                                                </small>
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </p>
+                                            <p>
+                                                <table class="table table-striped projects">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width: 1%">
+                                                                #
+                                                            </th>
+                                                            <th>รายละเอียดคะแนน</th>
+                                                            <th>คะแนน</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @{
+                                                            var Hcouse = hcouseregisters.Where(x => x.c_code == p2.subject_id && x.s_code == studentItems.s_code).FirstOrDefault();
+                                                            if (Hcouse != null)
+                                                            {
+                                                                var Dcouse = dcouseregisters.Where(x => x.h_id == Hcouse.id).ToList();
+                                                                foreach (var dd in Dcouse)
+                                                                {
+                                                                    var ddcouser = dcourses.Where(x => x.c_code == dd.c_code && x.no == dd.no).FirstOrDefault();
+                                                                    if (ddcouser != null)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>#</td>
+                                                                            <td>@ddcouser.name</td>
+                                                                            <td>@dd.score</td>
+
+                                                                        </tr>
+                                                                    }
+
+                                                                }
+                                                            }
+
+                                                        }
+
+
+                                                    </tbody>
+                                                    </table>
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                                <!-- /.tab-pane -->
+
+                                <div class="tab-pane" id="timeline">
+                                    <div class="timeline timeline-inverse">
+                                        @foreach (var datacheck in datasql)
+                                        {
+                                            var datadetal = checknamesItems.Where(x => x.checkdate == datacheck.checkdate).ToList();
+                                            var datab = behaviorItems.Where(x => x.checkdate == datacheck.checkdate).ToList();
+                                            var datac = behavioraddItems.Where(x => x.checkdate == datacheck.checkdate).ToList();
+                                            <!-- The timeline -->
+
+                                            <!-- timeline time label -->
+                                            <div class="time-label">
+                                                <span class="bg-danger">
+                                                    @datacheck.checkdate
+                                                </span>
+                                            </div>
+                                            <!-- /.timeline-label -->
+                                            <!-- timeline item -->
+                                            <div>
+                                                <i class="fas fa-envelope bg-primary"></i>
+                                                @foreach (var d1 in datadetal)
+                                                {
+                                                    <div class="timeline-item">
+                                                        <span class="time"><i class="far fa-clock"></i> @d1.lastupdate</span>
+                                                        @if (d1.period == "0")
+                                                        {
+                                                            <h3 class="timeline-header"><a href="#">การเช็คชื่อ</a> คาบเข้าแถว</h3>
+
+                                                        }
+                                                        else
+                                                        {
+                                                            <h3 class="timeline-header"><a href="#">การเช็คชื่อ</a> คาบ @d1.period</h3>
+                                                        }
+
+
+                                                        @if (d1.c1 == "1")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : มา
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "2")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : ขาด
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "3")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : ลา
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "4")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : มาสาย
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "5")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : หนี
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "6")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : กิจกรรม
+                                                            </div>
+                                                        }
+                                                        else if (d1.c1 == "7")
+                                                        {
+                                                            <div class="timeline-body">
+                                                                สถานะ : ติดโควิท
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                            <!-- END timeline item -->
+                                            <!-- timeline item -->
+                                            @if (datab.Count > 0)
+                                            {
+                                                <div>
+                                                    <i class="fas fa-user bg-info"></i>
+                                                    @foreach (var b1 in datab)
+                                                    {
+                                                        <div class="timeline-item">
+                                                            <span class="time"><i class="far fa-clock"></i> @b1.lastupdate</span>
+
+                                                            <h3 class="timeline-header border-0">
+                                                                @if (b1.period == "0")
+                                                                {
+                                                                    <a href="#">ตัดคะแนนพฤติกรรม คาบเข้าแถว</a> @b1.titlebehavior
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="#">ตัดคะแนนพฤติกรรม คาบ</a> @b1.period @b1.titlebehavior
+                                                                }
+
+                                                            </h3>
+                                                            <div class="timeline-body">
+                                                                @b1.textbehavior โดนหักคะแนน @b1.score  คะแนน
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            <!-- END timeline item -->
+                                            <!-- timeline item -->
+                                            @if (datac.Count > 0)
+                                            {
+                                                <div>
+                                                    <i class="fas fa-camera bg-purple"></i>
+                                                    @foreach (var c1 in datac)
+                                                    {
+                                                        string[] Protourl = c1.photourl.Split(',');
+                                                        int y = 0;
+                                                        <div class="timeline-item">
+                                                            <span class="time"><i class="far fa-clock"></i> @c1.lastupdate</span>
+
+                                                            <h3 class="timeline-header"><a href="#">เพิ่มคะแนนความประพฤติ</a> @c1.titlebehavior</h3>
+
+                                                            <div class="timeline-body">
+
+                                                                @foreach (var img in Protourl)
+                                                                {
+                                                                    <img src="@("~/Uploads/student/" + c1.ss_code + "/behavior/" + Protourl[y])" asp-append-version="true" width="150" alt="Image">
+                                                                    y += 1;
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            <!-- END timeline item -->
+
+
+                                        }
+
+                                        <div>
+                                            <i class="far fa-clock bg-gray"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /.tab-pane -->
+
+                            </div>
+                            <!-- /.tab-content -->
+                        </div><!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+                <!-- /.col -->
+            </div>
+        }
+    </div>
+    <form>
+        <!-- Modal -->
+        <div class="modal fade" id="myModal" role="dialog">
+            <div class="modal-dialog   modal-lg">
+
+                <!-- Modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title">ข้อมูลรายละเอียดการตัดคะแนน</h4>
+                    </div>
+                    <div class="modal-body ">
+                        <div id="popup">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                       
+                        <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+</section>
+<script type="text/javascript">function autoTab(obj) {
+        var pattern = new String("_-____-_____-_-__"); // กำหนดรูปแบบในนี้
+
+        var pattern_ex = new String("-"); // กำหนดสัญลักษณ์หรือเครื่องหมายที่ใช้แบ่งในนี้
+
+        var returnText = new String("");
+
+        var obj_l = obj.value.length;
+
+        var obj_l2 = obj_l - 1;
+
+        for (i = 0; i < pattern.length; i++) {
+
+            if (obj_l2 == i && pattern.charAt(i + 1) == pattern_ex) {
+
+                returnText += obj.value + pattern_ex;
+
+                obj.value = returnText;
+
+            }
+
+        }
+
+        if (obj_l >= pattern.length) {
+
+            obj.value = obj.value.substr(0, pattern.length);
+
+        }
+
+    }
+    ///วันที่เปลี่ยน
+    function show(input) {
+        //  alert("test");
+        //Send the JSON array to Controller using AJAX.
+        $.ajax({
+            type: "POST",
+            url: "/Home/checkidcard?idref=" + $("#id").val(),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+
+                if (response.success) {
+                    $("#id").val("").focus();
+                    alert(response.responseText);
+                }
+            }
+        });
+    }</script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+         $("#datepickerend").datepicker({
+        dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+        dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+        monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+        monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+         });
+
+
+    $('#myModal').on('shown.bs.modal', function () {
+       
+    })
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>

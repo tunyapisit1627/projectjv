@@ -1,0 +1,228 @@
+﻿@model projectjv.Models.vehicle
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลยานพาหนะ";
+    IList<student> sqlItems = ViewBag.student;
+    var uurlstu = Context.Session.GetString("s_code");
+    var img1 = "";
+    var img2 = "";
+}
+<body class="hold-transition sidebar-mini">
+    <form asp-action="vehicleAdd" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="s_floor" value="@sqlItems[0].s_floor" />
+        <input type="hidden" asp-for="room_id" value="@sqlItems[0].room_id" />
+        @try
+        {
+            if (Model.PhotoUrl1 == null)
+            {
+                <input type="hidden" asp-for="ProfilePhoto1" value="" />
+                <input type="hidden" asp-for="ProfilePhoto2" value="" />
+            }
+            else
+            {
+                <input type="hidden" asp-for="ProfilePhoto1" />
+                <input type="hidden" asp-for="ProfilePhoto2" />
+            }
+        }
+        catch
+        {
+            <input type="hidden" asp-for="ProfilePhoto1" />
+            <input type="hidden" asp-for="ProfilePhoto2" />
+        }
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">1.ข้อมูลส่วนตัว</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+
+                                <img id="pvpt" src="@("~/Uploads/student/" + sqlItems[0].PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+                                     height="130" style="border:1px;margin-top:20px;" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_code" class="control-label"></label>
+                                <input asp-for="s_code" class="form-control" value="@sqlItems[0].s_code" readonly />
+                                <span asp-validation-for="s_code" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" value="@sqlItems[0].s_fname" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" value="@sqlItems[0].titleId" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label class="control-label"></label>
+                                <input class="form-control" value="@sqlItems[0].s_lname" readonly />
+                                <span class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="control-label">ปรเภทการเดินทาง</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("typevehicleid", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label asp-for="tabien" class="control-label"></label>
+                                <input asp-for="tabien" class="form-control" />
+                                <span asp-for="tabien" class="text-danger"></span>
+                                <label class="control-label">ในกรณีเดินทางเท้าให้ใส่ -</label>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 1 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">5.รูปภาพ</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-12 col-sm-6">
+                            <div class="form-group">
+                                <div class="custom-file">
+                                    <label asp-for="ProfilePhoto1" class="control-label"></label>
+                                    <div class="custom-file">
+                                        <input name="postedFiles1" asp-for="ProfilePhoto1" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt1').src = window.URL.createObjectURL(this.files[0])" />
+                                        <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                                    </div>
+                                    <span asp-validation-for="ProfilePhoto1" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="ProfilePhoto2" class="control-label"></label>
+                            <div class="custom-file">
+                                <input name="postedFiles2" asp-for="ProfilePhoto2" class="custom-file-input" id="pg" onchange="document.getElementById('pvpt2').src = window.URL.createObjectURL(this.files[0])" />
+                                <label class="custom-file-label" for="pg">กรุณาเลือกรูป</label>
+                            </div>
+                            <span asp-validation-for="ProfilePhoto2" class="text-danger"></span>
+
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                    </div>
+                    <div class="col-sm-12">
+                        @try
+                        {
+                            img1 = Model.PhotoUrl1;
+                        }
+                        catch
+                        {
+                            img1 = "no.png";
+                        }
+                        @try
+                        {
+                            img2 = Model.PhotoUrl2;
+                        }
+                        catch
+                        {
+                            img2 = "no.png";
+                        }
+
+                        <img id="pvpt1" src="@("~/Uploads/vehicle/" + uurlstu +"/" + img1)" asp-append-version="true" class="responsive" alt="Logo Image" width="800"
+                             height="600" style="border:1px;margin-top:20px;" />
+                    </div>
+                    <div class="col-sm-12">
+                        <img id="pvpt2" src="@("~/Uploads/vehicle/"+ uurlstu +"/" +img2)" asp-append-version="true" class="responsive" alt="Logo Image" width="800"
+                             height="600" style="border:1px;margin-top:20px;" />
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 2 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname
+            </div>
+            <style>
+                .responsive {
+                    width: 100%;
+                    height: auto;
+                }
+            </style>
+            <!-- /.container-fluid -->
+        </section>
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="visitlist" asp-controller="Visit" class="btn btn-default float-right">Cancel</button>
+        </div>
+    </form>
+</body>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}}
+    <link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+    <script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+    <script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+    <script src="~/plugins/jquery/jquery.min.js"></script>
+    <script>$(function () {
+            //Initialize Select2 Elements/
+            $('.select2').select2()
+
+            //Initialize Select2 Elements/
+            $('.select2bs4').select2({
+                theme: 'bootstrap4'
+            })
+        });</script>

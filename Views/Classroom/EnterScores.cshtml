@@ -1,0 +1,77 @@
+@model projectjv.Models.EnterScoresViewModel
+
+<h1>กรอกคะแนนกลุ่ม: @Model.GroupName</h1>
+
+<div class="form-check mb-3">
+    <input type="checkbox" class="form-check-input" id="passAllCheckbox">
+    <label class="form-check-label" for="passAllCheckbox">
+        ติ๊กที่นี่เพื่อให้คะแนนผ่านทั้งหมด (100 คะแนน)
+    </label>
+</div>
+
+<input type="hidden" id="groupId" value="@Model.GroupID" />
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>รหัสนักเรียน</th>
+            <th>ชื่อ-นามสกุล</th>
+            <th>คะแนน</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in Model.Students)
+        {
+            <tr>
+                <td>@student.StudentID</td>
+                <td>@student.StudentName</td>
+                <td>
+                    <input type="number" 
+                           class="form-control score-input"
+                           data-studentid="@student.StudentID" 
+                           value="@student.Score" />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Event listener for the "Pass All" checkbox
+        $('#passAllCheckbox').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('.score-input').val(100);
+                $('.score-input').each(function() {
+                    $(this).trigger('change');
+                });
+            }
+        });
+
+        // Event listener for each individual score input
+        $('.score-input').on('change', function() {
+            var studentId = $(this).data('studentid');
+            var score = $(this).val();
+            var groupId = $('#groupId').val();
+
+            $.ajax({
+                url: '@Url.Action("SaveScoreAuto", "Classroom")',
+                type: 'POST',
+                data: {
+                    studentId: studentId,
+                    groupId: groupId,
+                    score: score
+                },
+                success: function(response) {
+                    console.log('บันทึกข้อมูลสำเร็จ', response);
+                },
+                error: function(error) {
+                    console.error('เกิดข้อผิดพลาดในการบันทึกข้อมูล', error);
+                }
+            });
+        });
+    });
+</script>
+}

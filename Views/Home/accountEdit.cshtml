@@ -1,0 +1,397 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Http;
+@model projectjv.Models.Account
+
+@{
+    ViewData["Title"] = "Edit";
+}
+<h4>แก้ไขข้อมูลผู้ใช้งานระบบ</h4>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="accountEdit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="id" />
+            <input type="hidden" asp-for="s_code" />
+            <input type="hidden" asp-for="idref" />
+            <input type="hidden" asp-for="status" />
+            <div class="form-group">
+                <label asp-for="Fullname" class="control-label"></label>
+                <input asp-for="Fullname" class="form-control" />
+                <span asp-validation-for="Fullname" class="text-danger"></span>
+            </div>
+            @if (ViewBag.u_coce == "1")
+            {
+                <div class="form-group">
+                    <label>กลุ่ม</label>
+                    @Html.DropDownListFor(m => m.g_Code, (IEnumerable<SelectListItem>)ViewBag.GroupData, "ทั้งหมด", new { @id = "g_Code", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentType })
+                    <span asp-validation-for="g_Code" class="text-danger"></span>
+                </div>
+                <div class="form-group" id="row_dim">
+                    <label asp-for="s_floor" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.s_floor, ViewBag.floor as SelectList, "เลือกระดับชั้น", new { @class = "form-control select2" })
+                    <span asp-validation-for="s_floor" class="text-danger"></span>
+                </div>
+                <div class="form-group" id="row_dim1">
+                    <label asp-for="s_floor" class="control-label"></label>
+                    @Html.DropDownListFor(m => m.room_id, ViewBag.room as SelectList, "เลือกห้อง", new { @class = "form-control select2" })
+                    <span asp-validation-for="room_id" class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                if (ViewBag.statusupdatefloor == "1")
+                {
+                    <div class="form-group">
+                        <label>กลุ่ม</label>
+                        @Html.DropDownListFor(m => m.g_Code, (IEnumerable<SelectListItem>)ViewBag.GroupData, "ทั้งหมด", new { @id = "g_Code", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentType })
+                        <span asp-validation-for="g_Code" class="text-danger"></span>
+                    </div>
+                    <div class="form-group" id="row_dim">
+                        <label asp-for="s_floor" class="control-label"></label>
+                        @Html.DropDownListFor(m => m.s_floor, ViewBag.floor as SelectList, "เลือกระดับชั้น", new { @class = "form-control select2" })
+                        <span asp-validation-for="s_floor" class="text-danger"></span>
+                    </div>
+                    <div class="form-group" id="row_dim1">
+                        <label asp-for="room_id" class="control-label"></label>
+                        @Html.DropDownListFor(m => m.room_id, ViewBag.room as SelectList, "เลือกห้อง", new { @class = "form-control select2" })
+                        <span asp-validation-for="room_id" class="text-danger"></span>
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden" asp-for="s_floor" />
+                    <input type="hidden" asp-for="room_id" />
+                    <input type="hidden" asp-for="g_Code" />
+                }
+            }
+            <div class="form-group">
+                <label>UserName</label>
+                <input asp-for="username" id="username" type="text" class="form-control" onchange="show1(this);" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label asp-for="password" class="control-label"></label>
+                <input asp-for="password" class="form-control" />
+                <span asp-validation-for="password" class="text-danger"></span>
+            </div>
+            @if (Model.g_Code == 1)
+            {
+                <div class="form-group">
+                    <label asp-for="status" class="control-label"></label>
+                    <select asp-for="status" class="form-control">
+                        <option value="0">ระงับการใช้งาน</option>
+                        <option value="1">ใช้งาน</option>
+                    </select>
+                    <span asp-validation-for="status" class="text-danger"></span>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="status" />
+            }
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <input type="submit" value="Submit" class="btn btn-primary btn-block" />
+                </div>
+                <div class="form-group col-md-6">
+                    <a asp-action="Index" class="btn btn-secondary btn-block"><i class="fa fa-table"></i> Back to List</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>$(function () {
+            $("#g_Code").change(function () {
+                if ($("#g_Code").val() == "1") {
+                    //  $("#idref").attr('disabled');
+                    // $('#idref').val('').removeAttr("disabled").focus();
+                    // $('#idref').attr("disabled", "disabled");
+                    $('#row_dim').hide();
+                    $('#row_dim1').hide();
+                } else {
+                    $('#row_dim').show();
+                    $('#row_dim1').show();
+                }
+            });
+});
+       
+        //ห้อง
+        $(function () {
+            $("#s_floor").change(function () {
+                $.ajax({
+                    type: "Post",
+                    url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                    contentType: "html",
+                    success: function (response) {
+                        debugger
+                        $("#room_id").empty();
+                        $("#room_id").append(response);
+                    },
+                    error: function (response) {
+                        console.log(response.responseText);
+                    }
+                });
+            });
+        });</script>
+}
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        var d = new Date();
+        var toDay = d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543);
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+        $("#datepickerstart").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+        $("#datepickerend").datepicker({
+            dateFormat: 'dd/mm/yy', isBuddhist: true, defaultDate: toDay, dayNames: ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'],
+            dayNamesMin: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+            monthNames: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            monthNamesShort: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+        });
+
+        //Date and time picker
+        $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+        //Date range picker
+        $('#reservation').daterangepicker()
+        //Date range picker with time picker
+        $('#reservationtime').daterangepicker({
+            timePicker: true,
+            timePickerIncrement: 30,
+            locale: {
+                format: 'MM/DD/YYYY hh:mm A'
+            }
+        })
+        //Date range as a button
+        $('#daterange-btn').daterangepicker(
+            {
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                },
+                startDate: moment().subtract(29, 'days'),
+                endDate: moment()
+            },
+            function (start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'))
+            }
+        )
+
+        //Timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT'
+        })
+
+        //Bootstrap Duallistbox
+        $('.duallistbox').bootstrapDualListbox()
+
+        //Colorpicker
+        $('.my-colorpicker1').colorpicker()
+        //color picker with addon
+        $('.my-colorpicker2').colorpicker()
+
+        $('.my-colorpicker2').on('colorpickerChange', function (event) {
+            $('.my-colorpicker2 .fa-square').css('color', event.color.toString());
+        })
+
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        })
+
+    })
+    // BS-Stepper Init
+    document.addEventListener('DOMContentLoaded', function () {
+        window.stepper = new Stepper(document.querySelector('.bs-stepper'))
+    })
+
+    // DropzoneJS Demo Code Start
+    Dropzone.autoDiscover = false
+
+    // Get the template HTML and remove it from the doumenthe template HTML and remove it from the doument
+    var previewNode = document.querySelector("#template")
+    previewNode.id = ""
+    var previewTemplate = previewNode.parentNode.innerHTML
+    previewNode.parentNode.removeChild(previewNode)
+
+    var myDropzone = new Dropzone(document.body, { // Make the whole body a dropzone
+        url: "/target-url", // Set the url
+        thumbnailWidth: 80,
+        thumbnailHeight: 80,
+        parallelUploads: 20,
+        previewTemplate: previewTemplate,
+        autoQueue: false, // Make sure the files aren't queued until manually added
+        previewsContainer: "#previews", // Define the container to display the previews
+        clickable: ".fileinput-button" // Define the element that should be used as click trigger to select files.
+    })
+
+    myDropzone.on("addedfile", function (file) {
+        // Hookup the start button
+        file.previewElement.querySelector(".start").onclick = function () { myDropzone.enqueueFile(file) }
+    })
+
+    // Update the total progress bar
+    myDropzone.on("totaluploadprogress", function (progress) {
+        document.querySelector("#total-progress .progress-bar").style.width = progress + "%"
+    })
+
+    myDropzone.on("sending", function (file) {
+        // Show the total progress bar when upload starts
+        document.querySelector("#total-progress").style.opacity = "1"
+        // And disable the start button
+        file.previewElement.querySelector(".start").setAttribute("disabled", "disabled")
+    })
+
+    // Hide the total progress bar when nothing's uploading anymore
+    myDropzone.on("queuecomplete", function (progress) {
+        document.querySelector("#total-progress").style.opacity = "0"
+    })
+
+    // Setup the buttons for all transfers
+    // The "add files" button doesn't need to be setup because the config
+    // `clickable` has already been specified.
+    document.querySelector("#actions .start").onclick = function () {
+        myDropzone.enqueueFiles(myDropzone.getFilesWithStatus(Dropzone.ADDED))
+    }
+    document.querySelector("#actions .cancel").onclick = function () {
+        myDropzone.removeAllFiles(true)
+    }
+    $("#example1").DataTable({
+        "responsive": true, "lengthChange": false, "autoWidth": false,
+        "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+    // DropzoneJS Demo Code End</script>
+<script>$(function () {
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });</script>
+<!-- Page specific script -->
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script>$(function () {
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $('#example2').DataTable({
+            "paging": true,
+            "lengthChange": false,
+            "searching": false,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+        });
+    });
+
+    $("body").on("click", "#btnSave", function () {
+        var customers = new Array();
+        $("#example1 TBODY TR").each(function () {
+            var row = $(this);
+            var customer = {};
+            customer.Name = row.find("TD").eq(0).html();
+            customer.s_code = row.find("TD").eq(1).html().trim();
+
+
+            let num = row.find("TD").eq(0).html();
+            let text = num.toString().trim();
+            var IdName = "#c" + text;
+            var value = $(IdName).val();
+            //  var c_id = "#c_id" + text;
+            //  var valuec_id = $(c_id).val();
+            customer.c1 = value;
+            //  customer.c_id = valuec_id;
+            var datetime = $('#datepicker').val();
+            //const datetime = new Date("1-3-2022")
+            customer.checkdate = datetime;
+            customer.period = $('#id').val();
+            customer.s_floor = $('#s_floor').val();
+            customer.room_id = $('#room_id').val();
+            customers.push(customer);
+            //alert(datetime);
+
+        });
+        //Send the JSON array to Controller using AJAX.
+        $.ajax({
+            type: "POST",
+            url: "/Home/InsertCheckname",
+            data: JSON.stringify(customers),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (r) {
+
+                alert(r + " record(s) inserted.");
+
+            }
+        });
+
+    });
+    ///วันที่เปลี่ยน
+    function show(input) {
+        //  alert("test");
+        //Send the JSON array to Controller using AJAX.
+        $.ajax({
+            type: "POST",
+            url: "/Home/sendaccount?idref=" + $("#idref").val(),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+
+                if (response.success) {
+                    $("#idref").val("").focus();
+                    alert(response.responseText);
+                }
+            }
+        });
+    }
+    function show1(input) {
+        //  alert("test");
+        //Send the JSON array to Controller using AJAX.
+        $.ajax({
+            type: "POST",
+            url: "/Home/sendatausername?username=" + $("#username").val(),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (response) {
+
+                if (response.success) {
+                    $("#username").val("").focus();
+                    alert(response.responseText);
+                }
+            }
+        });
+    }</script>
+<script type="text/javascript">$(".custom-file-input").on("change", function () {
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+    });</script>

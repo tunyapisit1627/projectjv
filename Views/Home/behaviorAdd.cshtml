@@ -1,0 +1,61 @@
+﻿@model projectjv.Models.behavior
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลพฤติกรรมนักเรียน";
+    // IList<student> sqlItems = ViewBag.student;
+}
+
+<body class="hold-transition sidebar-mini">
+    <form asp-action="visitadd" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <!-- Main content -->
+        <!-- Main content -->
+        <section class="content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-outline card-info">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                Summernote
+                            </h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body">
+                            <textarea id="summernote">
+                Place <em>some</em> <u>text</u> <strong>here</strong>
+              </textarea>
+                        </div>
+                        <div class="card-footer">
+                            Visit <a href="https://github.com/summernote/summernote/">Summernote</a> documentation for more examples and information about the plugin.
+                        </div>
+                    </div>
+                </div>
+                <!-- /.col-->
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="behaviorlist" asp-controller="Home" class="btn btn-default float-right">Cancel</button>
+        </div>
+        <!-- /.content -->
+    </form>
+</body>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        
+        <script>$(function () {
+                // Summernote
+                $('#summernote').summernote()
+
+                // CodeMirror
+                CodeMirror.fromTextArea(document.getElementById("codeMirrorDemo"), {
+                    mode: "htmlmixed",
+                    theme: "monokai"
+                });
+            })</script>
+    }}
+

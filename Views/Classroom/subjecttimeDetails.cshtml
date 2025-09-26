@@ -1,0 +1,98 @@
+﻿@using projectjv.Models;
+@{
+    ViewData["Title"] = "เช็คชื่อนักเรียนรายคาบ";
+    IList<checkname> checknameItems = ViewBag.dataCheck;
+    Dayof dayof = new Dayof();
+    var aa = "";
+    int i = 1;
+    int y = 0;
+}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">วิชา:@ViewBag.name วัน : @ViewBag.period คาบ : @ViewBag.id</h3>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover">
+                    <tbody>
+
+                        @foreach (var item in ViewBag.dataHead)
+                            {
+                                y = 1;
+                            <tr data-widget="expandable-table" aria-expanded="true">
+                                <td>
+                                    <i class="expandable-table-caret fas fa-caret-right fa-fw"></i>
+                                    @i วันที่: @item.checkdate
+                                </td>
+                            </tr>
+                            <tr class="expandable-body">
+                                <td>
+                                    <div class="p-0">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <th>เลขที่</th>
+                                                <th>รหัส</th>
+                                                <th>ชื่อ-สกุล</th>
+                                                <th>สายชั้น</th>
+                                                <th>ห้อง</th>
+                                                <th>สถานะ</th>
+                                            </thead>
+                                                <tbody>
+                                                    @foreach (var x in ViewBag.datastu)
+                                                        {
+                                                            var sqldata =  checknameItems.Where(z => z.s_code == x.s_code&&z.checkdate== item.checkdate).FirstOrDefault();
+                                                        <tr>
+                                                            <td>@y</td>
+                                                            <td>@x.s_code</td>
+                                                            <td>@x.titleId@x.s_fname @x.s_lname</td>
+                                                            <td>@x.s_floor</td>
+                                                            <td>@x.room_id</td>
+                                                            @if (sqldata.c1 == "1")
+                                                            {
+                                                                <td><span class="badge bg-success">มา</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "2")
+                                                            {
+                                                                <td><span class="badge bg-danger">ขาด</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "3")
+                                                            {
+                                                                <td><span class="badge bg-primary">ลา</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "4")
+                                                            {
+                                                                <td><span class="badge bg-warning">มาสาย</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "5")
+                                                            {
+                                                                <td><span class="badge bg-danger">หนี</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "6")
+                                                            {
+                                                                <td><span class="badge bg-primary">กิจกรรม</span></td>
+                                                            }
+                                                            else if (sqldata.c1 == "7")
+                                                            {
+                                                                <td><span class="badge bg-primary">ติดโควิด</span></td>
+                                                            }
+
+                                                        </tr>
+                                                        y += 1;
+                                                    }
+
+                                                </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                                i += 1;
+                            }
+
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

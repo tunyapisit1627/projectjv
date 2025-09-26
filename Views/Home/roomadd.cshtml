@@ -1,0 +1,53 @@
+﻿@model projectjv.Models.room
+
+@{
+    ViewData["Title"] = "Create";
+}
+<h4>เพิ่มข้อมูลห้องเรียน</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="roomadd">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="id" />
+            <div class="form-group">
+                <label asp-for="level_id" class="control-label"></label>
+                @if (ViewBag.level != null)
+                {
+                    @Html.DropDownListFor(m => m.level_id, ViewBag.level as SelectList, "เลือกระดับชั้น", new { @class = "form-control" })
+                }
+            </div>
+            <div class="form-group">
+                <label asp-for="name" class="control-label"></label>
+                <input asp-for="name" class="form-control" />
+                <span asp-validation-for="name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="token" class="control-label"></label>
+                <input asp-for="token" class="form-control" />
+                <span asp-validation-for="token" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="botToken" class="control-label"></label>
+                <input asp-for="botToken" class="form-control" />
+                <span asp-validation-for="botToken" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="chatId" class="control-label"></label>
+                <input asp-for="chatId" class="form-control" />
+                <span asp-validation-for="chatId" class="text-danger"></span>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <input type="submit" value="Submit" class="btn btn-primary btn-block" />
+                </div>
+                <div class="form-group col-md-6">
+                    <a asp-action="Index" class="btn btn-secondary btn-block"><i class="fa fa-table"></i> Back to List</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

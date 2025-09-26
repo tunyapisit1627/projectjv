@@ -1,0 +1,1135 @@
+﻿@model projectjv.Models.sdq
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Http;
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลยานพาหนะ";
+    IList<student> sqlItems = ViewBag.student;
+    var uurlstu = Context.Session.GetString("s_code");
+}
+<body class="hold-transition sidebar-mini">
+    <form asp-action="sdqAdd" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="s_floor" value="@sqlItems[0].s_floor" />
+        <input type="hidden" asp-for="room_id" value="@sqlItems[0].room_id" />
+        <input type="hidden" asp-for="type" value="@ViewBag.type" />
+
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">1.ข้อมูลส่วนตัว</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- /.card-header -->
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+
+                                <img id="pvpt" src="@("~/Uploads/student/" + sqlItems[0].PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+                                     height="130" style="border:1px;margin-top:20px;" />
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_code" class="control-label"></label>
+                                <input asp-for="s_code" class="form-control" value="@sqlItems[0].s_code" readonly />
+                                <span asp-validation-for="s_code" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" asp-for="s_fname" value="@sqlItems[0].s_fname" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" asp-for="titleId" value="@sqlItems[0].titleId" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label class="control-label"></label>
+                                <input class="form-control" asp-for="s_lname" value="@sqlItems[0].s_lname" readonly />
+                                <span class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <!-- /.col -->
+                    </div>
+                </div>
+            </div>
+            <!-- /.card-body -->
+
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 1 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname ของ @ViewBag.typename
+            </div>
+            <!-- /.container-fluid -->
+        </section>
+
+
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">2.แบบประเมิน SDQ ฉบับ @ViewBag.typename ส่วนที่ 1</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="radioPrimary1" asp-for="c1" name="c1" value="0">
+                                    <label for="radioPrimary1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="radioPrimary2" asp-for="c1" name="c1" value="1">
+                                    <label for="radioPrimary2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="radioPrimary3" asp-for="c1" name="c1" value="2">
+                                    <label for="radioPrimary3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c1"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd2-1" asp-for="c2" name="c2" value="0">
+                                    <label for="rd2-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd2-2" asp-for="c2" name="c2" value="1">
+                                    <label for="rd2-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd2-3" asp-for="c2" name="c2" value="2">
+                                    <label for="rd2-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c2"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd3-1" asp-for="c2" name="c3" value="0">
+                                    <label for="rd3-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd3-2" asp-for="c3" name="c3" value="1">
+                                    <label for="rd3-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd3-3" asp-for="c3" name="c3" value="2">
+                                    <label for="rd3-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c3"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd4-1" asp-for="c4" name="c4" value="0">
+                                    <label for="rd4-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd4-2" asp-for="c4" name="c4" value="1">
+                                    <label for="rd4-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd4-3" asp-for="c4" name="c4" value="2">
+                                    <label for="rd4-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c4"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd5-1" asp-for="c5" name="c5" value="0">
+                                    <label for="rd5-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd5-2" asp-for="c5" name="c5" value="1">
+                                    <label for="rd5-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd5-3" asp-for="c5" name="c5" value="2">
+                                    <label for="rd5-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c5"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd6-1" asp-for="c6" name="c6" value="0">
+                                    <label for="rd6-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd6-2" asp-for="c6" name="c6" value="1">
+                                    <label for="rd6-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd6-3" asp-for="c6" name="c6" value="2">
+                                    <label for="rd6-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c6"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd7-1" asp-for="c7" name="c7" value="2">
+                                    <label for="rd7-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd7-2" asp-for="c7" name="c7" value="1">
+                                    <label for="rd7-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd7-3" asp-for="c7" name="c7" value="0">
+                                    <label for="rd7-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c7"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd8-1" asp-for="c8" name="c8" value="0">
+                                    <label for="rd8-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd8-2" asp-for="c8" name="c8" value="1">
+                                    <label for="rd8-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd8-3" asp-for="c8" name="c8" value="2">
+                                    <label for="rd8-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c8"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd9-1" asp-for="c9" name="c9" value="0">
+                                    <label for="rd9-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd9-2" asp-for="c9" name="c9" value="1">
+                                    <label for="rd9-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd9-3" asp-for="c9" name="c9" value="2">
+                                    <label for="rd9-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c9"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd10-1" asp-for="c10" name="c10" value="0">
+                                    <label for="rd10-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd10-2" asp-for="c10" name="c10" value="1">
+                                    <label for="rd10-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd10-3" asp-for="c10" name="c10" value="2">
+                                    <label for="rd10-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c10"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd11-1" asp-for="c11" name="c11" value="2">
+                                    <label for="rd11-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd11-2" asp-for="c11" name="c11" value="1">
+                                    <label for="rd11-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd11-3" asp-for="c11" name="c11" value="0">
+                                    <label for="rd11-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c11"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd12-1" asp-for="c12" name="c12" value="0">
+                                    <label for="rd12-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd12-2" asp-for="c12" name="c12" value="1">
+                                    <label for="rd12-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd12-3" asp-for="c12" name="c12" value="2">
+                                    <label for="rd12-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c12"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd13-1" asp-for="c13" name="c13" value="0">
+                                    <label for="rd13-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd13-2" asp-for="c13" name="c13" value="1">
+                                    <label for="rd13-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd13-3" asp-for="c13" name="c13" value="2">
+                                    <label for="rd13-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c13"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd14-1" asp-for="c14" name="c14" value="2">
+                                    <label for="rd14-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd14-2" asp-for="c14" name="c14" value="1">
+                                    <label for="rd14-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd14-3" asp-for="c14" name="c14" value="0">
+                                    <label for="rd14-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c14"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd15-1" asp-for="c15" name="c15" value="0">
+                                    <label for="rd15-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd15-2" asp-for="c15" name="c15" value="1">
+                                    <label for="rd15-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd15-3" asp-for="c15" name="c15" value="2">
+                                    <label for="rd15-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c15"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd16-1" asp-for="c16" name="c16" value="0">
+                                    <label for="rd16-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd16-2" asp-for="c16" name="c16" value="1">
+                                    <label for="rd16-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd16-3" asp-for="c16" name="c16" value="2">
+                                    <label for="rd16-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c16"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd17-1" asp-for="c17" name="c17" value="0">
+                                    <label for="rd17-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd17-2" asp-for="c17" name="c17" value="1">
+                                    <label for="rd17-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd17-3" asp-for="c17" name="c17" value="2">
+                                    <label for="rd17-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c17"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd18-1" asp-for="c18" name="c18" value="0">
+                                    <label for="rd18-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd18-2" asp-for="c18" name="c18" value="1">
+                                    <label for="rd18-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd18-3" asp-for="c18" name="c18" value="2">
+                                    <label for="rd18-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c18"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd19-1" asp-for="c19" name="c19" value="0">
+                                    <label for="rd19-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd19-2" asp-for="c19" name="c19" value="1">
+                                    <label for="rd19-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd19-3" asp-for="c19" name="c19" value="2">
+                                    <label for="rd19-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c19"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd20-1" asp-for="c20" name="c20" value="0">
+                                    <label for="rd20-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd20-2" asp-for="c20" name="c20" value="1">
+                                    <label for="rd20-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd20-3" asp-for="c20" name="c20" value="2">
+                                    <label for="rd20-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c20"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd21-1" asp-for="c21" name="c21" value="2">
+                                    <label for="rd21-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd21-2" asp-for="c21" name="c21" value="1">
+                                    <label for="rd21-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd21-3" asp-for="c21" name="c21" value="0">
+                                    <label for="rd21-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c21"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd22-1" asp-for="c22" name="c22" value="0">
+                                    <label for="rd22-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd22-2" asp-for="c22" name="c22" value="1">
+                                    <label for="rd22-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd22-3" asp-for="c22" name="c22" value="2">
+                                    <label for="rd22-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c22"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd23-1" asp-for="c23" name="c23" value="0">
+                                    <label for="rd23-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd23-2" asp-for="c23" name="c23" value="1">
+                                    <label for="rd23-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd23-3" asp-for="c23" name="c23" value="2">
+                                    <label for="rd23-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c23"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd24-1" asp-for="c24" name="c24" value="0">
+                                    <label for="rd24-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd24-2" asp-for="c24" name="c24" value="1">
+                                    <label for="rd24-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd24-3" asp-for="c24" name="c24" value="2">
+                                    <label for="rd24-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c24"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <!-- radio -->
+                            <div class="form-group clearfix">
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd25-1" asp-for="c25" name="c25" value="2">
+                                    <label for="rd25-1">
+                                        ไม่จริง
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd25-2" asp-for="c25" name="c25" value="1">
+                                    <label for="rd25-2">
+                                        ไม่แน่ใจ
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <input type="radio" id="rd25-3" asp-for="c25" name="c25" value="0">
+                                    <label for="rd25-3">
+                                        จริง
+
+                                    </label>
+                                </div>
+                                <div class="icheck-primary d-inline">
+                                    <label asp-for="c25"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 2 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname ของ @ViewBag.typename
+            </div>
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">2.แบบประเมิน SDQ ฉบับ @ViewBag.typename ส่วนที่ 2</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d" id="d_1" name="d" value="ไม่มีปัญหา">
+                                    <label for="d_1" class="custom-control-label">ไม่มีปัญหา</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d_2" asp-for="d" name="d" value="มีปัญหาเล็กน้อย">
+                                    <label for="d_2" class="custom-control-label">มีปัญหาเล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d_3" asp-for="d" name="d" value="มีปัญหาชัดเจน">
+                                    <label for="d_3" class="custom-control-label">มีปัญหาชัดเจน</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d_4" asp-for="d" name="d" value="มีปัญหาอย่างรุนแรง">
+                                    <label for="d_4" class="custom-control-label">มีปัญหาอย่างรุนแรง</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p1">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d1" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d1" id="d1_1" name="d1" value="น้อยกว่า 1 เดือน">
+                                    <label for="d1_1" class="custom-control-label">น้อยกว่า 1 เดือน</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d1_2" asp-for="d1" name="d1" value="1–5 เดือน">
+                                    <label for="d1_2" class="custom-control-label">1–5 เดือน</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d1_3" asp-for="d1" name="d1" value="6–12 เดือน">
+                                    <label for="d1_3" class="custom-control-label">6–12 เดือน</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d1_4" asp-for="d1" name="d1" value="มากกว่า 1 ปี">
+                                    <label for="d1_4" class="custom-control-label">มากกว่า 1 ปี</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p2">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d2" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d2" id="d2_1" name="d2" value="0">
+                                    <label for="d2_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d2_2" asp-for="d2" name="d2" value="0">
+                                    <label for="d2_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d2_3" asp-for="d2" name="d2" value="1">
+                                    <label for="d2_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d2_4" asp-for="d2" name="d2" value="2">
+                                    <label for="d2_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p3">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d3" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d3" id="d3_1" name="d3" value="0">
+                                    <label for="d3_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d3_2" asp-for="d3" name="d3" value="0">
+                                    <label for="d3_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d3_3" asp-for="d3" name="d3" value="1">
+                                    <label for="d3_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d3_4" asp-for="d3" name="d3" value="2">
+                                    <label for="d3_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p4">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d4" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d4" id="d4_1" name="d4" value="0">
+                                    <label for="d4_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d4_2" asp-for="d4" name="d4" value="0">
+                                    <label for="d4_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d4_3" asp-for="d4" name="d4" value="1">
+                                    <label for="d4_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d4_4" asp-for="d4" name="d4" value="2">
+                                    <label for="d4_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="p5">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d2" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d5" id="d5_1" name="d5" value="0">
+                                    <label for="d5_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d5_2" asp-for="d5" name="d5" value="0">
+                                    <label for="d5_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d5_3" asp-for="d5" name="d5" value="1">
+                                    <label for="d5_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d5_4" asp-for="d5" name="d5" value="2">
+                                    <label for="d5_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p6">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d6" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d6" id="d6_1" name="d6" value="0">
+                                    <label for="d6_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d6_2" asp-for="d6" name="d6" value="0">
+                                    <label for="d6_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d6_3" asp-for="d6" name="d6" value="1">
+                                    <label for="d6_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d6_4" asp-for="d6" name="d6" value="2">
+                                    <label for="d6_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row" id="p7">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="d7" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="d7" id="d7_1" name="d7" value="0">
+                                    <label for="d7_1" class="custom-control-label">ไม่เลย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d7_2" asp-for="d7" name="d7" value="0">
+                                    <label for="d7_2" class="custom-control-label">เล็กน้อย</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d7_3" asp-for="d7" name="d7" value="1">
+                                    <label for="d7_3" class="custom-control-label">ค่อนข้างมาก</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="d7_4" asp-for="d7" name="d7" value="2">
+                                    <label for="d7_4" class="custom-control-label">มากที่สุด</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 3 ของ @sqlItems[0].titleId @sqlItems[0].s_fname @sqlItems[0].s_lname ของ @ViewBag.typename
+            </div>
+        </section>
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="visitlist" asp-controller="Visit" class="btn btn-default float-right">Cancel</button>
+        </div>
+    </form>
+</body>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}}
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        //Initialize Select2 Elements/
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+
+
+        $('input[name=d]').click(function () {
+            if (this.id == "d_1") {
+                $('#p1').hide();
+                $('#p2').hide();
+                $('#p3').hide();
+                $('#p4').hide();
+                $('#p5').hide();
+                $('#p6').hide();
+                $('#p7').hide();
+            } else {
+                $('#p1').show();
+                $('#p2').show();
+                $('#p3').show();
+                $('#p4').show();
+                $('#p5').show();
+                $('#p6').show();
+                $('#p7').show();
+            }
+        });
+
+    });</script>
+
+@try
+{
+    @if (Model.d == "ไม่มีปัญหา")
+    {
+        <script>$(document).ready(function () {
+                $('#p1').hide();
+                $('#p2').hide();
+                $('#p3').hide();
+                $('#p4').hide();
+                $('#p5').hide();
+                $('#p6').hide();
+                $('#p7').hide();
+            });</script>
+    }
+    else
+    {
+        <script>$(document).ready(function () {
+                $('#p1').show();
+                $('#p2').show();
+                $('#p3').hishowde();
+                $('#p4').show();
+                $('#p5').show();
+                $('#p6').show();
+                $('#p7').show();
+            });</script>
+    }
+}
+catch
+{
+    <script>$(document).ready(function () {
+            $('#p1').show();
+            $('#p2').show();
+            $('#p3').hishowde();
+            $('#p4').show();
+            $('#p5').show();
+            $('#p6').show();
+            $('#p7').show();
+        });</script>
+}
+

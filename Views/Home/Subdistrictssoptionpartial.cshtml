@@ -1,0 +1,12 @@
+﻿<option value="">--เลือกตำบล-</option>
+@if (ViewBag.Subdistrictsoption != null)
+{
+
+    foreach (var item in ViewBag.Subdistrictsoption)
+    {
+
+        <option value="@item.Value">@item.Text </option>
+
+    }
+
+}

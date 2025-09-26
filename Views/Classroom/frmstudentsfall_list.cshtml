@@ -1,0 +1,681 @@
+﻿@model IEnumerable<studentsfall>
+
+@{
+    ViewData["Title"] = "ข้อมูลนักเรียนที่มีผลการเรียนไม่ผ่าน";
+    int i = 1;
+    IList<title> titles = ViewBag.titledata;
+    IList<studentsfall> students = ViewBag.students;
+    IList<category> categories = ViewBag.categories;
+
+    var result = students.Where(x=>x.status=="1").GroupBy(x => x.u_code).Select(g => new
+    {
+        u_code=g.Key,
+        uCount=g.Count()
+    })
+        .OrderByDescending(g => g.uCount)
+        .Take(10) // ดึง 10 รายการที่มีจำนวนมากที่สุด
+        .ToList()
+        ;
+    var stuvalues = students.GroupBy(x => x.s_code).Select(g => new
+    {
+        s_code = g.Key,
+        sCount = g.Count() > 1
+    }).ToList();
+    ;
+
+    var stucount = stuvalues.Count();
+    var studata= students.Where(x => x.status != "3"&&x.status!="4").GroupBy(x => x.s_code).Select(g => new
+    {
+        s_code = g.Key,
+        sCount = g.Count()
+    })
+        .OrderByDescending(g => g.sCount)
+       // .Take(10) // ดึง 10 รายการที่มีจำนวนมากที่สุด
+        .ToList()
+        ;
+    var studata1 = students.Where(x => x.status == "1").GroupBy(x => x.s_code).Select(g => new
+    {
+        s_code = g.Key,
+        sCount = g.Count()
+    })
+        .OrderByDescending(g => g.sCount)
+        .ToList()
+        ;
+    var stucount1 = studata1.Count();///จำนวนนักเรียนที่ยังไม่แก้
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">ข้อมูลนักเรียนที่มีผลการเรียนไม่ผ่าน</h2>
+    </div>
+    <!-- /.card-header -->
+    <div class="row">
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info elevation-1"><i class="fas fa-cog"></i></span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text"><a asp-action="frmstudentsfall_list" asp-controller="Classroom" asp-route-status="4">อนุมัติแล้ว</a></span>
+                    <span class="info-box-number">
+                        @students.Count(x => x.status == "4")
+                        <small>คน</small>
+                    </span>
+                </div>
+                <!-- /.info-box-content -->
+            </div>
+            <!-- /.info-box -->
+        </div>
+        <!-- /.col -->
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+                <span class="info-box-icon bg-danger elevation-1"><i class="fas fa-thumbs-up"></i></span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text"><a asp-action="frmstudentsfall_list" asp-controller="Classroom" asp-route-status="3">รอการอนุมัติ</a></span>
+                    <span class="info-box-number">@students.Count(x => x.status == "3")</span>
+                </div>
+                <!-- /.info-box-content -->
+            </div>
+            <!-- /.info-box -->
+        </div>
+        <!-- /.col -->
+        <!-- fix for small devices only -->
+        <div class="clearfix hidden-md-up"></div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+                <span class="info-box-icon bg-success elevation-1"><i class="fas fa-shopping-cart"></i></span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text"><a asp-action="frmstudentsfall_list" asp-controller="Classroom" asp-route-status="2">กำลังดำเนินการ </a></span>
+                    <span class="info-box-number">@students.Count(x => x.status == "2")</span>
+                </div>
+                <!-- /.info-box-content -->
+            </div>
+            <!-- /.info-box -->
+        </div>
+        <!-- /.col -->
+        <div class="col-12 col-sm-6 col-md-3">
+            <div class="info-box mb-3">
+                <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-users"></i></span>
+
+                <div class="info-box-content">
+                    <span class="info-box-text"><a asp-action="frmstudentsfall_list" asp-controller="Classroom" asp-route-status="1">ยังไม่ได้ติดต่อแก้ไข</a></span>
+                    <span class="info-box-number">@students.Count(x => x.status == "1")/@stucount1 คน</span>
+                </div>
+                <!-- /.info-box-content -->
+            </div>
+            <!-- /.info-box -->
+        </div>
+        <!-- /.col -->
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <p class="text-center">
+                    <strong>นักเรียนทั้งหมด @stucount คน </strong>
+                </p>
+                <div class="card card-primary card-tabs">
+                    <div class="card-header p-0 pt-1">
+                        <ul class="nav nav-tabs" id="custom-tabs-one-tab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="custom-tabs-one-home-tab" data-toggle="pill" href="#custom-tabs-one-home" role="tab" aria-controls="custom-tabs-one-home" aria-selected="true">ครู</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="custom-tabs-one-profile-tab" data-toggle="pill" href="#custom-tabs-one-profile" role="tab" aria-controls="custom-tabs-one-profile" aria-selected="false">นักเรียน</a>
+                            </li>
+                           
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="custom-tabs-one-tabContent">
+                            <div class="tab-pane fade show active" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
+                                <div class="card">
+                                    <div class="card-header border-transparent">
+                                        <h3 class="card-title">ครู</h3>
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- /.card-header -->
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table m-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ชื่อ-สกุล</th>
+                                                        <th align="center">จำนวนที่ยังไม่ได้แก้ไข</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var y in result)
+                                                    {
+                                                        var dd = students.Where(x => x.u_code == y.u_code).FirstOrDefault();
+                                                        <tr>
+                                                            <td><a asp-action="frmstudentsfall_list" asp-controller="Classroom" asp-route-t_id="@y.u_code" asp-route-status="1">@dd.Teacher.title.titleName@dd.Teacher.fname @dd.Teacher.lname </a></td>
+                                                            <td align="center">
+                                                                @if (y.uCount < 10)
+                                                                {
+                                                                    <span class="badge badge-success">@y.uCount</span>
+                                                                }
+                                                                else if (y.uCount < 30)
+                                                                {
+                                                                    <span class="badge badge-warning">@y.uCount</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge badge-danger">@y.uCount</span>
+                                                                }
+
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- /.table-responsive -->
+                                    </div>
+                                    <!-- /.card-body -->
+                                    <!-- /.card-footer -->
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="custom-tabs-one-profile" role="tabpanel" aria-labelledby="custom-tabs-one-profile-tab">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">นักเรียนที่ยังไม่ได้แก้</h3>
+                                    </div>
+                                    <!-- ./card-header -->
+                                    <div class="card-body">
+                                        <table class="table table-bordered table-hover">
+                                            <thead>
+                                                <tr>
+
+                                                    <th>รหัส</th>
+                                                    <th>คำนำ</th>
+                                                    <th>ชื่อ</th>
+                                                    <th>สกุล</th>
+                                                    <th>จำนวน</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="studentTableBody">
+                                                @foreach (var dr in studata.Take(10))
+                                                {
+                                                    var dd = students.Where(x => x.s_code == dr.s_code).FirstOrDefault();
+                                                    var dt = students.Where(x => x.s_code == dr.s_code).ToList();
+                                                    var xx = 1;
+                                                    <tr data-widget="expandable-table" aria-expanded="false">
+                                                        <td>@dr.s_code</td>
+                                                        <td>@dd.Student.titleId</td>
+                                                        <td>@dd.Student.s_fname</td>
+                                                        <td>@dd.Student.s_lname</td>
+                                                        <td>@dr.sCount</td>
+                                                    </tr>
+                                                    <tr class="expandable-body">
+                                                        <td colspan="5">
+                                                            <table class="table table-bordered">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th style="width: 10px">#</th>
+                                                                        <th>รหัสวิชา</th>
+                                                                        <th>ชื่อวิชา</th>
+                                                                        <th>ครูผู้สอน</th>
+                                                                        <th style="width: 40px">ผล</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @foreach (var ddr in dt)
+                                                                    {
+
+
+                                                                        <tr>
+                                                                            <td>@xx</td>
+                                                                            <td>@ddr.c_code</td>
+                                                                            <td>@ddr.c_name</td>
+                                                                            <td>@ddr.Teacher.title.titleName@ddr.Teacher.fname @ddr.Teacher.lname</td>
+                                                                            <td><span class="badge bg-danger">@ddr.grade</span></td>
+                                                                        </tr>
+
+                                                                    }
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                }
+
+
+                                            </tbody>
+                                        </table>
+                                        <button id="showAllButton" class="btn btn-primary" onclick="showAllStudents()">แสดงทั้งหมด</button>
+                                    </div>
+                                    <!-- /.card-body -->
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </div>
+                    <!-- /.card -->
+                </div>
+               
+                <!-- /.chart-responsive -->
+            </div>
+            <!-- /.col -->
+            <div class="col-md-4">
+                <p class="text-center">
+                    <strong>สถิติการแก้ไขผลการเรียนของกลุ่มสาระ</strong>
+                </p>
+
+                @foreach (var dc in categories)
+                {
+                    var a1 = students.Count(x => x.Teacher.categoryId == dc.categoryId.ToString() && x.status == "4");
+                    var a2 = students.Count(x => x.Teacher.categoryId == dc.categoryId.ToString());
+                    var total = 0;
+                    var sum = 100;
+                    try
+                    {
+                        total = (a1 * 100) / a2;
+                    }
+                    catch
+                    {
+                        total = 0;
+                    }
+                    var sumtotol = sum - total;
+                    <div class="progress-group">
+                        <a data-toggle="modal" data-target="#myModal" href="javascript:;" class="details" data-id="@dc.categoryId">
+                            @dc.categoryName
+                            <span class="float-right"><b>@a1</b>/@a2</span>
+                            <div class="progress progress-sm">
+                                @if (total < 50)
+                                {
+                                    <div class="progress-bar bg-danger" style="width: @total%"></div>
+                                }
+                                else if (total < 80)
+                                {
+                                    <div class="progress-bar bg-warning" style="width: @total%"></div>
+                                }
+                                else if (total < 100)
+                                {
+                                    <div class="progress-bar bg-primary" style="width: @total%"></div>
+                                }
+                                else if (total == 100)
+                                {
+                                    <div class="progress-bar bg-success" style="width: @total%"></div>
+                                }
+
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+            <!-- /.col -->
+        </div>
+        <!-- /.row -->
+    </div>
+    <div>
+        <form asp-controller="Classroom" asp-action="frmstudentsfall_list">
+            <div class="card-body">
+                <!-- Main content -->
+                <section class="content">
+                    <div class="container-fluid">
+                        <!-- SELECT2 EXAMPLE -->
+                        <div class="card card-default">
+                            <div class="card-header">
+                                <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                <div class="card-tools">
+                                    <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- /.card-header -->
+
+
+                            <div class="card-body">
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">กลุ่มสาระ</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("c_id", (IEnumerable<SelectListItem>)ViewBag.levelDataC, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypeC })
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">ครู</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("t_id", (IEnumerable<SelectListItem>)ViewBag.levelDataT, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypeT })
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">สายชั้น</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "ทั้งหมด", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">ห้อง</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("room", (IEnumerable<SelectListItem>)ViewBag.roomData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (int)ViewBag.currentTyperoom })
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">สถานะ</label>
+                                    <div class="col-sm-10">
+                                        @Html.DropDownList("status", (IEnumerable<SelectListItem>)ViewBag.statusData, "ทั้งหมด", new { @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypestatus })
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">สถานะ</label>
+                                    <div class="col-sm-10">
+                                        <div class="icheck-primary d-inline">
+                                            <input type="radio" id="cb1" name="cb1" value="1" checked="@ViewBag.cb1">
+                                            <label for="cb1">
+                                                สถานะที่มีปัญหา
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="inputEmail3" class="col-sm-2 col-form-label">เรียงข้อมูล</label>
+                                    <div class="col-sm-10">
+                                        <div class="icheck-primary d-inline">
+                                            <select id="Sort" name="Sort" class="select2" style="width: 100%;">
+                                                <option selected value="ASC">น้อยไปมาก</option>
+                                                <option value="DESC">มากไปน้อย</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.container-fluid -->
+                </section>
+                <!-- /.content -->
+                <!-- /.card-body -->
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-info">ค้นหา</button>
+                    <button asp-action="frmimportstudentsfall" asp-controller="Classroom" class="btn btn-info">Import File </button>
+                    <button type="submit" class="btn btn-default float-right">Cancel</button>
+                </div>
+                <!-- /.card-footer -->
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <table id="example1" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>
+                        #
+                    </th>
+                    <th>
+                        รหัสนักเรียน
+                    </th>
+                    <th>
+                        คำนำหน้า
+                    </th>
+                    <th>
+                        ชื่อ
+                    </th>
+                    <th>
+                        นามสกุล
+                    </th>
+                    <th>
+                        สายชั้น
+                    </th>
+                    <th>
+                        ห้อง
+                    </th>
+                    <th>รหัสวิชา</th>
+                    <th>ชื่อวิชา</th>
+                    <th>ครูผู้สอน</th>
+                    <th>ผล</th>
+                    <th>
+                        สถานะ
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var item in ViewBag.StudentData)
+                    {
+                        var data = students.Where(x => x.s_code == item.StudentId).ToList();
+                        if (ViewBag.currentTypestatus != null)
+                        {
+                            string st = ViewBag.currentTypestatus;
+                            List<string> m_idList = st.Split(',').ToList();
+                            data = data.Where(x => m_idList.Contains(x.status)).ToList();
+                        }
+                        foreach (var dr in data)
+                        {
+                            var status = "";
+                            // var dstu = students.Where(x => x.s_code == item.s_code).FirstOrDefault();
+                        <tr>
+                            <td>
+                                @i
+                            </td>
+                            <td>
+                                @dr.s_code
+                            </td>
+                            <td>
+                                @dr.Student.titleId
+                            </td>
+                            <td>
+                                @dr.Student.s_fname
+                            </td>
+                            <td>
+                                @dr.Student.s_lname
+                            </td>
+                            <td>
+                                @dr.Student.s_floor
+                            </td>
+                            <td>
+                                @dr.Student.room_id
+                            </td>
+                            <td>
+                                @dr.c_code
+                            </td>
+                            <td>
+                                @dr.c_name
+                            </td>
+                            <td>
+                               @dr.Teacher.title.titleName@dr.Teacher.fname @dr.Teacher.lname
+                            </td>
+                            <td>@dr.grade</td>
+                            <td>
+                                @if (dr.status == "1")
+                                {
+                                    <p class="text-danger">ลงทะเบียนแก้ไขผล</p>
+                                }
+                                else if (dr.status == "2")
+                                {
+                                    <p class="text-warning">ครูมอบหมายงาน</p>
+                                }
+                                else if (dr.status == "3")
+                                {
+                                    <p class="text-info">ส่งผล</p>
+                                }
+                                else if (dr.status == "4")
+                                {
+                                    <p class="text-success">อนุมัติ</p>
+                                }
+
+                            </td>
+                            <td>
+                                <a asp-action="frmstudentsfall_edit" asp-route-id="@dr.id"><i class="fa fa-edit fa-lg"></i></a> |
+                                <a asp-action="Deletestudentfall" asp-route-id="@dr.id" asp-route-text="@dr.text" asp-route-status="0" asp-route-score="@dr.score" asp-route-grade="@dr.grade" asp-route-s_code="@dr.s_code" class="text-danger ml-1" onclick="return confirm('Are you sure to delete this record?')"><i class="fa fa-trash fa-lg"></i></a>
+
+
+                            </td>
+                        </tr>
+                            i += 1;
+                        }
+                    }
+            </tbody>
+        </table>
+    </div>
+</div>
+<form>
+    <!-- Modal -->
+    <div class="modal fade" id="myModal" role="dialog">
+        <div class="modal-dialog   modal-lg">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">ข้อมูลรายละเอียดการแก้ไขผลการเรียน</h4>
+                </div>
+                <div class="modal-body ">
+                    <div id="popup">
+                    </div>
+                </div>
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-primary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</form>
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+        $("#example1").DataTable({
+            "responsive": true, "lengthChange": false, "autoWidth": false, "ordering": true, "pageLength": 20,
+            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+        $("#c_id").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Classroom/GetteacherC?c_id=" + $(this).val(),  //remember change the controller to your owns.
+                contentType: "html",
+                success: function (response) {
+                    debugger
+                    $("#t_id").empty();
+                    $("#t_id").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+
+        $(".details").click(function() {
+         // ดึงค่า ID และ Code ที่แนบมากับลิงก์
+            var Id = $(this).data('id'); 
+         
+
+    // สร้าง URL ที่ต้องการเรียกผ่าน AJAX
+         var url = '@Url.Action("GetPartialViewcategory", "Classroom")';
+
+    // เรียกใช้ AJAX
+            $.ajax({
+                url: url,
+                type: 'post',
+                data: { "categoryId": Id},
+                success: function (data) {
+                    // เมื่อได้รับข้อมูลสำเร็จ, นำข้อมูลที่ได้มาใส่ในส่วน #popup ภายใน Modal
+                    $('#popup').html(data);
+                },
+                error: function () {
+                    // ในกรณีเกิดข้อผิดพลาด
+                    $('#popup').html('เกิดข้อผิดพลาดในการดึงข้อมูล');
+                }
+            });
+        });
+
+
+    });</script>
+<script>
+    function showAllStudents() {
+        // ส่งคำขอ AJAX ไปยังเซิร์ฟเวอร์เพื่อดึงข้อมูลทั้งหมด
+        fetch('/Classroom/LoadAllStudents')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('studentTableBody');
+                tbody.innerHTML = ''; // ล้างข้อมูลเดิมในตาราง
+              //  data.sort((a, b) => b.sCount - a.sCount); 
+                // สร้างแถวใหม่สำหรับข้อมูลทั้งหมด
+                data.forEach(dr => {
+                   
+                   // const dd = dr.details[0]; // สมมติว่าข้อมูลแรกคือข้อมูลหลัก
+                    let xx = 1;
+                    //alert("test" + dd.s_fname);
+                    tbody.innerHTML += `
+                    <tr data-widget="expandable-table" aria-expanded="false">
+                        <td>${dr.s_code}</td>
+                        <td>${dr.s_fname}</td>
+                        <td>${dr.s_fname}</td>
+                        <td>${dr.s_lname}</td>
+                        <td>${dr.ssCount}</td>
+                    </tr>
+                    <tr class="expandable-body">
+                        <td colspan="5">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10px">#</th>
+                                        <th>รหัสวิชา</th>
+                                        <th>ชื่อวิชา</th>
+                                        <th>ครูผู้สอน</th>
+                                        <th style="width: 40px">ผล</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                   ${dr.sCourses.map(course => `
+                        <tr>
+                            <td>${xx++}</td>
+                            <td>${course.ssc_code}</td>
+                            <td>${course.ssc_name}</td>
+                            <td>${course.sTeacherName}</td>
+                            <td><span class="badge bg-danger">${course.sgrade}</span></td>
+                        </tr>
+                    `).join('')}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                `;
+                });
+
+
+                // ซ่อนปุ่มเมื่อแสดงข้อมูลทั้งหมดแล้ว
+                document.getElementById('showAllButton').style.display = 'none';
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+</script>

@@ -1,0 +1,1376 @@
+﻿@model projectjv.Models.Eq
+@{
+    ViewData["Title"] = "เพิ่มข้อมูล EQ";
+    student sqlItems = ViewBag.student;
+    //  IList<visit> visitLists = ViewBag.visitdata;
+    //  var visitdata = visitLists.First();
+    CheckboxList checkboxList = ViewBag.cbm;
+    var uurlstu = Context.Session.GetString("s_code");
+    var img1 = "";
+    var img2 = "";
+    var img3 = "";
+    var bd = "";
+
+    string[] selectedList = { };
+
+
+}
+<body class="hold-transition sidebar-mini">
+    <form asp-action="EqAdd" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="s_floor" value="@sqlItems.s_floor" />
+        <input type="hidden" asp-for="room_id" value="@sqlItems.room_id" />
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">1.แบบประเมินความฉลาดทางอารมณ์ (EQ)</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+
+                                <img id="pvpt" src="@("~/Uploads/student/"+ @Context.Session.GetString("s_code")+ "/pic/" + sqlItems.PhotoUrl)" asp-append-version="true" alt="Logo Image" width="120"
+                                     height="130" style="border:1px;margin-top:20px;" />
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="s_code" class="control-label"></label>
+                                <input asp-for="s_code" class="form-control" value="@sqlItems.s_code" readonly />
+                                <span asp-validation-for="s_code" class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" asp-for="s_fname" value="@sqlItems.s_fname" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="form-group">
+                                    <label class="control-label"></label>
+                                    <input class="form-control" asp-for="titleId" value="@sqlItems.titleId" readonly />
+                                    <span class="text-danger"></span>
+                                </div>
+                            </div>
+                            <!-- /.form-group -->
+                            <div class="form-group">
+                                <label class="control-label"></label>
+                                <input class="form-control" asp-for="s_lname" value="@sqlItems.s_lname" readonly />
+                                <span class="text-danger"></span>
+                            </div>
+                            <!-- /.form-group -->
+                        </div>
+                        <!-- /.col -->
+                        <!-- /.col -->
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 1 ของ @sqlItems.titleId @sqlItems.s_fname @sqlItems.s_lname
+            </div>
+        </section>
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">2.แบบประเมิน SDQ ฉบับ @ViewBag.typename ส่วนที่ 2</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a1" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a1" id="a_1" name="a1" value="1">
+                                    <label for="a_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a_2" asp-for="a1" name="a1" value="2">
+                                    <label for="a_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a_3" asp-for="a1" name="a1" value="3">
+                                    <label for="a_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a_4" asp-for="a1" name="a1" value="4">
+                                    <label for="a_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                                <span asp-validation-for="a1" class="text-danger"></span>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a2" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a2" id="a1_1" name="a2" value="4">
+                                    <label for="a1_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a1_2" asp-for="a2" name="a2" value="3">
+                                    <label for="a1_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a1_3" asp-for="a2" name="a2" value="2">
+                                    <label for="a1_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a1_4" asp-for="a2" name="a2" value="1">
+                                    <label for="a1_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a3" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a3" id="a3_1" name="a3" value="4">
+                                    <label for="a3_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a3_2" asp-for="a3" name="a3" value="3">
+                                    <label for="a3_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a3_3" asp-for="a3" name="a3" value="2">
+                                    <label for="a3_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a3_4" asp-for="a3" name="a3" value="1">
+                                    <label for="a3_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a4" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a4" id="a4_1" name="a4" value="1">
+                                    <label for="a4_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a4_2" asp-for="a4" name="a4" value="2">
+                                    <label for="a4_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a4_3" asp-for="a4" name="a4" value="3">
+                                    <label for="a4_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a4_4" asp-for="a4" name="a4" value="4">
+                                    <label for="a4_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a5" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a5" id="a5_1" name="a5" value="4">
+                                    <label for="a5_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a5_2" asp-for="a5" name="a5" value="3">
+                                    <label for="a5_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a5_3" asp-for="a5" name="a5" value="2">
+                                    <label for="a5_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a5_4" asp-for="a5" name="a5" value="1">
+                                    <label for="a5_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a6" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a6" id="a6_1" name="a6" value="1">
+                                    <label for="a6_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a6_2" asp-for="a6" name="a6" value="2">
+                                    <label for="a6_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a6_3" asp-for="a6" name="a6" value="3">
+                                    <label for="a6_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a6_4" asp-for="a6" name="a6" value="4">
+                                    <label for="a6_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a7" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a7" id="a7_1" name="a7" value="1">
+                                    <label for="a7_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a7_2" asp-for="a7" name="a7" value="2">
+                                    <label for="a7_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a7_3" asp-for="a7" name="a7" value="3">
+                                    <label for="a7_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a7_4" asp-for="a7" name="a7" value="4">
+                                    <label for="a7_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a8" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a8" id="a8_1" name="a8" value="4">
+                                    <label for="a8_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a8_2" asp-for="a8" name="a8" value="3">
+                                    <label for="a8_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a8_3" asp-for="a8" name="a8" value="2">
+                                    <label for="a8_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a8_4" asp-for="a8" name="a8" value="1">
+                                    <label for="a8_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a9" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a9" id="a9_1" name="a9" value="4">
+                                    <label for="a9_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a9_2" asp-for="a9" name="a9" value="3">
+                                    <label for="a9_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a9_3" asp-for="a9" name="a9" value="2">
+                                    <label for="a9_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a9_4" asp-for="a9" name="a9" value="1">
+                                    <label for="a9_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a10" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a10" id="a10_1" name="a10" value="1">
+                                    <label for="a10_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a10_2" asp-for="a10" name="a10" value="2">
+                                    <label for="a10_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a10_3" asp-for="a10" name="a10" value="3">
+                                    <label for="a10_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a10_4" asp-for="a10" name="a10" value="4">
+                                    <label for="a10_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a11" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a11" id="a11_1" name="a11" value="4">
+                                    <label for="a11_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a11_2" asp-for="a11" name="a11" value="3">
+                                    <label for="a11_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a11_3" asp-for="a11" name="a11" value="2">
+                                    <label for="a11_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a11_4" asp-for="a11" name="a11" value="1">
+                                    <label for="a11_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a12" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a12" id="a12_1" name="a12" value="1">
+                                    <label for="a12_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a12_2" asp-for="a12" name="a12" value="2">
+                                    <label for="a12_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a12_3" asp-for="a12" name="a12" value="3">
+                                    <label for="a12_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a12_4" asp-for="a12" name="a12" value="4">
+                                    <label for="a12_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a13" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a13" id="a13_1" name="a13" value="4">
+                                    <label for="a13_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a13_2" asp-for="a13" name="a13" value="3">
+                                    <label for="a13_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a13_3" asp-for="a13" name="a13" value="2">
+                                    <label for="a13_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a13_4" asp-for="a13" name="a13" value="1">
+                                    <label for="a13_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a14" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a14" id="a14_1" name="a14" value="1">
+                                    <label for="a14_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a14_2" asp-for="a14" name="a14" value="2">
+                                    <label for="a14_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a14_3" asp-for="a14" name="a14" value="3">
+                                    <label for="a14_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a14_4" asp-for="a14" name="a14" value="4">
+                                    <label for="a14_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a15" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a15" id="a15_1" name="a15" value="1">
+                                    <label for="a15_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a15_2" asp-for="a15" name="a15" value="2">
+                                    <label for="a15_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a15_3" asp-for="a15" name="a15" value="3">
+                                    <label for="a15_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a15_4" asp-for="a15" name="a15" value="4">
+                                    <label for="a15_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a16" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a16" id="a16_1" name="a16" value="4">
+                                    <label for="a16_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a16_2" asp-for="a16" name="a16" value="3">
+                                    <label for="a16_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a16_3" asp-for="a16" name="a16" value="2">
+                                    <label for="a16_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a16_4" asp-for="a16" name="a16" value="1">
+                                    <label for="a16_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a17" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a17" id="a17_1" name="a17" value="1">
+                                    <label for="a17_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a17_2" asp-for="a17" name="a17" value="2">
+                                    <label for="a17_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a17_3" asp-for="a17" name="a17" value="3">
+                                    <label for="a17_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a17_4" asp-for="a17" name="a17" value="4">
+                                    <label for="a17_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a18" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a18" id="a18_1" name="a18" value="4">
+                                    <label for="a18_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a18_2" asp-for="a18" name="a18" value="3">
+                                    <label for="a18_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a18_3" asp-for="a18" name="a18" value="2">
+                                    <label for="a18_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a18_4" asp-for="a18" name="a18" value="1">
+                                    <label for="a18_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a19" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a19" id="a19_1" name="a19" value="4">
+                                    <label for="a19_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a19_2" asp-for="a19" name="a19" value="3">
+                                    <label for="a19_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a19_3" asp-for="a19" name="a19" value="2">
+                                    <label for="a19_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a19_4" asp-for="a19" name="a19" value="1">
+                                    <label for="a19_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a20" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a20" id="a20_1" name="a20" value="1">
+                                    <label for="a20_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a20_2" asp-for="a20" name="a20" value="2">
+                                    <label for="a20_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a20_3" asp-for="a20" name="a20" value="3">
+                                    <label for="a20_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a20_4" asp-for="a20" name="a20" value="4">
+                                    <label for="a20_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a21" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a21" id="a21_1" name="a21" value="4">
+                                    <label for="a21_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a21_2" asp-for="a21" name="a21" value="3">
+                                    <label for="a21_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a21_3" asp-for="a21" name="a21" value="2">
+                                    <label for="a21_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a21_4" asp-for="a21" name="a21" value="1">
+                                    <label for="a21_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a22" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a22" id="a22_1" name="a22" value="1">
+                                    <label for="a22_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a22_2" asp-for="a22" name="a22" value="2">
+                                    <label for="a22_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a22_3" asp-for="a22" name="a22" value="3">
+                                    <label for="a22_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a22_4" asp-for="a22" name="a22" value="4">
+                                    <label for="a22_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a23" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a23" id="a23_1" name="a23" value="1">
+                                    <label for="a23_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a23_2" asp-for="a23" name="a23" value="2">
+                                    <label for="a23_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a23_3" asp-for="a23" name="a23" value="3">
+                                    <label for="a23_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a23_4" asp-for="a23" name="a23" value="4">
+                                    <label for="a23_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a24" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a24" id="a24_1" name="a24" value="4">
+                                    <label for="a24_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a24_2" asp-for="a24" name="a24" value="3">
+                                    <label for="a24_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a24_3" asp-for="a24" name="a24" value="2">
+                                    <label for="a24_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a24_4" asp-for="a24" name="a24" value="1">
+                                    <label for="a24_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a25" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a25" id="a25_1" name="a25" value="1">
+                                    <label for="a25_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a25_2" asp-for="a25" name="a25" value="2">
+                                    <label for="a25_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a25_3" asp-for="a25" name="a25" value="3">
+                                    <label for="a25_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a25_4" asp-for="a25" name="a25" value="4">
+                                    <label for="a25_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a26" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a26" id="a26_1" name="a26" value="4">
+                                    <label for="a26_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a26_2" asp-for="a26" name="a26" value="3">
+                                    <label for="a26_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a26_3" asp-for="a26" name="a26" value="2">
+                                    <label for="a26_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a26_4" asp-for="a26" name="a26" value="1">
+                                    <label for="a26_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a27" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a27" id="a27_1" name="a27" value="4">
+                                    <label for="a27_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a27_2" asp-for="a27" name="a27" value="3">
+                                    <label for="a27_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a27_3" asp-for="a27" name="a27" value="2">
+                                    <label for="a27_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a27_4" asp-for="a27" name="a27" value="1">
+                                    <label for="a27_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a28" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a28" id="a28_1" name="a28" value="1">
+                                    <label for="a28_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a28_2" asp-for="a28" name="a28" value="2">
+                                    <label for="a28_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a28_3" asp-for="a28" name="a28" value="3">
+                                    <label for="a28_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a28_4" asp-for="a28" name="a28" value="4">
+                                    <label for="a28_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a29" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a29" id="a29_1" name="a29" value="4">
+                                    <label for="a29_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a29_2" asp-for="a29" name="a29" value="3">
+                                    <label for="a29_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a29_3" asp-for="a29" name="a29" value="2">
+                                    <label for="a29_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a29_4" asp-for="a29" name="a29" value="1">
+                                    <label for="a29_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a30" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a30" id="a30_1" name="a30" value="4">
+                                    <label for="a30_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a30_2" asp-for="a30" name="a30" value="3">
+                                    <label for="a30_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a30_3" asp-for="a30" name="a30" value="2">
+                                    <label for="a30_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a30_4" asp-for="a30" name="a30" value="1">
+                                    <label for="a30_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a31" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a31" id="a31_1" name="a31" value="1">
+                                    <label for="a31_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a31_2" asp-for="a31" name="a31" value="2">
+                                    <label for="a31_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a31_3" asp-for="a31" name="a31" value="3">
+                                    <label for="a31_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a31_4" asp-for="a31" name="a31" value="4">
+                                    <label for="a31_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a32" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a32" id="a32_1" name="a32" value="1">
+                                    <label for="a32_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a32_2" asp-for="a32" name="a32" value="2">
+                                    <label for="a32_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a32_3" asp-for="a32" name="a32" value="3">
+                                    <label for="a32_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a32_4" asp-for="a32" name="a32" value="4">
+                                    <label for="a32_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a33" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a33" id="a33_1" name="a33" value="4">
+                                    <label for="a33_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a33_2" asp-for="a33" name="a33" value="3">
+                                    <label for="a33_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a33_3" asp-for="a33" name="a33" value="2">
+                                    <label for="a33_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a33_4" asp-for="a33" name="a33" value="1">
+                                    <label for="a33_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a34" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a34" id="a34_1" name="a34" value="1">
+                                    <label for="a34_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a34_2" asp-for="a34" name="a34" value="2">
+                                    <label for="a34_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a34_3" asp-for="a34" name="a34" value="3">
+                                    <label for="a34_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a34_4" asp-for="a34" name="a34" value="4">
+                                    <label for="a34_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a35" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a35" id="a35_1" name="a35" value="4">
+                                    <label for="a35_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a35_2" asp-for="a35" name="a35" value="3">
+                                    <label for="a35_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a35_3" asp-for="a35" name="a35" value="2">
+                                    <label for="a35_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a35_4" asp-for="a35" name="a35" value="1">
+                                    <label for="a35_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a36" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a36" id="a36_1" name="a36" value="1">
+                                    <label for="a36_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a36_2" asp-for="a36" name="a36" value="2">
+                                    <label for="a36_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a36_3" asp-for="a36" name="a36" value="3">
+                                    <label for="a36_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a36_4" asp-for="a36" name="a36" value="4">
+                                    <label for="a36_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a37" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a37" id="a37_1" name="a37" value="1">
+                                    <label for="a37_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a37_2" asp-for="a37" name="a37" value="2">
+                                    <label for="a37_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a37_3" asp-for="a37" name="a37" value="3">
+                                    <label for="a37_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a37_4" asp-for="a37" name="a37" value="4">
+                                    <label for="a37_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a38" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a38" id="a38_1" name="a38" value="1">
+                                    <label for="a38_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a38_2" asp-for="a38" name="a38" value="2">
+                                    <label for="a38_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a38_3" asp-for="a38" name="a38" value="3">
+                                    <label for="a38_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a38_4" asp-for="a38" name="a38" value="4">
+                                    <label for="a38_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a39" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a39" id="a39_1" name="a39" value="1">
+                                    <label for="a39_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a39_2" asp-for="a39" name="a39" value="2">
+                                    <label for="a39_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a39_3" asp-for="a39" name="a39" value="3">
+                                    <label for="a39_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a39_4" asp-for="a39" name="a39" value="4">
+                                    <label for="a39_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a40" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a40" id="a40_1" name="a40" value="4">
+                                    <label for="a40_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a40_2" asp-for="a40" name="a40" value="3">
+                                    <label for="a40_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a40_3" asp-for="a40" name="a40" value="2">
+                                    <label for="a40_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a40_4" asp-for="a40" name="a40" value="1">
+                                    <label for="a40_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a41" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a41" id="a41_1" name="a41" value="1">
+                                    <label for="a41_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a41_2" asp-for="a41" name="a41" value="2">
+                                    <label for="a41_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a41_3" asp-for="a41" name="a41" value="3">
+                                    <label for="a41_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a41_4" asp-for="a41" name="a41" value="4">
+                                    <label for="a41_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a42" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a42" id="a42_1" name="a42" value="1">
+                                    <label for="a42_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a42_2" asp-for="a42" name="a42" value="2">
+                                    <label for="a42_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a42_3" asp-for="a42" name="a42" value="3">
+                                    <label for="a42_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a42_4" asp-for="a42" name="a42" value="4">
+                                    <label for="a42_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a43" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a43" id="a43_1" name="a43" value="1">
+                                    <label for="a43_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a43_2" asp-for="a43" name="a43" value="2">
+                                    <label for="a43_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a43_3" asp-for="a43" name="a43" value="3">
+                                    <label for="a43_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a43_4" asp-for="a43" name="a43" value="4">
+                                    <label for="a43_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a44" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a44" id="a44_1" name="a44" value="1">
+                                    <label for="a44_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a44_2" asp-for="a44" name="a44" value="2">
+                                    <label for="a44_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a44_3" asp-for="a44" name="a44" value="3">
+                                    <label for="a44_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a44_4" asp-for="a44" name="a44" value="4">
+                                    <label for="a44_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a45" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a45" id="a45_1" name="a45" value="4">
+                                    <label for="a45_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a45_2" asp-for="a45" name="a45" value="3">
+                                    <label for="a45_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a45_3" asp-for="a45" name="a45" value="2">
+                                    <label for="a45_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a45_4" asp-for="a45" name="a45" value="1">
+                                    <label for="a45_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a46" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a46" id="a46_1" name="a46" value="1">
+                                    <label for="a46_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a46_2" asp-for="a46" name="a46" value="2">
+                                    <label for="a46_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a46_3" asp-for="a46" name="a46" value="3">
+                                    <label for="a46_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a46_4" asp-for="a46" name="a46" value="4">
+                                    <label for="a46_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a47" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a47" id="a47_1" name="a47" value="4">
+                                    <label for="a47_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a47_2" asp-for="a47" name="a47" value="3">
+                                    <label for="a47_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a47_3" asp-for="a47" name="a47" value="2">
+                                    <label for="a47_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a47_4" asp-for="a47" name="a47" value="1">
+                                    <label for="a47_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a48" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a48" id="a48_1" name="a48" value="1">
+                                    <label for="a48_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a48_2" asp-for="a48" name="a48" value="2">
+                                    <label for="a48_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a48_3" asp-for="a48" name="a48" value="3">
+                                    <label for="a48_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a48_4" asp-for="a48" name="a48" value="4">
+                                    <label for="a48_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a49" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a49" id="a49_1" name="a49" value="1">
+                                    <label for="a49_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a49_2" asp-for="a49" name="a49" value="2">
+                                    <label for="a49_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a49_3" asp-for="a49" name="a49" value="3">
+                                    <label for="a49_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a49_4" asp-for="a49" name="a49" value="4">
+                                    <label for="a49_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a50" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a50" id="a50_1" name="a50" value="1">
+                                    <label for="a50_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a50_2" asp-for="a50" name="a50" value="2">
+                                    <label for="a50_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a50_3" asp-for="a50" name="a50" value="3">
+                                    <label for="a50_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a50_4" asp-for="a50" name="a50" value="4">
+                                    <label for="a50_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a51" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a51" id="a51_1" name="a51" value="4">
+                                    <label for="a51_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a51_2" asp-for="a51" name="a51" value="3">
+                                    <label for="a51_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a51_3" asp-for="a51" name="a51" value="2">
+                                    <label for="a51_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a51_4" asp-for="a51" name="a51" value="1">
+                                    <label for="a51_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label asp-for="a52" class="control-label"></label>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" asp-for="a52" id="a52_1" name="a52" value="4">
+                                    <label for="a52_1" class="custom-control-label">ไม่จริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a52_2" asp-for="a52" name="a52" value="3">
+                                    <label for="a52_2" class="custom-control-label">จริงบางครั้ง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a52_3" asp-for="a52" name="a52" value="2">
+                                    <label for="a52_3" class="custom-control-label">ค่อนข้างจริง</label>
+                                </div>
+                                <div class="custom-control custom-radio">
+                                    <input class="custom-control-input" type="radio" id="a52_4" asp-for="a52" name="a52" value="1">
+                                    <label for="a52_4" class="custom-control-label">จริงมาก</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="card-footer">
+                ข้อมูลส่วนที่ 3 ของ @sqlItems.titleId @sqlItems.s_fname @sqlItems.s_lname
+            </div>
+        </section>
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="visitlist" asp-controller="Visit" class="btn btn-default float-right">Cancel</button>
+        </div>
+    </form>
+</body>

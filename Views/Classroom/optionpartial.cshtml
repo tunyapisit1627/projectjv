@@ -1,0 +1,12 @@
+﻿<option value="">--เลือกทั้งหมด--</option>
+@if (ViewBag.data != null)
+{
+
+    foreach (var item in ViewBag.data)
+    {
+
+        <option value="@item.Value">@item.Text </option>
+
+    }
+
+}

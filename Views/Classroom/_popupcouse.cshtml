@@ -1,0 +1,172 @@
+﻿@model period
+@{
+    var isSubject = ViewBag.isSubject?.ToString();
+}
+<link rel="stylesheet" href="~/plugins/select2/css/select2.min.css">
+<form method="post" asp-controller="Classroom" asp-action="Createcourse">
+    <div class="card-body">
+        <div class="form-group row">
+            <label for="inputEmail3" class="col-sm-2 col-form-label">วัน</label>
+            <div class="col-sm-10">
+                <input readonly class="form-control" id="d" value="@ViewBag.day" />
+                <input hidden class="form-control" id="iid" value="@Model.id" />
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="inputEmail3" class="col-sm-2 col-form-label">คาบ</label>
+            <div class="col-sm-10">
+                <input readonly class="form-control" id="p" value="@ViewBag.p" />
+            </div>
+        </div>
+        <div class="form-group row">
+            <label for="courseType" class="col-sm-2 col-form-label">ประเภท</label>
+            <div class="col-sm-10">
+                <select id="courseType" class="form-control select2" style="width: 100%;">
+                    @if (isSubject == "1")
+                    {
+                        <option value="subject" selected>วิชาเรียน</option>
+                        <option value="activity">กิจกรรม/วิชาเพิ่มเติม</option>
+                    }
+                    else
+                    {
+                        <option value="subject">วิชาเรียน</option>
+                        <option value="activity" selected>กิจกรรม/วิชาเพิ่มเติม</option>
+                    }
+
+                </select>
+            </div>
+        </div>
+        <!-- ฟิลด์สำหรับ "วิชาเรียน" -->
+        <div id="subjectFields">
+            <div class="form-group row">
+                <label for="level" class="col-sm-2 col-form-label">สายชั้น</label>
+                <div class="col-sm-10">
+                    @Html.DropDownListFor(m => m.s_floor, ViewBag.levelData as SelectList, "--เลือกสายชั้น--", new { @id = "level", @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+            </div>
+            <div class="form-group row">
+                <label for="room" class="col-sm-2 col-form-label">ห้อง</label>
+                <div class="col-sm-10">
+                    @Html.DropDownListFor(m => m.room_id, ViewBag.room as SelectList, "--เลือกห้อง--", new { @id = "room", @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+            </div>
+            <div class="form-group row">
+                <label for="couse" class="col-sm-2 col-form-label">วิชา</label>
+                <div class="col-sm-10">
+                    @Html.DropDownListFor(m => m.subject_id, ViewBag.couseData as SelectList, "--เลือกวิชา--", new { @id = "couse", @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+            </div>
+        </div>
+
+        <!-- ฟิลด์สำหรับ "กิจกรรม" -->
+        <div id="activityFields" style="display: none;">
+            <div class="form-group row">
+                <label for="activityLevel" class="col-sm-2 col-form-label">กลุ่มลูกเสือ/กิจกรรมชุมนุม</label>
+                <div class="col-sm-10">
+                    @Html.DropDownListFor(m => m.room_id, ViewBag.groupData as SelectList, "--เลือกวิชา--", new { @id = "g_id", @class = "form-control select2", @style = "width: 100%;" })
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<script>$(function () {
+        // เรียกใช้ Select2 กับทุก select
+        $('.select2').select2();
+
+        // ✅ ฟังก์ชันสำหรับแสดง/ซ่อนฟิลด์
+        function toggleFields() {
+            var selectedType = $('#courseType').val();
+            if (selectedType === 'subject') {
+                $('#subjectFields').show();
+                $('#activityFields').hide();
+            } else {
+                $('#subjectFields').hide();
+                $('#activityFields').show();
+            }
+        }
+
+        // ✅ เรียกใช้ toggleFields หลังจาก select2 ทำงานแล้ว
+        setTimeout(toggleFields, 200); // ใช้ setTimeout เล็กน้อยเพื่อรอ select2 load เสร็จ
+
+        // ✅ กำหนดให้เปลี่ยนเมื่อ dropdown เปลี่ยน
+        $('#courseType').on('change', function () {
+            toggleFields();
+        });
+
+        // ✅ เมื่อเลือก "สายชั้น" ให้โหลดห้องใหม่
+        $("#level").change(function () {
+            $.ajax({
+                type: "Post",
+                url: "/Home/GetRoom?level_id=" + $(this).val(),
+                contentType: "html",
+                success: function (response) {
+                    $("#room").empty();
+                    $("#room").append(response);
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+
+        // ✅ ตรวจสอบคาบเรียนซ้ำ
+        $("#room").change(function () {
+            let d = $('#d').val();
+            let p = $('#p').val();
+            let l = $('#level').val();
+            let r = $('#room').val();
+            $.ajax({
+                type: "Post",
+                url: `/Classroom/GetCheckcourse?p=${p}&d=${d}&l=${l}&r=${r}`,
+                contentType: "html",
+                success: function (response) {
+                    if (response == "1") {
+                        $('#save').prop("disabled", false);
+                    } else {
+                        $('#save').prop("disabled", true);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: `วัน ${d} คาบที่ ${p} ${l}/${r} มีการเรียน ${response}`,
+                            footer: '<a href="">www.korwill.com?</a>'
+                        });
+                        $('#save').prop("disabled", false);
+                    }
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+
+        // ✅ ตรวจสอบกิจกรรมซ้ำ
+        $("#g_id").change(function () {
+            let d = $('#d').val();
+            let p = $('#p').val();
+            let l = $('#level').val();
+            let r = $('#room').val();
+            let g_id = $('#g_id').val();
+            $.ajax({
+                type: "Post",
+                url: `/Classroom/GetCheckgroup?p=${p}&d=${d}&l=${l}&r=${r}&g_id=${g_id}`,
+                contentType: "html",
+                success: function (response) {
+                    if (response == "1") {
+                        $('#save').prop("disabled", false);
+                    } else {
+                        $('#save').prop("disabled", true);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: `วัน ${d} คาบที่ ${p} ${l}/${r} มีกิจกรรม ${response}`,
+                            footer: '<a href="">www.korwill.com?</a>'
+                        });
+                        $('#save').prop("disabled", false);
+                    }
+                },
+                error: function (response) {
+                    console.log(response.responseText);
+                }
+            });
+        });
+    });</script>

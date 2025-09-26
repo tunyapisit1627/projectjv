@@ -1,0 +1,331 @@
+﻿
+@{
+    ViewData["Title"] = "เพิ่มข้อมูลเครือข่ายผู้ปกครอง ระดับสายชั้น";
+    IList<networkgroup> data = ViewBag.networkgroup;
+}
+<body class="hold-transition sidebar-mini">
+    <form id="parentForm" method="post" asp-action="SaveSelectedParents" asp-controller="Visit">
+        <input id="s_foor" value="@ViewBag.s_foor" hidden />
+        <section class="content">
+            <div class="card card-default">
+                <div class="card-header">
+                    <h3 class="card-title">เพิ่มข้อมูลตัวแทนเครือข่ายผู้ปกครองระดับสายชั้น</h3>
+
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button type="button" class="btn btn-tool" data-card-widget="remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <div class="form-group">
+                                <label>รายชื่อผู้ปกครองเครือข่าย</label>
+                                <select class="select2" multiple="multiple" id="parentSelect" data-placeholder="เลือกผู้ปกครอง" style="width: 100%;">
+                                    @foreach (var parent in ViewBag.ParentList)
+                                    {
+                                        var dynamic = data.Where(x => x.n_id == Convert.ToInt32(parent.Value)).FirstOrDefault();
+                                        if (dynamic != null)
+                                        {
+                                            <option value="@parent.Value" selected>@parent.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@parent.Value">@parent.Text</option>
+                                        }
+
+                                    }
+                                </select>
+                                <button id="addToTable" type="button" class="btn btn-primary mt-2">Add to Table</button>
+                            </div>
+
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>รายชื่อผู้ปกครองเครือข่าย</label>
+                                <table id="parentTable" class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>รหัสผู้ปกครอง (Id)</th>
+                                            <th>ชื่อผู้ปกครอง (Name)</th>
+                                            <th>ตำแหน่ง (Position)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (data != null)
+                                        {
+                                            foreach (var dr in data)
+                                            {
+                                                <tr>
+                                                    <td>@dr.n_id</td>
+                                                    <td>@dr.Network.titleId@dr.Network.s_fname @dr.Network.s_lname</td>
+                                                    <td>@dr.position</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="card-footer">
+            <button type="submit" value="Submit" class="btn btn-info">บันทึกข้อมูล</button>
+            <button asp-action="visitlist" asp-controller="Visit" class="btn btn-default float-right">Cancel</button>
+        </div>
+    </form>
+        <link rel="stylesheet" href="~/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+        <script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+        <script src="~/plugins/jquery/jquery.min.js"></script>
+        <script src="~/plugins/moment/moment.min.js"></script>
+        <script src="~/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+        <script>//อำเภอ
+            $(function () {
+                var d = new Date();
+                var toDay = (d.getDate()) + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543); // ปีพุทธศักราช
+                $('.select2').select2()
+                $('#birthday').inputmask('dd/mm/yyyy', { 'placeholder': 'dd/mm/yyyy' })
+
+
+
+                $('#reservationdate').datetimepicker({
+                    format: 'DD/MM/YYYY', // กำหนดรูปแบบเป็น วัน/เดือน/ปี
+                    defaultDate: toDay, // ตั้งค่าปีพุทธศักราชเป็นค่าเริ่มต้น
+                    locale: 'th', // กำหนด locale เป็นภาษาไทย
+                    icons: {
+                        time: 'fa fa-clock',
+                        date: 'fa fa-calendar',
+                        up: 'fa fa-arrow-up',
+                        down: 'fa fa-arrow-down',
+                        previous: 'fa fa-chevron-left',
+                        next: 'fa fa-chevron-right',
+                        today: 'fa fa-calendar-check-o',
+                        clear: 'fa fa-trash',
+                        close: 'fa fa-times'
+                    }
+                });
+                //Date and time picker
+                $('#reservationdatetime').datetimepicker({ icons: { time: 'far fa-clock' } });
+
+                //Date range picker
+                $('#reservation').daterangepicker()
+                //Date range picker with time picker
+                $('#reservationtime').daterangepicker({
+                    timePicker: true,
+                    timePickerIncrement: 30,
+                    locale: {
+                        format: 'MM/DD/YYYY hh:mm A'
+                    }
+                })
+                // เก็บรายการเลือกทั้งหมดไว้ใน array
+                let selectedParents = [];
+
+                // ดักจับ event เมื่อผู้ใช้งานเลือกหรือยกเลิกการเลือก
+                $('#parentSelect').on('select2:select select2:unselect', function (e) {
+                    var parentData = e.params.data;
+
+                    if (e.type === 'select2:select') {
+                        // เพิ่มรายการที่ถูกเลือกเข้าไปใน array
+                        selectedParents.push(parentData);
+                    } else {
+                        // ลบรายการที่ถูกยกเลิกการเลือกออกจาก array
+                        selectedParents = selectedParents.filter(function (item) {
+                            return item.id !== parentData.id;
+                        });
+                    }
+                });
+                // เมื่อกดปุ่ม Add to Table
+                $('#addToTable').on('click', function () {
+                    // ตรวจสอบว่ามีผู้ปกครองถูกเลือกไม่เกิน 5 คน
+                    if (selectedParents.length > 5) {
+                        alert("คุณสามารถเลือกได้สูงสุด 5 คนเท่านั้น");
+                        return;
+                    }
+
+                    // ล้างข้อมูลเดิมในตาราง
+                    $('#parentTable tbody').empty();
+
+                    // เรียงลำดับการเพิ่มข้อมูลตามลำดับการเลือก (first selected becomes first in table)
+                    selectedParents.forEach(function (parent, index) {
+                        var position;
+
+                        // กำหนดตำแหน่งตามลำดับการเลือก
+                        if (index === 0) {
+                            position = 'ประธาน';  // คนแรกที่ถูกเลือกจะเป็นประธาน
+                        } else {
+                            position = 'กรรมการ';  // คนอื่นๆ เป็นกรรมการ
+                        }
+
+                        // เพิ่ม Id, ชื่อ (text), และตำแหน่ง (position) ลงในตาราง
+                        $('#parentTable tbody').append('<tr><td>' + parent.id + '</td><td>' + parent.text + '</td><td>' + position + '</td></tr>');
+                        // เพิ่มข้อมูลที่เลือกลงใน hidden input เพื่อส่งไปยัง Server
+                        $('#parentForm').append('<input type="hidden" name="SelectedParents[' + index + '].Id" value="' + parent.id + '" />');
+                        $('#parentForm').append('<input type="hidden" name="SelectedParents[' + index + '].Position" value="' + position + '" />');
+                        $('#parentForm').append('<input type="hidden" name="SelectedParents[' + index + '].s_foor" value="' + $("#s_foor").val() + '" />');
+                    });
+                });
+
+            });
+
+
+
+            ///วันที่เปลี่ยน
+            function show(input) {
+                //  alert("test");
+                //Send the JSON array to Controller using AJAX.
+                $.ajax({
+                    type: "POST",
+                    url: "/Home/sendastudentsIdcard?idref=" + $("#Idcard").val(),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        if (response.success) {
+                            $("#idref").val("").focus();
+                            Swal.fire(
+                                'เช็คข้อมูล!',
+                                response.responseText,
+                                'success'
+                            )
+                        }
+                    }
+                });
+            }
+            function show1(input) {
+                //  alert("test");
+                //Send the JSON array to Controller using AJAX.
+                $.ajax({
+                    type: "POST",
+                    url: "/Home/sendastudentsscode?s_code=" + $("#s_code").val(),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        if (response.success) {
+                            $("#s_code").val("").focus();
+                            Swal.fire(
+                                'เช็คข้อมูล!',
+                                response.responseText,
+                                'success'
+                            )
+                            //alert(response.responseText);
+                        }
+                    }
+                });
+            }</script>
+
+        <script type="text/javascript">$(".custom-file-input").on("change", function () {
+                var fileName = $(this).val().split("\\").pop();
+                $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+            });</script>
+        <script type="text/javascript">function autoTab(obj) {
+                var pattern = new String("_-____-_____-_-__"); // กำหนดรูปแบบในนี้
+
+                var pattern_ex = new String("-"); // กำหนดสัญลักษณ์หรือเครื่องหมายที่ใช้แบ่งในนี้
+
+                var returnText = new String("");
+
+                var obj_l = obj.value.length;
+
+                var obj_l2 = obj_l - 1;
+
+                for (i = 0; i < pattern.length; i++) {
+
+                    if (obj_l2 == i && pattern.charAt(i + 1) == pattern_ex) {
+
+                        returnText += obj.value + pattern_ex;
+
+                        obj.value = returnText;
+
+                    }
+
+                }
+
+                if (obj_l >= pattern.length) {
+
+                    obj.value = obj.value.substr(0, pattern.length);
+
+                }
+
+            }</script>
+        <script>function checkStatus(event) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Visit/sendastudentscouse?s=" + $("#s_floor").val() + "&r=" + $("#room_id").val(),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        if (response.success) {
+                            event.preventDefault(); // ยกเลิกการ submit แบบฟอร์ม
+                            Swal.fire(
+                                'เช็คข้อมูล!',
+                                response.responseText,
+                                'question'
+                            )
+                            //alert(response.responseText);
+                        }
+                    }
+                });
+                $.ajax({
+                    type: "POST",
+                    url: "/Visit/sendastudentsposition?s=" + $("#s_floor").val() + "&r=" + $("#room_id").val() + "&p=" + $("#position").val(),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+
+                        if (response.success) {
+                            event.preventDefault(); // ยกเลิกการ submit แบบฟอร์ม
+                            Swal.fire(
+                                'เช็คข้อมูล!',
+                                response.responseText,
+                                'question'
+                            )
+                            //alert(response.responseText);
+                        }
+                    }
+                });
+
+            }
+            function validateForm() {
+                let isValid = true;
+                const fields = ["#s_code", "#year", "#titleId", "#s_fname", "#s_lname", "#birthday", "#s_province", "#s_prefecture", "#s_district", "#s_zipcode", "#s_tel", "#occupation", "#ws_address"];
+
+                fields.forEach(function (field) {
+                    if ($(field).val().trim() === "") {
+                        isValid = false;
+                        $(field).addClass("is-invalid"); // add red border to empty field
+                    } else {
+                        $(field).removeClass("is-invalid");
+                    }
+                });
+
+                if (!isValid) {
+                    Swal.fire(
+                        'เช็คข้อมูล!',
+                        'กรุณากรอกข้อมูลทุกช่องที่จำเป็น',
+                        'question'
+                    )
+                    return false;  // Prevent form submission
+                }
+
+                return true;
+            }
+
+            // Bind the validateForm function to the form's submit event
+            $("form").submit(function (event) {
+                if (!validateForm()) {
+                    event.preventDefault();
+                }
+            });</script>
+
+</body>

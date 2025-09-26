@@ -1,0 +1,165 @@
+﻿@model IEnumerable<Account>
+@using System.Data;
+@{
+    ViewData["Title"] = "รายชื่อครูที่ลงทะเบียน";
+    int a = 0;
+    int b = 0;
+    IList<period> periods = ViewBag.period;
+    IList<checkname> checknames = ViewBag.checkname;
+}
+<body class="hold-transition sidebar-mini">
+    <div class="card">
+        <div>
+            <form asp-controller="Classroom" asp-action="frmregeterAll">
+                <input type="hidden" id="id" name="id" value="@ViewBag.id" />
+
+                <!-- Horizontal Form -->
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">ข้อมูลครูที่ลงทะเบียนรายวิชา</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <!-- Main content -->
+                        <section class="content">
+                            <div class="container-fluid">
+                                <!-- SELECT2 EXAMPLE -->
+                                <div class="card card-default">
+                                    <div class="card-header">
+                                        <h3 class="card-title">เงื่อนไขการค้นหา</h3>
+
+                                        <div class="card-tools">
+                                            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-tool" data-card-widget="remove">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- /.card-header -->
+
+                                    <div class="card-body">
+                                        <div class="form-group row">
+                                            <label for="inputEmail3" class="col-sm-2 col-form-label">กลุ่มสาระ</label>
+                                            <div class="col-sm-10">
+                                                @Html.DropDownList("level", (IEnumerable<SelectListItem>)ViewBag.levelData, "เลือกกลุ่มสาระ", new { @name = "", @class = "form-control select2", @style = "width: 100%;", @selected = (string)ViewBag.currentTypelevel })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /.container-fluid -->
+                        </section>
+                        <!-- /.content -->
+                        <!-- /.card-body -->
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-info">ค้นหา</button>
+                            <button type="submit" class="btn btn-default float-right">Cancel</button>
+                        </div>
+                        <!-- /.card-footer -->
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>ชื่อ-สกุล</th>
+                        <th>จำนวนวิชาที่ลง</th>
+                        <th>จำนวนคาบ</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                        {
+                            a += 1;
+                            b = 0;
+                            var sumsqlregeter = periods.GroupBy(n => new { n.subject_id,n.teacher_code }).Select(x => new {c_code=x.Key.subject_id,t_code=x.Key.teacher_code, Count = x.Count() > 1 }).ToList();
+                            var sumregeter = sumsqlregeter.Count(x => x.t_code == item.idref);
+                            var sumregetercouse = periods.Count(x => x.teacher_code == item.idref);
+                            var sqldataP = periods.Where(x => x.teacher_code == item.idref).ToList();
+                        <tr data-widget="expandable-table" aria-expanded="false">
+                            <td>@a</td>
+                            <td> @Html.DisplayFor(modelItem => item.Fullname)</td>
+                            <td>@sumregeter</td>
+                            <td>@sumregetercouse</td>
+                            <td>รอการอนุมัติ รอบที่ 1</td>
+                        </tr>
+                        <tr class="expandable-body">
+                            <td colspan="5">
+                                <p>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">รายละเอียด</h3>
+                                        </div>
+                                        <!-- /.card-header -->
+                                        <div class="card-body p-0">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 10px">#</th>
+                                                        <th>รหัสวิชา</th>
+                                                        <th>ชื่อวิชา</th>
+                                                        <th>สายชั้น</th>
+                                                        <th>วัน</th>
+                                                        <th>คาบ</th>
+                                                        <th>progress</th>
+                                                        <th style="width: 40px">ครั้งที่เช็ค</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var dr in sqldataP)
+                                                        {
+                                                            var sqlcheckname = checknames.Where(x => x.s_floor == dr.s_floor && x.room_id == dr.room_id && x.c_code == dr.subject_id).GroupBy(x=>new { x.checkdate, x.period }).Select(x => new { checkdate = x.Key.checkdate, period = x.Key.period, Count = x.Count() > 1});
+                                                            var sqlcount = sqlcheckname.Count();
+                                                            b += 1;
+                                                        <tr>
+                                                            <td>@b</td>
+                                                            <td>@dr.subject_id</td>
+                                                            <td>@dr.subject_name</td>
+                                                            <td>@dr.s_floor/@dr.room_id</td>
+                                                            <td>@dr.period_day</td>
+                                                            <td>@dr.period_id</td>
+                                                            <td>
+                                                                <div class="progress progress-xs">
+                                                                    <div class="progress-bar progress-bar-danger" style="width: @sqlcount%"></div>
+                                                                </div>
+                                                            </td>
+                                                            <td><span class="badge bg-danger">@sqlcount</span></td>
+                                                        </tr>
+                                                    }
+
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- /.card-body -->
+                                    </div>
+                                </p>
+                            </td>
+                        </tr>
+               
+                        }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+<link type="text/css" href="~/css/css/ui-lightness/jquery-ui-1.8.10.custom.css" rel="stylesheet" />
+<script type="text/javascript" src="~/js/jquery-1.4.4.min.js"></script>
+<script type="text/javascript" src="~/js/jquery-ui-1.8.10.offset.datepicker.min.js"></script>
+<script src="~/plugins/jquery/jquery.min.js"></script>
+<script>$(function () {
+        $('.select2').select2()
+
+        //Initialize Select2 Elements/
+        $('.select2bs4').select2({
+            theme: 'bootstrap4'
+        })
+    });</script>

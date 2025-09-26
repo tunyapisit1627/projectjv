@@ -1,0 +1,398 @@
+﻿@model IEnumerable<student>
+@{
+    ViewData["Title"] = "เช็คชื่อนักเรียนรายคาบทั้งหมด";
+    int a = 1;
+    // IQueryable<checkname> checknames = ViewBag.dataCheck;
+    IList<checkname> checknameItems = ViewBag.dataCheck;
+    Dayof _Dayof = new Dayof();
+    IList<checkname> checknameItems1 = ViewBag.dataHead;
+
+    var datasql = checknameItems1.GroupBy(n => new { n.checkdate, n.period }).Select(x => new { checkdate = x.Key.checkdate, period = x.Key.period, Count = x.Count() > 1 }).ToList();
+}
+<section class="content">
+    <!--
+    <div class="card-body">
+            <a class="btn btn-app bg-warning" asp-controller="Pdf" asp-action="printExample" asp-route-subject_id="@ViewBag.subject_id" asp-route-t_code="@Context.Session.GetString("t_code")">
+                <span class="badge bg-info">12</span>
+                <i class="fas fa-envelope"></i> ปริ้นนักเรียนขาดเรียนเกิน
+            </a>
+        </div>
+    -->
+    <div class="card-body">
+        <a class="btn btn-app bg-warning" data-toggle="modal" data-target="#studentModal"
+           onclick="fetchStudentData('@ViewBag.subject_id','@Context.Session.GetString("t_code")')">
+            <span class="badge bg-info">จำนวน</span>
+            <i class="fas fa-envelope"></i> นักเรียนขาดเรียนเกิน 80%
+        </a>
+    </div>
+    <div class="card">
+        <!-- /.row -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">สรุปการเช็คชื่อ รหัสวิชา: @ViewBag.subject_id ชื่อวิชา: @ViewBag.subject_name สายชั้น: @ViewBag.s_floor/@ViewBag.room_id วันที่เรียน: @ViewBag.day</h3>
+
+                        <div class="card-tools">
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                                <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-default">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive p-0" style="height: 800px;">
+                        <table class="table table-head-fixed text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>รหัส</th>
+                                    <th>ชื่อ</th>
+                                    <th>สกุล</th>
+
+
+                                    @foreach (var item in datasql)
+                                    {
+                                        if (item.checkdate != null)
+                                        {
+                                            var p = checknameItems1.Where(x => x.checkdate == item.checkdate && x.period == item.period).ToList();
+                                            <th height="100" valign="bottom"><span class="textAlignVer">@item.checkdate (@item.period)</span></th>
+                                        }
+                                    }
+                                    <th>จำนวนคาบ</th>
+                                    <th>มา</th>
+                                    <th>ขาด</th>
+                                    <th>รวมเวลาเรียน</th>
+                                    <th>Progress</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    var b = 0; var c = 0; var d = 0; var total = 0; decimal sum = 0;
+                                    <tr>
+                                        <td>@a</td>
+                                        <td>@item.s_code</td>
+                                        <td>@item.s_fname</td>
+                                        <td>@item.s_lname</td>
+                                        @foreach (var item1 in datasql)
+                                        {
+                                            if (item1.checkdate != null)
+                                            {
+
+                                                var sqlcheck = checknameItems.Where(x => x.checkdate == item1.checkdate && x.s_code == item.s_code && x.period == item1.period).FirstOrDefault();
+                                                if (sqlcheck != null)
+                                                {
+                                                    if (sqlcheck.c1 == "1")
+                                                    {
+                                                        b += 1;
+                                                        <td>มา</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "2")
+                                                    {
+                                                        c += 1;
+                                                        <td>ขาด</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "3")
+                                                    {
+                                                        c += 1;
+                                                        <td>ลา</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "4")
+                                                    {
+                                                        b += 1;
+                                                        <td>มาสาย</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "5")
+                                                    {
+                                                        c += 1;
+                                                        <td>หนี</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "6")
+                                                    {
+                                                        b += 1;
+                                                        <td>กิจกรรม</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "8")
+                                                    {
+                                                        b += 1;
+                                                        <td>วันหยุด</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "9")
+                                                    {
+                                                        b += 1;
+                                                        <td>สอบ</td>
+                                                    }
+                                                    else if (sqlcheck.c1 == "7")
+                                                    {
+                                                        c += 1;
+                                                        <td>ติดโควิด</td>
+                                                    }
+
+                                                    total += 1;
+                                                    d = total - c;
+                                                    sum = (Convert.ToDecimal(b) * 100) / total;
+                                                }
+                                                else
+                                                {
+                                                    <td>ไม่ได้เช็คชื่อ</td>
+                                                }
+                                            }
+                                        }
+
+
+                                        <td align="center">@total</td>
+                                        <td align="center">@b</td>
+                                        <td align="center">@c</td>
+                                        <td align="center">@d</td>
+
+
+                                        @if (sum < 80)
+                                        {
+                                            <td>
+                                                <div class="progress progress-xs">
+                                                    <div class="progress-bar progress-bar-danger" style="width: @sum%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-danger">@sum.ToString("#0.00")%</span></td>
+
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                <div class="progress progress-xs progress-striped active">
+                                                    <div class="progress-bar bg-success" style="width: @sum%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-success">@sum.ToString("#0.00")%</span></td>
+                                        }
+
+                                    </tr>
+                                    a += 1;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        <!-- /.row -->
+
+        <div class="card-footer">
+            <a asp-action="printsummarize" asp-controller="Pdf" asp-route-subject_id="@ViewBag.subject_id" asp-route-subject_name="@ViewBag.subject_name" asp-route-s_floor="@ViewBag.s_floor" asp-route-room_id="@ViewBag.room_id" asp-route-t_code="@Context.Session.GetInt32("u_code")"> <button type="submit" value="Submit" class="btn btn-info">ปริ้นเอกสารการเช็คชื่อ</button></a>
+
+            <a asp-action="printsummarizeAll" asp-controller="Pdf"
+               asp-route-subject_id="@ViewBag.subject_id"
+               asp-route-subject_name="@ViewBag.subject_name"
+               asp-route-s_floor="@ViewBag.s_floor"
+               asp-route-room_id="0"
+               asp-route-t_code="@Context.Session.GetInt32("u_code")">
+                <button type="submit" value="Submit" class="btn btn-success">ปริ้นทั้งหมดทุกห้อง</button>
+            </a>
+            <button class="btn btn-default float-right">Cancel</button>
+        </div>
+    </div>
+    <!-- Modal -->
+    <div class="modal fade" id="studentModal" tabindex="-1" role="dialog" aria-labelledby="studentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentModalLabel">ข้อมูลนักเรียน</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" onclick="toggleAllCheckboxes(this)"> เลือกทั้งหมด</th>
+                                <th>ลำดับ</th>
+                                <th>รหัสนักเรียน</th>
+                                <th>ชื่อ-สกุล</th>
+                                <th>ห้อง</th>
+                                <th>เวลาจริง</th>
+                                <th>เวลาเรียน</th>
+                                <th>คิดเป็น %</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <!-- Data will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="saveSelectedStudents()">บันทึกข้อมูล</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<style type="text/css">
+    .textAlignVer {
+        display: block;
+        filter: flipv fliph;
+        -webkit-transform: rotate(-90deg);
+        -moz-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+        position: relative;
+        width: 20px;
+        white-space: nowrap;
+        font-size: 8px;
+        margin-bottom: 10px;
+    }
+</style>
+<script>
+    async function fetchStudentData(subjectId, t_code) {
+       // alert("test");
+        const tableBody = document.getElementById('studentTableBody');
+        tableBody.innerHTML = '<tr><td colspan="9" align="center">กำลังโหลดข้อมูล...</td></tr>'; // แสดงสถานะกำลังโหลด
+
+        try {
+            // ส่ง request ไปยัง API หรือ Controller
+            const response = await fetch(`/Pdf/GetStudentData?subject_id=${subjectId}&t_code=${t_code}`);
+            if (!response.ok) {
+                throw new Error('เกิดข้อผิดพลาดในการดึงข้อมูล');
+            }
+
+            const data = await response.json();
+
+            // ตรวจสอบว่ามีข้อมูลหรือไม่
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" align="center">ไม่มีข้อมูล</td></tr>';
+                return;
+            }
+
+            // Inject ข้อมูลลงในตาราง
+            tableBody.innerHTML = ''; // ล้างข้อมูลเก่า
+            let index = 1; // ลำดับที่
+            data.forEach(student => {
+                const row = `
+                <tr>
+                    <td><input type="checkbox" class="studentCheckbox"
+                    ${student.isChecked ? "checked" : ""}
+                    data-student-id="${student.s_code}"
+                    data-subject-code="${student.subjectId}" 
+                    data-teacher-code="${student.teacherId}"
+                    data-TotalCheckTime="${student.score}"
+                    data-TotalAttended="${student.studyTime}"
+                    data-AttendancePercent="${student.percent}"
+
+                    ></td>
+                    <td>${index++}</td>
+                    <td>${student.s_code || '-'}</td>
+                    <td>${student.fullname || '-'}</td>
+                    <td>${student.room || '-'}</td>
+                    <td>${student.score || '-'}</td>
+                    <td>${student.studyTime || '-'}</td>
+                    <td>${student.percent || '-'}</td>
+                    <td>
+            ${student.status === "1"
+                        ? `<button class="btn btn-danger" onclick="cancelStudentRecord('${student.s_code}', '${student.subjectId}')">ยกเลิก</button>`
+                        : ""}
+        </td>
+                </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+        } catch (error) {
+            console.error('Error fetching student data:', error);
+            tableBody.innerHTML = '<tr><td colspan="9" align="center">เกิดข้อผิดพลาดในการดึงข้อมูล</td></tr>';
+        }
+    }
+    function toggleAllCheckboxes(selectAllCheckbox) {
+        const checkboxes = document.querySelectorAll('.studentCheckbox');
+        checkboxes.forEach(checkbox => checkbox.checked = selectAllCheckbox.checked);
+    }
+    function saveSelectedStudents() {
+        const selectedStudents = [];
+        const checkboxes = document.querySelectorAll('.studentCheckbox:checked');
+        checkboxes.forEach(checkbox => {
+            const studentId = checkbox.getAttribute('data-student-id');
+            const subjectCode = checkbox.getAttribute('data-subject-code');
+            const teacherCode = checkbox.getAttribute('data-teacher-code');
+            const TotalCheckTime = checkbox.getAttribute('data-TotalCheckTime');
+            const TotalAttended = checkbox.getAttribute('data-TotalAttended');
+            const AttendancePercent = checkbox.getAttribute('data-AttendancePercent');
+            //alert(studentId);
+            // รวบรวมข้อมูล
+            selectedStudents.push({
+                StudentId: studentId,
+                SubjectCode: subjectCode,
+                TeacherCode: teacherCode,
+                TotalCheckTime: TotalCheckTime,
+                TotalAttended: TotalAttended,
+                AttendancePercent: AttendancePercent
+            });
+        });
+        if (selectedStudents.length === 0) {
+            alert("กรุณาเลือกนักเรียนก่อนบันทึกข้อมูล");
+            return;
+        }
+
+
+        if (selectedStudents.length > 0) {
+            console.log('Selected students:', selectedStudents);
+
+            // ส่งข้อมูลไปยังเซิร์ฟเวอร์
+            fetch('/Classroom/SaveSelectedStudents', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(selectedStudents)
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to save data');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Data saved successfully:', data);
+                    alert('บันทึกข้อมูลเรียบร้อยแล้ว');
+                })
+                .catch(error => {
+                    console.error('Error saving data:', error);
+                    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+                });
+        } else {
+            alert('กรุณาเลือกนักเรียนอย่างน้อย 1 คน');
+        }
+    }
+    async function cancelStudentRecord(studentId, subjectId) {
+        if (confirm("คุณต้องการยกเลิกข้อมูลนี้หรือไม่?")) {
+            try {
+                const response = await fetch('/Classroom/CancelStudentRecord', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ studentId, subjectId })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert(result.message);
+                    // Refresh or reload student data
+                    fetchStudentData(subjectId);
+                } else {
+                    alert(result.message || "เกิดข้อผิดพลาด");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("เกิดข้อผิดพลาดในการยกเลิกข้อมูล");
+            }
+        }
+    }
+</script>
